@@ -7,6 +7,7 @@
 // puzzles are upserted and existing days keep their puzzles.
 import { readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
+import { altMates } from "./alt-mates.mjs";
 
 export const START_DAY = "2026-06-01"; // set #1
 const DAYS = Number(process.env.DAYS ?? 1500);
@@ -45,6 +46,7 @@ async function upsertPuzzles() {
     game_url: p.gameUrl,
     opening_tags: p.openingTags,
     slot: p.slot,
+    alt_mates: altMates(p),
   }));
   for (let i = 0; i < rows.length; i += 500) {
     const { error } = await db.from("puzzles").upsert(rows.slice(i, i + 500));
@@ -61,11 +63,18 @@ function addDays(iso, n) {
 }
 
 async function schedule() {
-  const { data: existing, error } = await db
-    .from("daily_sets")
-    .select("day, puzzle_ids")
-    .order("day");
-  if (error) throw error;
+  // PostgREST returns at most 1000 rows per request, so page through.
+  const existing = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from("daily_sets")
+      .select("day, puzzle_ids")
+      .order("day")
+      .range(from, from + 999);
+    if (error) throw error;
+    existing.push(...data);
+    if (data.length < 1000) break;
+  }
   const used = new Set(existing.flatMap((d) => d.puzzle_ids));
   const have = new Set(existing.map((d) => d.day));
 
