@@ -1,0 +1,36 @@
+import "server-only";
+import { createClient } from "@supabase/supabase-js";
+import type { DailySet, DayStats, LeaderboardRow, StreakRow } from "../types";
+
+/** Anonymous, cookie-less client for public data in server components. */
+function anon() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+}
+
+export async function fetchDaily(day?: string): Promise<DailySet | null> {
+  const { data, error } = await anon().rpc("get_daily", day ? { p_day: day } : {});
+  if (error) return null;
+  return data as DailySet;
+}
+
+export async function fetchDayStats(day?: string): Promise<DayStats | null> {
+  const { data, error } = await anon().rpc("get_day_stats", day ? { p_day: day } : {});
+  if (error) return null;
+  return data as DayStats;
+}
+
+export async function fetchLeaderboard(day?: string, limit = 100): Promise<LeaderboardRow[]> {
+  const { data, error } = await anon().rpc("get_leaderboard", { p_day: day ?? null, p_limit: limit });
+  if (error) return [];
+  return data as LeaderboardRow[];
+}
+
+export async function fetchStreakLeaderboard(limit = 100): Promise<StreakRow[]> {
+  const { data, error } = await anon().rpc("get_streak_leaderboard", { p_limit: limit });
+  if (error) return [];
+  return data as StreakRow[];
+}
