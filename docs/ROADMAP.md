@@ -42,6 +42,7 @@ Working list for the build. Tick items as PRs merge.
 - [x] E2E for today's results screen, fully mocked: share, Fastest today, Among people you follow (PR #77)
 - [x] Start button: today's clock starts only when you press Start (PR #79)
 - [x] Leaderboard tabs: Today, This week (Saturday to Friday, total time), All time (average per day), Streaks (PR #80)
+- [x] Today's positions are only sent when a puzzle is opened, so none can be studied before Start (PR #81)
 
 ## Next
 - [ ] Test the full signup email round trip once custom SMTP is set up
