@@ -15,18 +15,18 @@ export default async function LeaderboardPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <header className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Leaderboard</p>
-        <h1 className="mt-2 font-display text-4xl tracking-[-0.02em] text-ink sm:text-5xl">
-          Fastest solvers, <span className="italic text-ink-2">every day</span>
+        <span className="chip">Leaderboard</span>
+        <h1 className="mt-3 font-display text-[2.3rem] font-black leading-[0.98] tracking-tight text-ink sm:text-[3.25rem]">
+          Fastest solvers, every day
         </h1>
-        <p className="mt-4 text-[1.02rem] leading-relaxed text-ink-2">
+        <p className="mt-4 text-[1.05rem] leading-relaxed text-ink-2">
           Same six puzzles for everyone. Solve the most, in the least time, on your first try.
         </p>
       </header>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
+      <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-10">
         <LeaderboardTabs {...data} />
-        <aside className="space-y-6 lg:pt-12">
+        <aside className="space-y-5 lg:pt-16">
           <ViewerCallout />
           <ScoringNotes />
         </aside>
