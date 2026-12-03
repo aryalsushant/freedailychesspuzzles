@@ -57,30 +57,36 @@ export default async function DayLeaderboardPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted">
-        <Link href="/leaderboard" className="hover:text-ink">
+      <nav aria-label="Breadcrumb" className="text-sm font-semibold text-muted">
+        <Link href="/leaderboard" className="text-ink-2 underline-offset-4 hover:text-accent hover:underline">
           Leaderboard
         </Link>
-        <span className="mx-2" aria-hidden="true">
+        <span className="mx-1.5 text-line-2" aria-hidden="true">
           /
         </span>
-        <span aria-current="page" className="text-ink-2">
+        <span aria-current="page" className="text-ink">
           {titleDate(date)}
         </span>
       </nav>
 
-      <header className="mt-4 flex flex-wrap items-end justify-between gap-6">
+      <header className="mt-6 flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-            Set #{setNumber(date)}
-            {isToday && <span className="ml-2 text-accent">Live</span>}
-          </p>
-          <h1 className="mt-2 font-display text-4xl tracking-[-0.02em] text-ink sm:text-5xl">
-            Leaderboard <span className="italic text-ink-2">{titleDate(date)}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="chip tabular bg-sun font-mono font-bold text-[#14152b]">No. {setNumber(date)}</span>
+            {isToday && (
+              <span className="chip border-edge bg-brand text-white">
+                <span className="size-2 animate-pulse rounded-full bg-white" aria-hidden="true" />
+                Live
+              </span>
+            )}
+          </div>
+          <h1 className="mt-3 font-display text-[2.3rem] font-black leading-[0.98] tracking-tight text-ink sm:text-[3.25rem]">
+            Leaderboard
+            <span className="block text-ink-2">{titleDate(date)}</span>
           </h1>
-          <p className="mt-3 text-ink-2">{formatLongDate(date)}</p>
+          <p className="mt-3 font-semibold text-muted">{formatLongDate(date)}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <DayLink href={hasPrev ? `/leaderboard/${prev}` : null} label="Previous day" dir="prev" />
           <DayLink href={hasNext ? `/leaderboard/${next}` : null} label="Next day" dir="next" />
         </div>
@@ -91,7 +97,7 @@ export default async function DayLeaderboardPage({ params }: Props) {
           {data.stats && <DayStatsStrip stats={data.stats} />}
           <DailyBoard day={date} initialRows={data.rows} live={isToday} />
           <p className="text-sm text-muted">
-            <Link href={`/puzzles/${date}`} className="font-medium text-accent hover:underline">
+            <Link href={`/puzzles/${date}`} className="link">
               Play set #{setNumber(date)}
             </Link>{" "}
             for practice. Replays don&apos;t change the standings.
@@ -113,22 +119,23 @@ function DayLink({ href, label, dir }: { href: string | null; label: string; dir
         d={dir === "prev" ? "M7.5 3 4.5 6l3 3" : "M4.5 3l3 3-3 3"}
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="2"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
-  const cls = "grid size-10 place-items-center rounded-lg border border-line-2 text-ink transition-colors";
+  const cls = "btn btn-sm btn-secondary w-10 px-0";
   if (!href) {
     return (
-      <span className={`${cls} opacity-35`} aria-disabled="true" title={label}>
+      <span className={`${cls} cursor-not-allowed opacity-40 shadow-[0_2px_0_var(--edge)]`} aria-disabled="true" title={label}>
         {icon}
         <span className="sr-only">{label}</span>
       </span>
     );
   }
   return (
-    <Link href={href} className={`${cls} hover:bg-paper-2`} aria-label={label} title={label}>
+    <Link href={href} className={cls} aria-label={label} title={label}>
       {icon}
     </Link>
   );

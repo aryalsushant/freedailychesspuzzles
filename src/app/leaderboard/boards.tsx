@@ -112,7 +112,11 @@ export function LeaderboardTabs(props: {
 
   return (
     <div>
-      <div role="tablist" aria-label="Leaderboards" className="flex gap-6 border-b border-line">
+      <div
+        role="tablist"
+        aria-label="Leaderboards"
+        className="inline-flex gap-1 rounded-full border-2 border-edge bg-card p-1 shadow-[0_3px_0_var(--edge)]"
+      >
         {tabs.map((t, i) => {
           const on = t.id === tab;
           return (
@@ -126,8 +130,8 @@ export function LeaderboardTabs(props: {
               tabIndex={on ? 0 : -1}
               onClick={() => setTab(t.id)}
               onKeyDown={(e) => onKey(e, i)}
-              className={`-mb-px border-b-2 pb-3 pt-1 text-[0.95rem] font-semibold transition-colors ${
-                on ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
+              className={`rounded-full px-4 py-1.5 text-[0.9rem] font-semibold transition-colors ${
+                on ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2 hover:text-ink"
               }`}
             >
               {t.label}
@@ -152,7 +156,7 @@ export function LeaderboardTabs(props: {
               empty={
                 <>
                   No one has finished today&apos;s set yet.{" "}
-                  <Link href="/" className="font-semibold text-accent hover:underline">
+                  <Link href="/" className="link">
                     Be the first
                   </Link>
                   .
@@ -192,20 +196,17 @@ function DayPanel({
 }) {
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="text-sm text-ink-2">
-          <span className="font-semibold text-ink">Set #{setNumber(day)}</span>
-          <span className="mx-2 text-line-2" aria-hidden="true">
-            /
-          </span>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-2">
+          <span className="chip tabular bg-sun font-mono font-bold text-[#14152b]">No. {setNumber(day)}</span>
           {formatLongDate(day)}
         </p>
         <div className="flex gap-4 text-sm">
-          <Link href={`/puzzles/${day}`} className="font-medium text-accent hover:underline">
+          <Link href={`/puzzles/${day}`} className="link">
             {permalink ? "Play this set" : "View puzzles"}
           </Link>
           {permalink && (
-            <Link href={`/leaderboard/${day}`} className="font-medium text-muted hover:text-ink">
+            <Link href={`/leaderboard/${day}`} className="font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">
               Permalink
             </Link>
           )}
@@ -226,21 +227,22 @@ export function ViewerCallout() {
   if (user && !isAnonymous && profile?.username) return null;
   const needsName = user && !isAnonymous && profile && !profile.username;
   return (
-    <div className="rounded-xl border border-line bg-card p-5">
-      <p className="font-display text-lg leading-snug text-ink">
-        {needsName ? "Pick a username to get ranked" : "Your time isn't on the board yet"}
-      </p>
-      <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
-        {needsName
-          ? "You have an account, but players appear on the leaderboard under a username."
-          : "Guests play every puzzle, but only accounts are ranked. Create one free and today's run comes with you."}
-      </p>
-      <Link
-        href="/account"
-        className="mt-4 inline-flex h-9 items-center rounded-lg bg-ink px-4 text-sm font-semibold text-paper hover:bg-ink/88"
-      >
-        {needsName ? "Choose username" : "Create account"}
-      </Link>
+    <div className="card overflow-hidden">
+      <div className="border-b-2 border-edge bg-lvl-2 px-5 py-3 text-[#14152b]">
+        <p className="font-display text-lg font-extrabold leading-snug">
+          {needsName ? "Pick a username to get ranked" : "Your time isn't on the board yet"}
+        </p>
+      </div>
+      <div className="p-5">
+        <p className="text-sm leading-relaxed text-ink-2">
+          {needsName
+            ? "You have an account, but players appear on the leaderboard under a username."
+            : "Guests play every puzzle, but only accounts are ranked. Create one free and today's run comes with you."}
+        </p>
+        <Link href="/account" className="btn btn-sm btn-accent mt-4">
+          {needsName ? "Choose username" : "Create account"}
+        </Link>
+      </div>
     </div>
   );
 }

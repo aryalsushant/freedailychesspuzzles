@@ -9,16 +9,16 @@ export function AccountButton() {
   const { ready, user, isAnonymous, profile } = useAuth();
 
   if (!ready || (user && !profile && !isAnonymous)) {
-    return <span aria-hidden="true" className="block h-8 w-[4.75rem] animate-pulse rounded-lg bg-paper-2" />;
+    return <span aria-hidden="true" className="block h-10 w-[5.25rem] animate-pulse rounded-full bg-paper-2" />;
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-2">
       {profile && <StreakFlame n={profile.streak} variant="chip" />}
       {isAnonymous ? (
         <Link
           href="/account"
-          className="inline-flex h-8 items-center rounded-lg border border-line-2 px-3 text-sm font-medium text-ink transition-colors hover:bg-paper-2"
+          className="inline-flex h-10 items-center rounded-full border-2 border-edge bg-card px-4 text-sm font-bold text-ink transition-transform hover:-translate-y-px"
         >
           Sign in
         </Link>
@@ -66,8 +66,9 @@ function AccountMenu({ username }: { username: string | null }) {
   };
 
   const initial = (username ?? "?").slice(0, 1).toUpperCase();
-  const item =
-    "block w-full px-3.5 py-2 text-left text-sm text-ink-2 outline-none transition-colors hover:bg-paper-2 hover:text-ink focus-visible:bg-paper-2 focus-visible:text-ink";
+  const base =
+    "block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold outline-none transition-colors hover:bg-paper-2 focus-visible:bg-paper-2";
+  const item = `${base} text-ink-2 hover:text-ink focus-visible:text-ink`;
 
   return (
     <div ref={root} className="relative">
@@ -77,18 +78,18 @@ function AccountMenu({ username }: { username: string | null }) {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-8 max-w-[10rem] items-center gap-2 rounded-lg border border-line-2 pl-1 pr-2 text-sm font-medium text-ink transition-colors hover:bg-paper-2"
+        className="inline-flex h-10 max-w-[11rem] items-center gap-2 rounded-full border-2 border-edge bg-card pl-1 pr-2.5 text-sm font-bold text-ink transition-transform hover:-translate-y-px"
       >
         <span
           aria-hidden="true"
-          className="grid size-6 shrink-0 place-items-center rounded-md bg-ink font-display text-[0.8rem] text-paper"
+          className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-edge bg-sun font-display text-[0.8rem] font-black text-[#14152b]"
         >
           {initial}
         </span>
         <span className="hidden truncate sm:inline">{username ?? "Set username"}</span>
         <span className="sr-only sm:hidden">{username ?? "Account"}</span>
         <svg viewBox="0 0 12 12" className="size-3 shrink-0 text-muted" aria-hidden="true">
-          <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
       {open && (
@@ -97,13 +98,13 @@ function AccountMenu({ username }: { username: string | null }) {
           role="menu"
           aria-label="Account"
           onKeyDown={onMenuKey}
-          className="absolute right-0 top-[calc(100%+6px)] z-40 w-52 animate-fade overflow-hidden rounded-xl border border-line bg-card py-1.5 shadow-card"
+          className="card absolute right-0 top-[calc(100%+8px)] z-40 w-56 animate-rise overflow-hidden p-1.5"
         >
-          <div className="border-b border-line px-3.5 pb-2 pt-1">
-            <p className="truncate text-sm font-semibold text-ink">{username ?? "No username yet"}</p>
+          <div className="mb-1 rounded-xl bg-paper-2 px-3 py-2">
+            <p className="truncate font-display font-extrabold text-ink">{username ?? "No username yet"}</p>
             {!username && <p className="text-xs text-muted">Pick one to join the leaderboard</p>}
           </div>
-          <div className="pt-1">
+          <div className="space-y-0.5">
             <Link role="menuitem" href="/account" className={item} onClick={() => setOpen(false)}>
               {username ? "Profile" : "Set username"}
             </Link>
@@ -116,7 +117,7 @@ function AccountMenu({ username }: { username: string | null }) {
             <button
               role="menuitem"
               type="button"
-              className={`${item} border-t border-line`}
+              className={`${base} text-bad`}
               onClick={async () => {
                 setOpen(false);
                 await signOut();

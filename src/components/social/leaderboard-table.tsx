@@ -18,8 +18,16 @@ interface LeaderboardTableProps {
   className?: string;
 }
 
-// Sticky cells need an opaque background; this matches bg-accent/8 over the card.
-const PINNED_ME_BG = "!bg-[color-mix(in_srgb,var(--accent)_8%,var(--card))]";
+// Sticky cells need an opaque background; this matches bg-accent/10 over the card.
+const PINNED_ME_BG = "!bg-[color-mix(in_srgb,var(--accent)_10%,var(--card))]";
+const MEDALS = ["#FFC83D", "#C9D0EA", "#E0A36B"];
+
+const TABLE = "card overflow-clip";
+const HEAD_ROW = "border-b-2 border-edge bg-paper-2 text-left text-[0.8rem] font-semibold text-muted";
+const ROW_ME = "bg-accent/10 outline outline-2 -outline-offset-2 outline-accent";
+// Sticky cells leave the row box behind, so a pinned row marks itself with a bar instead.
+const PINNED_BAR = "shadow-[inset_4px_0_0_var(--accent)]";
+const ROW = "even:bg-paper/50 transition-colors hover:bg-paper-2/70";
 
 function split<T extends { rank: number; is_me: boolean }>(rows: T[], limit: number) {
   const top = rows.filter((r) => r.rank <= limit).slice(0, limit);
@@ -38,44 +46,44 @@ export function LeaderboardTable({
 }: LeaderboardTableProps) {
   if (!rows.length) return <EmptyBoard>{empty ?? "No finishers yet."}</EmptyBoard>;
   const { top, pinned } = split(rows, limit);
-  const pad = compact ? "py-2.5" : "py-3.5";
+  const h = compact ? "h-12" : "h-14";
 
   return (
-    <div className={`overflow-clip rounded-xl border border-line bg-card ${className}`}>
+    <div className={`${TABLE} ${className}`}>
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-line text-left text-[0.7rem] uppercase tracking-[0.12em] text-muted">
-            <th scope="col" className="w-12 py-2.5 pl-4 pr-1 font-medium sm:w-14 sm:pl-5">
-              #
+          <tr className={HEAD_ROW}>
+            <th scope="col" className="w-14 py-2.5 pl-3 pr-1 font-semibold sm:w-16 sm:pl-4">
+              Rank
             </th>
-            <th scope="col" className="px-2 py-2.5 font-medium">
+            <th scope="col" className="px-2 py-2.5 font-semibold">
               Player
             </th>
-            <th scope="col" className="px-2 py-2.5 text-right font-medium">
+            <th scope="col" className="px-2 py-2.5 text-right font-semibold">
               Solved
             </th>
             {!compact && (
-              <th scope="col" className="hidden px-2 py-2.5 text-right font-medium sm:table-cell">
+              <th scope="col" className="hidden px-2 py-2.5 text-right font-semibold sm:table-cell">
                 Penalties
               </th>
             )}
-            <th scope="col" className="py-2.5 pl-2 pr-4 text-right font-medium sm:pr-5">
+            <th scope="col" className="py-2.5 pl-2 pr-4 text-right font-semibold sm:pr-5">
               Time
             </th>
           </tr>
         </thead>
         <tbody>
           {top.map((r) => (
-            <DailyRow key={`${r.rank}-${r.username}`} row={r} compact={compact} pad={pad} />
+            <DailyRow key={`${r.rank}-${r.username}`} row={r} compact={compact} h={h} />
           ))}
         </tbody>
         {pinned && (
           <tfoot>
             <tr aria-hidden="true">
-              <td colSpan={compact ? 4 : 5} className="border-t border-dashed border-line-2 p-0" />
+              <td colSpan={compact ? 4 : 5} className="h-0 border-t-2 border-edge p-0" />
             </tr>
-            <DailyRow row={pinned} compact={compact} pad={pad} sticky />
+            <DailyRow row={pinned} compact={compact} h={h} sticky />
           </tfoot>
         )}
       </table>
@@ -83,64 +91,44 @@ export function LeaderboardTable({
   );
 }
 
-function DailyRow({
-  row,
-  compact,
-  pad,
-  sticky,
-}: {
-  row: LeaderboardRow;
-  compact: boolean;
-  pad: string;
-  sticky?: boolean;
-}) {
+function DailyRow({ row, compact, h, sticky }: { row: LeaderboardRow; compact: boolean; h: string; sticky?: boolean }) {
   const parts = penaltyParts(row);
   const pen = penaltyMs(parts);
   const desc = describePenalties(parts);
   const me = row.is_me;
-  const cell = `${pad} ${sticky ? "sticky bottom-0 bg-card" : ""} ${me && sticky ? PINNED_ME_BG : ""}`;
+  const cell = `py-1.5 ${sticky ? "sticky bottom-0 bg-card" : ""} ${me && sticky ? PINNED_ME_BG : ""}`;
 
   return (
-    <tr
-      aria-current={me ? "true" : undefined}
-      className={`border-b border-line last:border-b-0 ${me ? "bg-accent/8" : "transition-colors hover:bg-paper-2/50"}`}
-    >
-      <td
-        className={`${cell} pl-4 pr-1 align-middle sm:pl-5 ${me ? "shadow-[inset_3px_0_0_var(--accent)]" : ""}`}
-      >
+    <tr aria-current={me ? "true" : undefined} className={`${h} ${me ? (sticky ? "" : ROW_ME) : ROW}`}>
+      <td className={`${cell} pl-3 pr-1 align-middle sm:pl-4 ${me && sticky ? PINNED_BAR : ""}`}>
         <Rank n={row.rank} />
       </td>
       <td className={`${cell} min-w-0 px-2`}>
         <Player username={row.username} country={row.country} streak={row.streak} me={me} />
         {!compact && desc && (
-          <p className="mt-0.5 text-xs text-muted sm:hidden" title={explainPenalties(parts)}>
+          <p className="mt-0.5 pl-7 text-xs text-muted sm:hidden" title={explainPenalties(parts)}>
             {desc}
           </p>
         )}
       </td>
       <td
-        className={`${cell} px-2 text-right tabular ${row.solved === PUZZLES_PER_DAY ? "text-ink" : "text-muted"}`}
+        className={`${cell} tabular px-2 text-right font-mono font-bold ${row.solved === PUZZLES_PER_DAY ? "text-ink" : "text-muted"}`}
       >
         {row.solved}/{PUZZLES_PER_DAY}
       </td>
       {!compact && (
-        <td
-          className={`${cell} hidden px-2 text-right sm:table-cell`}
-          title={explainPenalties(parts)}
-        >
+        <td className={`${cell} hidden px-2 text-right sm:table-cell`} title={explainPenalties(parts)}>
           {pen ? (
             <span className="block leading-tight">
-              <span className="tabular text-ink-2">+{formatClock(pen)}</span>
+              <span className="tabular font-mono text-xs font-bold text-bad">+{formatClock(pen)}</span>
               <span className="block text-xs text-muted">{desc}</span>
             </span>
           ) : (
-            <span className="text-xs text-muted">Clean</span>
+            <span className="rounded-full bg-good/15 px-2 py-0.5 text-xs font-semibold text-good">Clean</span>
           )}
         </td>
       )}
-      <td
-        className={`${cell} pl-2 pr-4 text-right font-semibold text-ink tabular sm:pr-5`}
-      >
+      <td className={`${cell} tabular pl-2 pr-4 text-right font-mono text-[0.95rem] font-bold text-ink sm:pr-5`}>
         {formatClock(row.total_ms)}
       </td>
     </tr>
@@ -151,7 +139,8 @@ function Rank({ n }: { n: number }) {
   if (n <= 3) {
     return (
       <span
-        className={`font-display text-lg leading-none tabular ${n === 1 ? "text-accent" : "text-ink"}`}
+        className="tabular grid size-8 place-items-center rounded-full border-2 border-edge font-mono text-sm font-bold text-[#14152b] shadow-[0_2px_0_var(--edge)]"
+        style={{ background: MEDALS[n - 1] }}
         aria-label={`Rank ${n}`}
       >
         {n}
@@ -159,7 +148,7 @@ function Rank({ n }: { n: number }) {
     );
   }
   return (
-    <span className="text-muted tabular" aria-label={`Rank ${n}`}>
+    <span className="tabular inline-block w-8 text-center font-mono text-sm font-bold text-muted" aria-label={`Rank ${n}`}>
       {n}
     </span>
   );
@@ -180,15 +169,15 @@ function Player({
   return (
     <span className="flex min-w-0 items-center gap-2">
       {flag ? (
-        <span role="img" aria-label={countryName(country)} title={countryName(country)} className="shrink-0 text-base leading-none">
+        <span role="img" aria-label={countryName(country)} title={countryName(country)} className="w-5 shrink-0 text-base leading-none">
           {flag}
         </span>
       ) : (
-        <span aria-hidden="true" className="inline-block w-[1.15rem] shrink-0" />
+        <span aria-hidden="true" className="inline-block w-5 shrink-0" />
       )}
-      <span className="truncate font-medium text-ink">{username}</span>
+      <span className="truncate font-semibold text-ink">{username}</span>
       {me && (
-        <span className="shrink-0 rounded-full bg-accent px-1.5 py-px text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-accent-ink">
+        <span className="shrink-0 rounded-full border-2 border-edge bg-accent px-1.5 text-[0.7rem] font-bold leading-4 text-accent-ink">
           You
         </span>
       )}
@@ -199,8 +188,14 @@ function Player({
 
 function EmptyBoard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-line-2 px-6 py-12 text-center text-sm leading-relaxed text-muted">
-      {children}
+    <div className="card flex flex-col items-center px-6 py-10 text-center">
+      <span className="grid size-14 place-items-center rounded-full border-2 border-edge bg-sun text-[#14152b] shadow-[0_3px_0_var(--edge)]" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 21h7M9.5 18h5" />
+        </svg>
+      </span>
+      <p className="mt-4 font-display text-xl font-extrabold text-ink">The board is wide open</p>
+      <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-ink-2">{children}</p>
     </div>
   );
 }
@@ -221,49 +216,53 @@ export function StreakTable({ rows, limit = 100, caption = "Streak leaderboard",
 
   const row = (r: StreakRow, sticky = false) => {
     const tint = r.is_me && sticky ? PINNED_ME_BG : "";
-    const cell = `py-3.5 ${sticky ? "sticky bottom-0 bg-card" : ""} ${tint}`;
+    const cell = `py-1.5 ${sticky ? "sticky bottom-0 bg-card" : ""} ${tint}`;
     return (
       <tr
         key={`${r.rank}-${r.username}`}
         aria-current={r.is_me ? "true" : undefined}
-        className={`border-b border-line last:border-b-0 ${r.is_me ? "bg-accent/8" : "transition-colors hover:bg-paper-2/50"}`}
+        className={`h-14 ${r.is_me ? (sticky ? "" : ROW_ME) : ROW}`}
       >
-        <td className={`${cell} pl-4 pr-1 sm:pl-5 ${r.is_me ? "shadow-[inset_3px_0_0_var(--accent)]" : ""}`}>
+        <td className={`${cell} pl-3 pr-1 sm:pl-4 ${r.is_me && sticky ? PINNED_BAR : ""}`}>
           <Rank n={r.rank} />
         </td>
         <td className={`${cell} min-w-0 px-2`}>
           <Player username={r.username} country={r.country} me={r.is_me} />
         </td>
         <td className={`${cell} px-2 text-right`}>
-          <span className="inline-flex items-center justify-end gap-1 font-semibold text-ink tabular">
-            {r.streak > 0 ? <StreakFlame n={r.streak} className="!text-sm !font-semibold !text-ink" /> : "0"}
+          <span className="inline-flex items-center justify-end">
+            {r.streak > 0 ? (
+              <StreakFlame n={r.streak} className="!text-sm !text-ink" />
+            ) : (
+              <span className="tabular font-mono font-bold text-muted">0</span>
+            )}
           </span>
         </td>
-        <td className={`${cell} hidden px-2 text-right text-ink-2 tabular sm:table-cell`}>{r.best_streak}</td>
-        <td className={`${cell} pl-2 pr-4 text-right text-ink-2 tabular sm:pr-5`}>{r.days_played}</td>
+        <td className={`${cell} tabular hidden px-2 text-right font-mono font-bold text-ink-2 sm:table-cell`}>{r.best_streak}</td>
+        <td className={`${cell} tabular pl-2 pr-4 text-right font-mono font-bold text-ink-2 sm:pr-5`}>{r.days_played}</td>
       </tr>
     );
   };
 
   return (
-    <div className={`overflow-clip rounded-xl border border-line bg-card ${className}`}>
+    <div className={`${TABLE} ${className}`}>
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-line text-left text-[0.7rem] uppercase tracking-[0.12em] text-muted">
-            <th scope="col" className="w-12 py-2.5 pl-4 pr-1 font-medium sm:w-14 sm:pl-5">
-              #
+          <tr className={HEAD_ROW}>
+            <th scope="col" className="w-14 py-2.5 pl-3 pr-1 font-semibold sm:w-16 sm:pl-4">
+              Rank
             </th>
-            <th scope="col" className="px-2 py-2.5 font-medium">
+            <th scope="col" className="px-2 py-2.5 font-semibold">
               Player
             </th>
-            <th scope="col" className="px-2 py-2.5 text-right font-medium">
+            <th scope="col" className="px-2 py-2.5 text-right font-semibold">
               Streak
             </th>
-            <th scope="col" className="hidden px-2 py-2.5 text-right font-medium sm:table-cell">
+            <th scope="col" className="hidden px-2 py-2.5 text-right font-semibold sm:table-cell">
               Best
             </th>
-            <th scope="col" className="py-2.5 pl-2 pr-4 text-right font-medium sm:pr-5">
+            <th scope="col" className="py-2.5 pl-2 pr-4 text-right font-semibold sm:pr-5">
               Days
             </th>
           </tr>
@@ -272,7 +271,7 @@ export function StreakTable({ rows, limit = 100, caption = "Streak leaderboard",
         {pinned && (
           <tfoot>
             <tr aria-hidden="true">
-              <td colSpan={5} className="border-t border-dashed border-line-2 p-0" />
+              <td colSpan={5} className="h-0 border-t-2 border-edge p-0" />
             </tr>
             {row(pinned, true)}
           </tfoot>

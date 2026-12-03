@@ -2,8 +2,8 @@
 import { useId } from "react";
 
 const control =
-  "block h-11 w-full rounded-lg border bg-paper px-3 text-[0.95rem] text-ink placeholder:text-muted/70 transition-colors " +
-  "focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent/40 " +
+  "block h-12 w-full rounded-xl border-2 bg-card px-3.5 text-[0.95rem] font-medium text-ink placeholder:text-muted/70 transition-[border-color,box-shadow] " +
+  "focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_22%,transparent)] focus:outline-none focus-visible:outline-none " +
   "disabled:opacity-60";
 
 interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -22,7 +22,7 @@ export function Field({ label, hint, error, aside, className = "", ...input }: F
   return (
     <div className={className}>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-sm font-medium text-ink">
+        <label htmlFor={id} className="text-sm font-bold text-ink">
           {label}
         </label>
         {aside}
@@ -31,11 +31,11 @@ export function Field({ label, hint, error, aside, className = "", ...input }: F
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`${control} ${error ? "border-bad" : "border-line-2"}`}
+        className={`${control} ${error ? "border-bad" : "border-edge"}`}
         {...input}
       />
       {error ? (
-        <p id={errId} className="mt-1.5 text-sm text-bad">
+        <p id={errId} className="mt-1.5 text-sm font-semibold text-bad">
           {error}
         </p>
       ) : hint ? (
@@ -56,24 +56,24 @@ export function SelectField({ label, hint, className = "", children, ...select }
   const id = useId();
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-bold text-ink">
         {label}
       </label>
       <div className="relative">
         <select
           id={id}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className={`${control} appearance-none border-line-2 pr-9`}
+          className={`${control} appearance-none border-edge pr-9`}
           {...select}
         >
           {children}
         </select>
         <svg
           viewBox="0 0 12 12"
-          className="pointer-events-none absolute right-3 top-1/2 size-3 -translate-y-1/2 text-muted"
+          className="pointer-events-none absolute right-3.5 top-1/2 size-3 -translate-y-1/2 text-ink"
           aria-hidden="true"
         >
-          <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
       {hint && (
@@ -92,16 +92,13 @@ export function SubmitButton({
   className = "",
   ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { busy?: boolean; variant?: "primary" | "secondary" }) {
-  const look =
-    variant === "primary"
-      ? "bg-ink text-paper hover:bg-ink/88"
-      : "border border-line-2 bg-card text-ink hover:bg-paper-2";
+  const look = variant === "primary" ? "btn-accent" : "btn-secondary";
   return (
     <button
       type="submit"
       disabled={busy || rest.disabled}
       aria-busy={busy || undefined}
-      className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 text-[0.95rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${look} ${className}`}
+      className={`btn w-full ${look} ${className}`}
       {...rest}
     >
       {busy && <Spinner />}
@@ -123,12 +120,12 @@ export function Spinner({ className = "size-4" }: { className?: string }) {
 export function FormMessage({ tone, children }: { tone: "error" | "success" | "info"; children: React.ReactNode }) {
   const styles =
     tone === "error"
-      ? "border-bad/30 bg-bad/8 text-bad"
+      ? "border-bad bg-bad/10 font-semibold text-bad"
       : tone === "success"
-        ? "border-good/30 bg-good/8 text-ink"
-        : "border-line bg-paper-2 text-ink-2";
+        ? "border-good bg-good/12 text-ink"
+        : "border-line-2 bg-paper-2 text-ink-2";
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`rounded-lg border px-3.5 py-2.5 text-sm leading-relaxed ${styles}`}>
+    <div role={tone === "error" ? "alert" : "status"} className={`rounded-xl border-2 px-3.5 py-2.5 text-sm leading-relaxed ${styles}`}>
       {children}
     </div>
   );

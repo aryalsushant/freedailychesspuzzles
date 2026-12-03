@@ -139,7 +139,7 @@ export function PuzzleCard({
             </div>
           ) : (
             <p className="mt-4 rounded-xl bg-paper-2 px-3.5 py-2.5 text-sm font-semibold text-ink-2">
-              Themes and solution unlock tomorrow at <span className="tabular font-mono">00:00</span> UTC.
+              Themes and solution unlock tomorrow at 00:00 UTC.
             </p>
           )}
         </div>

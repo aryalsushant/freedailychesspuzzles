@@ -12,8 +12,10 @@ export default function StatsPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
       <header className="mb-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Statistics</p>
-        <h1 className="mt-2 font-display text-4xl tracking-[-0.02em] text-ink sm:text-5xl">Your stats</h1>
+        <span className="chip">Statistics</span>
+        <h1 className="mt-3 font-display text-[2.4rem] font-black leading-none tracking-tight text-ink sm:text-[3.25rem]">
+          Your stats
+        </h1>
       </header>
       <StatsView />
     </div>
