@@ -53,8 +53,11 @@ async function resetSession() {
 
 export const api = {
   getDaily: (day?: string) => rpc<DailySet>("get_daily", day ? { p_day: day } : {}),
+  // No session yet means nothing to restore. Don't create a guest just for
+  // looking: crawlers and visitors who never press Play stay out of auth.users.
   myRun: async () => {
-    await ensureSession();
+    const { data } = await supabaseBrowser().auth.getSession();
+    if (!data.session) return null;
     return rpc<RunState | null>("my_run");
   },
   openPuzzle: async (idx: number) => {
