@@ -26,7 +26,7 @@ const s = (ms: number) => `${ms / 1000} seconds`;
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="rounded border border-line-2 bg-card px-1.5 py-0.5 font-mono text-[0.8em] text-ink shadow-[0_1px_0_var(--line-2)]">
+    <kbd className="rounded-md border-2 border-edge bg-card px-1.5 py-0.5 font-mono text-[0.8em] font-bold text-ink shadow-[0_2px_0_var(--edge)]">
       {children}
     </kbd>
   );
@@ -53,12 +53,23 @@ export default function HowToPlayPage() {
         the same six positions, so you can compare times with friends and see how you stack up on the leaderboard.
       </p>
       <p>The puzzles rise in difficulty through the set:</p>
-      <ol className="!list-decimal pl-5">
+      <ol className="!my-5 !list-none space-y-2 !pl-0">
         {SLOTS.map((slot) => (
-          <li key={slot.slot}>
-            <strong>{slot.label}</strong>
-            {slot.slot === 1 && ": a short warm-up, often a mate in one or a loose piece"}
-            {slot.slot === 6 && ": long, precise lines that would challenge a strong club player"}
+          <li key={slot.slot} className="!my-0 flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className={`tabular grid size-8 shrink-0 place-items-center rounded-lg border-2 border-edge font-display text-sm font-extrabold shadow-[0_2px_0_var(--edge)] ${
+                slot.slot === 6 ? "text-white" : "text-[#14152b]"
+              }`}
+              style={{ background: slot.color }}
+            >
+              {slot.slot}
+            </span>
+            <span>
+              <strong>{slot.label}</strong>
+              {slot.slot === 1 && ": a short warm-up, often a mate in one or a loose piece"}
+              {slot.slot === 6 && ": long, precise lines that would challenge a strong club player"}
+            </span>
           </li>
         ))}
       </ol>
@@ -113,9 +124,9 @@ export default function HowToPlayPage() {
         spend between puzzles doesn&rsquo;t count. Your result for the day is the total of all six clocks plus any
         penalties.
       </p>
-      <div className="my-6 overflow-hidden rounded-lg border border-line">
+      <div className="my-6 overflow-hidden rounded-2xl border-2 border-edge shadow-[3px_3px_0_var(--edge)]">
         <table className="w-full text-left text-sm">
-          <thead className="bg-paper-2 text-xs uppercase tracking-[0.1em] text-muted">
+          <thead className="border-b-2 border-edge bg-paper-2 text-[0.8rem] text-muted">
             <tr>
               <th scope="col" className="px-4 py-2.5 font-semibold">
                 What happened
@@ -125,19 +136,19 @@ export default function HowToPlayPage() {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line bg-card text-ink-2">
+          <tbody className="bg-card font-semibold text-ink-2 [&>tr:nth-child(even)]:bg-paper/50">
             <tr>
               <td className="px-4 py-3">Wrong move</td>
-              <td className="tabular px-4 py-3 text-right text-ink">+{s(PENALTY.mistake)}</td>
+              <td className="tabular px-4 py-3 text-right font-mono font-bold text-ink">+{s(PENALTY.mistake)}</td>
             </tr>
             <tr>
               <td className="px-4 py-3">Each hint</td>
-              <td className="tabular px-4 py-3 text-right text-ink">+{s(PENALTY.hint)}</td>
+              <td className="tabular px-4 py-3 text-right font-mono font-bold text-ink">+{s(PENALTY.hint)}</td>
             </tr>
             <tr>
               <td className="px-4 py-3">Reveal the solution</td>
-              <td className="tabular px-4 py-3 text-right text-ink">
-                +{s(PENALTY.reveal)}, and the puzzle counts as unsolved
+              <td className="px-4 py-3 text-right text-ink-2">
+                <span className="tabular font-mono font-bold text-ink">+{s(PENALTY.reveal)}</span>, and the puzzle counts as unsolved
               </td>
             </tr>
           </tbody>
