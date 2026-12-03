@@ -118,7 +118,7 @@ function Overview({ profile, history }: { profile: Profile; history: HistoryRow[
 
 function Tile({ label, children, small, tint }: { label: string; children: React.ReactNode; small?: boolean; tint?: boolean }) {
   return (
-    <div className={`card px-4 py-4 sm:px-5 ${tint ? "bg-paper-2 text-ink" : ""}`}>
+    <div className="card px-4 py-4 sm:px-5">
       <dt className={`label ${tint ? "!text-[#14152b]/75" : ""}`}>{label}</dt>
       <dd className={`tabular mt-2 font-bold leading-none ${tint ? "" : "text-ink"} ${small ? "text-2xl" : "text-4xl sm:text-[2.6rem]"}`}>
         {children}
@@ -150,7 +150,7 @@ function Freezes({ held, streak }: { held: number; streak: number }) {
         <div className="text-sm leading-relaxed text-ink-2">
           <p>
             Earn a freeze every time your streak reaches a multiple of 5 days. You can hold up to {MAX_FREEZES}. If
-            you miss a day, a freeze is used automatically and your streak lives on.
+            you miss a day, a freeze is used and your streak continues.
           </p>
           {held < MAX_FREEZES && (
             <p className="mt-1.5 text-muted">
@@ -185,10 +185,10 @@ function weekdayMon0(iso: string) {
 }
 
 function cellTone(solved: number) {
-  if (solved >= 6) return "bg-brand";
-  if (solved >= 5) return "bg-lvl-4";
-  if (solved >= 3) return "bg-lvl-3";
-  return "bg-lvl-3/45";
+  if (solved >= 6) return "bg-good";
+  if (solved >= 5) return "bg-good/70";
+  if (solved >= 3) return "bg-good/45";
+  return "bg-good/25";
 }
 
 function Calendar({ history }: { history: HistoryRow[] }) {
@@ -254,7 +254,7 @@ function Calendar({ history }: { history: HistoryRow[] }) {
                   style={style}
                   title={label}
                   aria-label={label}
-                  className={`aspect-square rounded-[4px] transition-transform hover:scale-125 ${
+                  className={`aspect-square rounded-[4px] hover:scale-125 ${
                     c.row ? cellTone(c.row.solved) : "bg-paper-2"
                   } ${c.iso === today ? "ring-2 ring-ink ring-offset-1 ring-offset-card" : ""}`}
                 />
@@ -265,10 +265,10 @@ function Calendar({ history }: { history: HistoryRow[] }) {
         <div className="mt-4 flex items-center justify-end gap-1.5 text-xs text-muted" aria-hidden="true">
           <span className="mr-1">Fewer solved</span>
           <span className="size-3 rounded-[3px] bg-paper-2" />
-          <span className="size-3 rounded-[3px] bg-lvl-3/45" />
-          <span className="size-3 rounded-[3px] bg-lvl-3" />
-          <span className="size-3 rounded-[3px] bg-lvl-4" />
-          <span className="size-3 rounded-[3px] bg-brand" />
+          <span className="size-3 rounded-[3px] bg-good/25" />
+          <span className="size-3 rounded-[3px] bg-good/45" />
+          <span className="size-3 rounded-[3px] bg-good/70" />
+          <span className="size-3 rounded-[3px] bg-good" />
           <span className="ml-1">6/6</span>
         </div>
       </div>

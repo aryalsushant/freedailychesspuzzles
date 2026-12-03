@@ -124,7 +124,7 @@ export function PuzzleCard({
                     <span>Show solution</span>
                     <span
                       aria-hidden="true"
-                      className="grid size-6 place-items-center rounded-full bg-paper-2 text-ink text-sm leading-none text-[#14152b] transition-transform group-open:rotate-45"
+                      className="grid size-6 place-items-center rounded-full bg-paper-2 text-ink text-sm leading-none text-[#14152b] group-open:rotate-45"
                     >
                       +
                     </span>

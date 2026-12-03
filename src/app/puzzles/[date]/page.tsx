@@ -141,7 +141,7 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
       <nav aria-label="More sets" className="mt-14 grid grid-cols-2 items-center gap-4 sm:grid-cols-3">
         <div>
           {hasPrev && (
-            <Link href={dayHref(prev)} rel="prev" className="card group block px-4 py-3 transition-transform">
+            <Link href={dayHref(prev)} rel="prev" className="card group block px-4 py-3">
               <span className="label block">Previous</span>
               <span className="font-display font-bold text-ink">
                 <span aria-hidden="true">← </span>
@@ -157,7 +157,7 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
         </div>
         <div className="text-right">
           {hasNext && (
-            <Link href={dayHref(next)} rel="next" className="card group block px-4 py-3 transition-transform">
+            <Link href={dayHref(next)} rel="next" className="card group block px-4 py-3">
               <span className="label block">{next === today ? "Today" : "Next"}</span>
               <span className="font-display font-bold text-ink">
                 {formatShortDate(next)}

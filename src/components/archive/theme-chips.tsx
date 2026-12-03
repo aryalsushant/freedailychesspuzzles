@@ -14,7 +14,7 @@ export function ThemeChips({ themes, max = 5 }: { themes: string[]; max?: number
             {hub ? (
               <Link
                 href={`/themes/${hub.slug}`}
-                className="chip transition-transform hover:bg-paper-2"
+                className="chip hover:bg-paper-2"
               >
                 {themeLabel(t)}
               </Link>

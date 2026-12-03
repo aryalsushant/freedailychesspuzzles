@@ -23,7 +23,7 @@ export function ThemePuzzleGrid({ puzzles }: { puzzles: ThemePuzzle[] }) {
           <li key={`${p.day}-${p.idx}`}>
             <Link
               href={themePuzzleHref(p)}
-              className="card group flex h-full flex-col p-2 transition-transform sm:p-2.5"
+              className="card group flex h-full flex-col p-2 sm:p-2.5"
             >
               <StaticBoard fen={pos.fen} lastMove={pos.lastMove} coords={false} accent={slot?.color} />
               <div className="mt-2.5 flex items-center justify-between gap-2 px-0.5">

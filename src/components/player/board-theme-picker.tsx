@@ -18,7 +18,7 @@ export function BoardThemePicker() {
             aria-label={`${t.label} board`}
             title={`${t.label} board`}
             onClick={() => setBoardTheme(t.id)}
-            className={`grid size-6 grid-cols-2 overflow-hidden rounded-md border border-line transition-transform ${
+            className={`grid size-6 grid-cols-2 overflow-hidden rounded-md border border-line ${
               on ? "ring-2 ring-accent ring-offset-2 ring-offset-paper" : ""
             }`}
           >

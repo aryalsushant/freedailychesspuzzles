@@ -171,7 +171,7 @@ export default async function ThemePage({ params }: { params: Promise<Params> })
         <ul className="mt-3 flex flex-wrap gap-2">
           {others.map((h) => (
             <li key={h.slug}>
-              <Link href={`/themes/${h.slug}`} className="chip transition-transform hover:bg-paper-2">
+              <Link href={`/themes/${h.slug}`} className="chip hover:bg-paper-2">
                 {h.name}
               </Link>
             </li>

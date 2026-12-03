@@ -64,7 +64,7 @@ export default function ThemesPage() {
                   <li key={h.slug}>
                     <Link
                       href={`/themes/${h.slug}`}
-                      className="card group flex h-full items-start justify-between gap-4 p-4 transition-transform"
+                      className="card group flex h-full items-start justify-between gap-4 p-4"
                     >
                       <span>
                         <span className="block font-display text-lg font-bold leading-tight text-ink group-hover:text-accent">
@@ -74,7 +74,7 @@ export default function ThemesPage() {
                       </span>
                       <span
                         aria-hidden="true"
-                        className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-sm font-bold text-[#14152b] transition-transform group-hover:translate-x-0.5"
+                        className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-sm font-bold text-[#14152b] group-hover:translate-x-0.5"
                         style={{ background: g.color }}
                       >
                         →

@@ -33,7 +33,7 @@ export function SiteFooter() {
             </p>
             <Link
               href="/"
-              className="mt-5 inline-flex h-10 items-center rounded-xl border-2 border-edge bg-[#ff5a1f] px-4 text-sm font-bold text-[#14152b] shadow-[0_4px_0_var(--edge)] transition-transform hover:-translate-y-px active:translate-y-1 active:shadow-none"
+              className="mt-5 inline-flex h-10 items-center rounded-xl border-2 border-edge bg-[#ff5a1f] px-4 text-sm font-bold text-[#14152b] shadow-[0_4px_0_var(--edge)] hover:-translate-y-px active:translate-y-1 active:shadow-none"
             >
               Play today&rsquo;s puzzles
             </Link>

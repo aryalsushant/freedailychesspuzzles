@@ -66,7 +66,7 @@ export function MonthCalendar({
               role="listitem"
               href={dayHref(iso)}
               aria-label={`${formatLongDate(iso)}, set #${n}${isToday ? ", today" : ""}`}
-              className={`group flex aspect-square flex-col justify-between rounded-md border border-line p-1.5 transition-transform sm:aspect-[5/4] sm:p-2 ${
+              className={`group flex aspect-square flex-col justify-between rounded-md border border-line p-1.5 sm:aspect-[5/4] sm:p-2 ${
                 isToday ? "bg-brand text-brand-ink" : "bg-card text-ink hover:bg-paper-2"
               }`}
             >

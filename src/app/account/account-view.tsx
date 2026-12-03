@@ -59,27 +59,16 @@ function Guest() {
   const pendingEmail = user?.is_anonymous ? user.new_email : undefined;
 
   return (
-    <div className="grid gap-12 md:grid-cols-[1fr_minmax(0,26rem)] md:gap-16">
-      <section className="md:pt-4">
-        <span className="chip">Free account</span>
-        <h1 className="mt-3 font-display text-[2.5rem] font-bold leading-[0.98] tracking-tight text-ink sm:text-[3.4rem]">
-          Keep your streak.
-          <br />
-          <span className="text-brand">Claim your rank.</span>
-        </h1>
-        <p className="mt-5 max-w-md text-[1.05rem] leading-relaxed text-ink-2">
-          You can play every puzzle without an account. Creating one takes your progress as a guest with
-          you, so nothing you&apos;ve solved is lost.
+    <div className="mx-auto max-w-md">
+      <section className="mb-6">
+        <h1 className="font-display text-[2rem] font-bold leading-tight text-ink">Account</h1>
+        <p className="mt-2 text-[1.05rem] leading-relaxed text-ink-2">
+          You can play without an account. With one, your streak and history work on any device and you can appear
+          on the leaderboard. Progress from this device carries over.
         </p>
-        <ul className="mt-8 max-w-md space-y-3">
-          <Benefit n={1} title="Streaks that last" body="Your daily streak and streak freezes follow you to any device." />
-          <Benefit n={2} title="The daily leaderboard" body="Pick a username and race everyone on the same six puzzles." />
-          <Benefit n={3} title="Your full history" body="Every day you've played, with times, results and personal bests." />
-        </ul>
-        <p className="mt-5 text-sm text-muted">No ads in your inbox. We only email you to confirm or sign in.</p>
       </section>
 
-      <section aria-label="Account" className="card self-start p-6 sm:p-8">
+      <section aria-label="Sign in or create an account" className="card p-6 sm:p-8">
         {pendingEmail ? (
           <CheckInbox email={pendingEmail} />
         ) : mode === "forgot" ? (
@@ -101,25 +90,6 @@ function Guest() {
   );
 }
 
-const BENEFIT_COLORS = ["var(--lvl-1)", "var(--lvl-3)", "var(--lvl-2)"];
-
-function Benefit({ n, title, body }: { n: number; title: string; body: string }) {
-  return (
-    <li className="flex gap-4 rounded-lg border border-line bg-card p-4">
-      <span
-        aria-hidden="true"
-        className="tabular grid size-9 shrink-0 place-items-center rounded-full border border-line text-sm font-bold text-[#14152b]"
-        style={{ background: BENEFIT_COLORS[n - 1] }}
-      >
-        {n}
-      </span>
-      <div>
-        <p className="font-display text-lg font-bold leading-tight text-ink">{title}</p>
-        <p className="mt-0.5 text-sm leading-relaxed text-muted">{body}</p>
-      </div>
-    </li>
-  );
-}
 
 function Tabs({ mode, onChange }: { mode: "create" | "signin"; onChange: (m: Mode) => void }) {
   const tabs = [
@@ -559,8 +529,7 @@ function SignedIn() {
     <div className="mx-auto max-w-3xl">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <span className="chip">Your account</span>
-          <h1 className="mt-3 font-display text-[2.4rem] font-bold leading-none tracking-tight text-ink sm:text-[3.25rem]">
+          <h1 className="mt-3 font-display text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">
             {profile.username ?? "Welcome"}
             {profile.country && (
               <span className="ml-3 align-middle text-3xl" role="img" aria-label={profile.country}>
@@ -579,7 +548,7 @@ function SignedIn() {
       {!profile.username && (
         <div className="mt-6">
           <FormMessage tone="info">
-            <strong className="text-ink">One more step.</strong> Pick a username to appear on the daily
+            Pick a username to appear on the daily
             leaderboard.
           </FormMessage>
         </div>
@@ -594,7 +563,7 @@ function SignedIn() {
       </Section>
 
       <Section title="Sign-in" description="How you get back into your account on any device.">
-        <dl className="divide-y-2 divide-edge overflow-hidden rounded-md border border-line bg-card">
+        <dl className="divide-y divide-line overflow-hidden rounded-md border border-line bg-card">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5">
             <dt className="label">Email</dt>
             <dd className="text-sm font-semibold text-ink">{profile.email ?? user?.email ?? "—"}</dd>
@@ -626,7 +595,7 @@ function SignedIn() {
       </Section>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-muted">Signing out keeps your account safe. Your progress stays saved.</p>
+        <span />
         <button
           type="button"
           disabled={signingOut}
