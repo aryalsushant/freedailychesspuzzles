@@ -89,22 +89,16 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
           eyebrow={
             <>
               <span className="chip tabular">No. {set.number}</span>
-              <span className="text-sm font-semibold text-muted">{past ? "Practice replay" : "Today’s live set"}</span>
+              <span className="text-sm font-semibold text-muted">{past ? "Replay" : "Today"}</span>
             </>
           }
           title={`Chess Puzzles for ${formatLongDate(set.day)}`}
         >
           <p>
             {past ? (
-              <>
-                Six puzzles from beginner to master. Play them as practice (this doesn&rsquo;t affect your
-                streak), or open the solutions below.
-              </>
+              <>Replays don&rsquo;t count for streaks. Solutions are further down.</>
             ) : (
-              <>
-                Today&rsquo;s six puzzles, from beginner to master. This run counts for your streak and the
-                leaderboard; solutions unlock at 00:00 UTC.
-              </>
+              <>This one counts for your streak. Solutions open at 00:00 UTC.</>
             )}
           </p>
         </PageHeader>
@@ -118,12 +112,12 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
       {stats && stats.players > 0 && <DayStatsStrip stats={stats} date={set.day} />}
 
       <section aria-labelledby="puzzles-heading" className="mt-16">
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-          <h2 id="puzzles-heading" className="font-display text-3xl font-bold leading-none tracking-tight text-ink sm:text-4xl">
-            The six puzzles
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 id="puzzles-heading" className="font-display text-3xl leading-none text-ink sm:text-4xl">
+            {past ? "Solutions" : "The six puzzles"}
           </h2>
-          <Link href={`/leaderboard/${set.day}`} className="link shrink-0 text-sm">
-            Leaderboard for this day
+          <Link href={`/leaderboard/${set.day}`} className="btn btn-sm shrink-0">
+            Leaderboard
           </Link>
         </div>
         <div className="mt-6 grid gap-4 lg:grid-cols-2">
@@ -141,28 +135,20 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
       <nav aria-label="More sets" className="mt-14 grid grid-cols-2 items-center gap-4 sm:grid-cols-3">
         <div>
           {hasPrev && (
-            <Link href={dayHref(prev)} rel="prev" className="card group block px-4 py-3">
-              <span className="label block">Previous</span>
-              <span className="font-display font-bold text-ink">
-                <span aria-hidden="true">← </span>
-                {formatShortDate(prev)}
-              </span>
+            <Link href={dayHref(prev)} rel="prev" className="btn w-full justify-start px-4">
+              <span aria-hidden="true">←</span> {formatShortDate(prev)}
             </Link>
           )}
         </div>
         <div className="order-last col-span-2 text-center sm:order-none sm:col-span-1">
-          <Link href={monthHref(month)} className="link text-sm">
-            All {monthLabel(month)} sets
+          <Link href={monthHref(month)} className="btn btn-sm btn-dark">
+            {monthLabel(month)}
           </Link>
         </div>
         <div className="text-right">
           {hasNext && (
-            <Link href={dayHref(next)} rel="next" className="card group block px-4 py-3">
-              <span className="label block">{next === today ? "Today" : "Next"}</span>
-              <span className="font-display font-bold text-ink">
-                {formatShortDate(next)}
-                <span aria-hidden="true"> →</span>
-              </span>
+            <Link href={dayHref(next)} rel="next" className="btn w-full justify-end px-4">
+              {next === today ? "Today" : formatShortDate(next)} <span aria-hidden="true">→</span>
             </Link>
           )}
         </div>
@@ -182,7 +168,7 @@ function DayNav({
   next: string | null;
   today: string;
 }) {
-  const btn = "btn btn-sm btn-secondary";
+  const btn = "btn btn-sm";
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-2.5">
       {prev ? (
@@ -196,8 +182,8 @@ function DayNav({
         </Link>
       ) : null}
       {date !== today && (
-        <Link href="/" className="btn btn-sm btn-primary">
-          Play today&rsquo;s set
+        <Link href="/" className="btn btn-sm btn-go">
+          Today&rsquo;s set
         </Link>
       )}
     </div>
@@ -213,23 +199,21 @@ function DayStatsStrip({ stats, date }: { stats: DayStats; date: string }) {
     ["Perfect runs", stats.perfect.toLocaleString("en-US")],
   ];
   return (
-    <section aria-labelledby="stats-heading" className="mt-12">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 id="stats-heading" className="font-display text-xl font-bold text-ink">
-          How everyone did
-        </h2>
-        <Link href={`/leaderboard/${date}`} className="link text-sm">
-          Full leaderboard
-        </Link>
-      </div>
-      <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
+    <section aria-labelledby="stats-heading" className="panel mt-12 px-4 pb-4 pt-10 sm:px-5">
+      <h2 id="stats-heading" className="plaque">
+        This day
+      </h2>
+      <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
         {items.map(([k, v], i) => (
-          <div key={k} className={`card px-4 py-3.5 ${i === items.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}>
+          <div key={k} className={`well px-4 py-2.5 ${i === items.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}>
             <dt className="label">{k}</dt>
-            <dd className="tabular mt-1 text-2xl font-bold text-ink">{v}</dd>
+            <dd className="font-display tabular mt-0.5 text-2xl text-ink">{v}</dd>
           </div>
         ))}
       </dl>
+      <Link href={`/leaderboard/${date}`} className="btn btn-sm mt-4">
+        Leaderboard
+      </Link>
     </section>
   );
 }

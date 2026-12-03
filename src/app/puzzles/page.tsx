@@ -38,34 +38,31 @@ export default async function ArchivePage() {
             <span className="tabular font-bold text-ink">{sets.toLocaleString("en-US")}</span> sets and{" "}
             <span className="tabular font-bold text-ink">{(sets * PUZZLES_PER_DAY).toLocaleString("en-US")}</span>{" "}
             puzzles since{" "}
-            {formatShortDate(SITE.firstDay)}. Past sets can be replayed as practice, and each puzzle&rsquo;s solution
-            is listed on its day&rsquo;s page.
+            {formatShortDate(SITE.firstDay)}. Replays don&rsquo;t count for streaks or leaderboards.
           </p>
         </PageHeader>
       </div>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5">
-        <Link href="/" className="card group flex flex-col p-5 sm:p-6">
-          <div className="flex items-center gap-2">
-            <span className="chip tabular">No. {sets}</span>
-            <span className="text-sm font-semibold text-muted">Today</span>
+        <Link href="/" className="panel group flex items-center gap-4 px-5 pb-5 pt-9">
+          <span className="plaque plaque-go">Today</span>
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-2xl leading-tight text-ink">No. {sets}</p>
+            <p className="text-sm text-muted">{formatLongDate(today)}</p>
           </div>
-          <p className="mt-2 text-xl font-semibold leading-tight text-ink">{formatLongDate(today)}</p>
-          <p className="mt-1 text-sm text-ink-2">Counts toward your streak and the leaderboard.</p>
-          <span className="btn btn-sm btn-primary mt-4 self-start">Play</span>
+          <span className="btn btn-go">Play</span>
         </Link>
         {yesterday >= SITE.firstDay && (
           <Link
             href={dayHref(yesterday)}
-            className="card group flex flex-col p-5 sm:p-6"
+            className="panel group flex items-center gap-4 px-5 pb-5 pt-9"
           >
-            <div className="flex items-center gap-2">
-              <span className="chip tabular">No. {setNumber(yesterday)}</span>
-              <span className="text-sm font-semibold text-muted">Yesterday</span>
+            <span className="plaque">Yesterday</span>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-2xl leading-tight text-ink">No. {setNumber(yesterday)}</p>
+              <p className="text-sm text-muted">{formatLongDate(yesterday)}</p>
             </div>
-            <p className="mt-2 text-xl font-semibold leading-tight text-ink">{formatLongDate(yesterday)}</p>
-            <p className="mt-1 text-sm text-ink-2">Solutions are available.</p>
-            <span className="btn btn-sm btn-secondary mt-4 self-start">View</span>
+            <span className="btn">Solutions</span>
           </Link>
         )}
       </div>
@@ -78,22 +75,22 @@ export default async function ArchivePage() {
         </div>
 
         <aside aria-labelledby="all-months" className="space-y-5 lg:sticky lg:top-24 lg:self-start">
-          <div className="card p-4">
-            <h2 id="all-months" className="px-1 font-display text-xl font-bold text-ink">
-              All months
+          <div className="panel px-4 pb-4 pt-9">
+            <h2 id="all-months" className="plaque">
+              Months
             </h2>
             {[...byYear.entries()].map(([year, list]) => (
               <div key={year} className="mt-3">
                 <h3 className="label px-1">{year}</h3>
-                <ul className="mt-1.5 space-y-1">
+                <ul className="mt-2 space-y-2.5">
                   {list.map((m) => (
                     <li key={monthHref(m)}>
                       <Link
                         href={monthHref(m)}
-                        className="flex items-center justify-between rounded-md px-2.5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-paper-2"
+                        className="btn btn-sm w-full justify-between px-3"
                       >
                         <span>{monthLabel(m).split(" ")[0]}</span>
-                        <span className="tabular rounded-full bg-paper-2 px-2 py-0.5 text-xs font-bold text-ink-2">
+                        <span className="tabular font-sans text-xs font-bold normal-case tracking-normal opacity-70">
                           {publishedDays(m, today).length}
                           <span className="sr-only"> sets</span>
                         </span>
@@ -104,10 +101,8 @@ export default async function ArchivePage() {
               </div>
             ))}
           </div>
-          <Link href="/themes" className="card block p-4 hover:bg-paper-2">
-                        <span className="block font-semibold text-ink">
-              Puzzles by theme <span aria-hidden="true">→</span>
-            </span>
+          <Link href="/themes" className="btn btn-dark w-full">
+            Puzzles by theme
           </Link>
         </aside>
       </div>
