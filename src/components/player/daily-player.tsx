@@ -297,6 +297,39 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
     afterFinish({ ...states, [idx]: s });
   }, [afterFinish, engine, idx, phase, puzzle.setup, putState, states]);
 
+  /** Parse a typed move against the current position; returns an error message or null. */
+  const onTypedMove = useCallback(
+    (text: string): string | null => {
+      if (phase !== "play") return "Wait for your turn.";
+      const probe = new Chess(fen);
+      const coords = /^([a-h][1-8])-?([a-h][1-8])([qrbn])?$/i.exec(text.replace(/\s/g, ""));
+      const san = text.replace(/\s/g, "").replace(/0/g, "O").replace(/^o-o/i, (c) => c.toUpperCase());
+      // People type piece letters in lowercase; "b" could be a pawn on the b-file or a bishop.
+      const attempts = /^[kqrn]/.test(san) ? [san[0].toUpperCase() + san.slice(1)] : [san];
+      if (san[0] === "b") attempts.push("B" + san.slice(1));
+      let m = null;
+      for (const a of coords ? [] : attempts) {
+        try {
+          m = new Chess(fen).move(a, { strict: false });
+          break;
+        } catch {
+          // try the next reading
+        }
+      }
+      if (coords) {
+        try {
+          m = probe.move({ from: coords[1].toLowerCase(), to: coords[2].toLowerCase(), promotion: coords[3]?.toLowerCase() });
+        } catch {
+          m = null;
+        }
+      }
+      if (!m) return `"${text}" isn't a legal move here.`;
+      void onMove(m.from as Square, m.to as Square, m.promotion as PieceRole | undefined);
+      return null;
+    },
+    [fen, onMove, phase],
+  );
+
   const goNext = useCallback(() => {
     const order = [...set.puzzles.keys()];
     const after = order.slice(idx + 1).concat(order.slice(0, idx + 1));
@@ -379,6 +412,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
             hintLevel={hint ? (hint.to ? 2 : 1) : 0}
             allFinished={allFinished}
             onHint={onHint}
+            onTypedMove={onTypedMove}
             onReveal={onReveal}
             onNext={goNext}
             onRetry={() => void openPuzzle(idx)}
