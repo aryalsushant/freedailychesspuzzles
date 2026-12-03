@@ -39,6 +39,7 @@ Working list for the build. Tick items as PRs merge.
 - [x] Friends leaderboard: follow players from any daily board, plus a Following filter (PR #71)
 
 ## Next
+- [ ] "People you follow" on the account page: list from `my_following` with an Unfollow button each, plus a follow-by-username box. Today you can only unfollow someone from a board row where they appear
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
