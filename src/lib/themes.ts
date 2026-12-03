@@ -77,7 +77,10 @@ export function themeLabel(key: string): string {
   return LABELS[key] ?? key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase());
 }
 
+const SLUG_OVERRIDES: Record<string, string> = { attackingF2F7: "attacking-f2-f7" };
+
 export function themeSlug(key: string): string {
+  if (SLUG_OVERRIDES[key]) return SLUG_OVERRIDES[key];
   return key
     .replace(/([a-z])([A-Z])/g, "$1-$2")
     .replace(/([a-zA-Z])(\d)/g, "$1-$2")
@@ -85,6 +88,8 @@ export function themeSlug(key: string): string {
 }
 
 export function themeFromSlug(slug: string): string | null {
+  const override = Object.entries(SLUG_OVERRIDES).find(([, v]) => v === slug);
+  if (override) return override[0];
   const key = slug.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
   return key in LABELS ? key : null;
 }
