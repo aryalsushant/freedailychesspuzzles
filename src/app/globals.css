@@ -548,3 +548,11 @@ body {
     transition-duration: 1ms !important;
   }
 }
+
+/* Narrow phones: the top bar holds four round buttons, so shrink them a little. */
+@media (max-width: 480px) {
+  header .ibtn {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}

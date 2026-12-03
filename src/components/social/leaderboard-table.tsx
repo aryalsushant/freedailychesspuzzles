@@ -55,7 +55,8 @@ export function LeaderboardTable({
 
   return (
     <div className={`${compact ? TABLE_COMPACT : TABLE} ${className}`}>
-      <table className="w-full border-collapse text-sm">
+      {/* fixed layout in compact tables, so long names truncate instead of pushing the time out of view */}
+      <table className={`w-full border-collapse text-sm ${compact ? "table-fixed" : ""}`}>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className={HEAD_ROW}>
@@ -65,7 +66,7 @@ export function LeaderboardTable({
             <th scope="col" className="px-2 py-2.5 font-semibold">
               Player
             </th>
-            <th scope="col" className="px-2 py-2.5 text-right font-semibold">
+            <th scope="col" className={`px-2 py-2.5 text-right font-semibold ${compact ? "w-16" : ""}`}>
               Solved
             </th>
             {!compact && (
@@ -73,7 +74,7 @@ export function LeaderboardTable({
                 Penalties
               </th>
             )}
-            <th scope="col" className="py-2.5 pl-2 pr-4 text-right font-semibold sm:pr-5">
+            <th scope="col" className={`py-2.5 pl-2 pr-4 text-right font-semibold sm:pr-5 ${compact ? "w-[4.5rem]" : ""}`}>
               Time
             </th>
           </tr>
