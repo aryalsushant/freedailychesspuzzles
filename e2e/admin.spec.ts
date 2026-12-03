@@ -15,6 +15,8 @@ test("owner sees players by period", async ({ page }) => {
   await expect(today).toContainText("115");
   await expect(page.getByRole("row", { name: /^All time/ })).toContainText("127");
   await expect(page.getByText("Unique players")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Where players stop" })).toBeVisible();
+  await expect(page.getByText("49 (50%)")).toBeVisible();
 });
 
 test("other accounts are turned away", async ({ page }) => {
