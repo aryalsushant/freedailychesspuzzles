@@ -111,7 +111,7 @@ export function StaticBoard({ fen, orientation, lastMove, coords = true, accent,
       </g>
       {coords && (
         <g
-          fontSize={8}
+          fontSize={10.5}
           fontWeight={700}
           textAnchor="middle"
           dominantBaseline="central"
