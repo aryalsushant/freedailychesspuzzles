@@ -15,6 +15,7 @@ export type Phase = "loading" | "intro" | "play" | "busy" | "solved" | "failed" 
 
 export type Message =
   | { kind: "loading" }
+  | { kind: "ready" }
   | { kind: "intro" }
   | { kind: "turn" }
   | { kind: "good" }
@@ -231,6 +232,12 @@ function Feedback({ message, onRetry }: { message: Message; onRetry: () => void 
         <div className={`${toast} bg-card text-muted`} aria-live="polite">
           <span className="size-4 animate-spin rounded-full border-2 border-line-2 border-t-ink" />
           Setting up the board…
+        </div>
+      );
+    case "ready":
+      return (
+        <div className={`${toast} bg-card text-ink-2`} aria-live="polite">
+          The clock is stopped. Press Start solving when you&apos;re ready.
         </div>
       );
     case "intro":
