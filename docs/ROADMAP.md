@@ -29,10 +29,11 @@ Working list for the build. Tick items as PRs merge.
 - [x] Result cards: shared links go to /s/<code> with a per-result preview image (PR #53)
 - [x] Board colour schemes: periwinkle, sea, rose, slate (PR #55)
 - [x] Country leaderboards; fixed country-name table removes a hydration mismatch (PR #57)
+- [x] Leaderboard boards stream behind a static shell (PR #59)
+- [x] One fewer serial auth request and one fewer profile request per visit (PR #60)
 
 ## Next
-- [ ] Dev warning on /leaderboard: the 60-second board cache counts as dynamic during prerender ("URL data outside Suspense"). Wrap the boards in Suspense with a skeleton, or set `instant = false`
-- [ ] Performance, if needed: the remaining cost is hydrating the board and chess.js on a throttled mobile CPU. Options are rendering the first position as static SVG until the first interaction, or moving legal-move generation off the main thread. Measure on production (home is 86) before choosing.
+- [ ] Performance: production home is 82 to 95 (FCP and LCP 1.1 s, CLS 0). The only weak metric is TBT, from one 690 ms task (React rendering on Lighthouse's 4x-throttled CPU) when today's puzzle opens. Next step: profile that render with a production trace before changing anything.
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
