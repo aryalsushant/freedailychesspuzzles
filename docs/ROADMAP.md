@@ -63,7 +63,7 @@ Working list for the build. Tick items as PRs merge.
 - [x] Owner access to /admin by confirmed email (`public.admin_emails`)
 - [x] Auth emails sent through Resend from hello@freedailychesspuzzles.com (domain verified, 100 emails/hour, delivery tested; #87)
 - [x] hello@freedailychesspuzzles.com forwards to the owner inbox (#86)
-- [ ] Auth email links on our own domain: an /auth/confirm page that calls verifyOtp with the token hash, then point each Supabase email template at it (Resend flags supabase.co links in our mail)
+- [x] Auth email links on our own domain: /auth/confirm verifies the token hash; the five link templates in Supabase point at it (tested with a real email)
 
 ## Review notes
 - 2026-12-04 Lighthouse (mobile, live site): home 95/100/100/100, day page 99, leaderboard, how-to-play and theme pages 100 on every category; CLS 0 everywhere. Home LCP (2.9s simulated) is the Lilita One plaque waiting on the web font; not worth dropping the font.
