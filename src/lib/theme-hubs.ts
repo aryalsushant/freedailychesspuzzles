@@ -1,88 +1,9 @@
-/** Human-readable names for Lichess puzzle theme keys. */
-export const THEME_LABELS: Record<string, string> = {
-  advancedPawn: "Advanced pawn",
-  advantage: "Advantage",
-  anastasiaMate: "Anastasia's mate",
-  arabianMate: "Arabian mate",
-  attackingF2F7: "Attacking f2/f7",
-  attraction: "Attraction",
-  backRankMate: "Back-rank mate",
-  balestraMate: "Balestra mate",
-  bishopEndgame: "Bishop endgame",
-  blindSwineMate: "Blind swine mate",
-  bodenMate: "Boden's mate",
-  capturingDefender: "Capture the defender",
-  castling: "Castling",
-  clearance: "Clearance",
-  cornerMate: "Corner mate",
-  crushing: "Crushing",
-  defensiveMove: "Defensive move",
-  deflection: "Deflection",
-  discoveredAttack: "Discovered attack",
-  discoveredCheck: "Discovered check",
-  doubleBishopMate: "Double bishop mate",
-  doubleCheck: "Double check",
-  dovetailMate: "Dovetail mate",
-  enPassant: "En passant",
-  endgame: "Endgame",
-  epauletteMate: "Epaulette mate",
-  equality: "Equality",
-  exposedKing: "Exposed king",
-  fork: "Fork",
-  hangingPiece: "Hanging piece",
-  hookMate: "Hook mate",
-  interference: "Interference",
-  intermezzo: "Intermezzo",
-  killBoxMate: "Kill box mate",
-  kingsideAttack: "Kingside attack",
-  knightEndgame: "Knight endgame",
-  long: "Long",
-  master: "Master game",
-  masterVsMaster: "Master vs master",
-  mate: "Checkmate",
-  mateIn1: "Mate in 1",
-  mateIn2: "Mate in 2",
-  mateIn3: "Mate in 3",
-  mateIn4: "Mate in 4",
-  mateIn5: "Mate in 5+",
-  middlegame: "Middlegame",
-  morphysMate: "Morphy's mate",
-  oneMove: "One move",
-  opening: "Opening",
-  operaMate: "Opera mate",
-  pawnEndgame: "Pawn endgame",
-  pillsburysMate: "Pillsbury's mate",
-  pin: "Pin",
-  promotion: "Promotion",
-  queenEndgame: "Queen endgame",
-  queenRookEndgame: "Queen and rook endgame",
-  queensideAttack: "Queenside attack",
-  quietMove: "Quiet move",
-  rookEndgame: "Rook endgame",
-  sacrifice: "Sacrifice",
-  short: "Short",
-  skewer: "Skewer",
-  smotheredMate: "Smothered mate",
-  superGM: "Super GM game",
-  swallowstailMate: "Swallow's tail mate",
-  trappedPiece: "Trapped piece",
-  triangleMate: "Triangle mate",
-  underPromotion: "Underpromotion",
-  veryLong: "Very long",
-  vukovicMate: "Vukovic mate",
-  xRayAttack: "X-ray attack",
-  zugzwang: "Zugzwang",
-};
+import { META_THEMES, themeFromSlug, themeLabel, themeSlug } from "./themes";
+
+export { themeLabel };
 
 /** Tags that describe the puzzle's length, source or evaluation rather than a motif. */
-const META = new Set([
-  "advantage", "crushing", "equality", "short", "long", "veryLong", "oneMove",
-  "master", "masterVsMaster", "superGM",
-]);
-
-export function themeLabel(key: string): string {
-  return THEME_LABELS[key] ?? key.replace(/([a-z])([A-Z0-9])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase());
-}
+const META = new Set(["advantage", "crushing", "equality", ...META_THEMES]);
 
 /** Motifs worth showing, most specific first (mate-in-N before the generic "mate"). */
 export function displayThemes(themes: string[]): string[] {
@@ -139,4 +60,10 @@ export function hubForTheme(key: string): ThemeHub | undefined {
 
 export function hubBySlug(slug: string): ThemeHub | undefined {
   return THEME_HUBS.find((h) => h.slug === slug);
+}
+
+/** Theme key for a slug, if it is a known Lichess theme (any tag the player links to). */
+export function themeForSlug(slug: string): string | undefined {
+  const key = themeFromSlug(slug);
+  return key && themeSlug(key) === slug ? key : undefined;
 }
