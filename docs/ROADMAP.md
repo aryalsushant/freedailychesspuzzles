@@ -43,8 +43,10 @@ Working list for the build. Tick items as PRs merge.
 - [x] Start button: today's clock starts only when you press Start (PR #79)
 - [x] Leaderboard tabs: Today, This week (Saturday to Friday, total time), All time (average per day), Streaks (PR #80)
 - [x] Today's positions are only sent when a puzzle is opened, so none can be studied before Start (PRs #81, #82; e2e guard #83)
+- [x] How to play, FAQ and leaderboard description cover the Start button and the new boards (PR #84)
 
 ## Next
+- [ ] Stats page: your rank on This week and All time, next to the daily history, from `get_period_leaderboard` (the `is_me` row)
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
