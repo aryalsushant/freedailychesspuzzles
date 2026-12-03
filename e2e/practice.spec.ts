@@ -54,14 +54,17 @@ test("illegal typed input shows an error and reaches no one", async ({ page }) =
   await expect(page.getByRole("alert").filter({ hasText: "isn't a legal move" })).toBeVisible();
 });
 
-test("today's set hides the Lichess ids", async ({ request }) => {
+test("today's set hides the Lichess ids and positions", async ({ request }) => {
   const res = await request.post(`${URL}/rest/v1/rpc/get_daily`, {
     headers: { apikey: KEY, "Content-Type": "application/json" },
     data: {},
   });
-  const set: { puzzles: { id: string; solution: unknown }[] } = await res.json();
+  const set: { puzzles: { id: string; solution: unknown; fen: unknown; setup: unknown }[] } = await res.json();
   for (const p of set.puzzles) {
     expect(p.id).toMatch(/^today-/);
     expect(p.solution ?? null).toBeNull();
+    // positions arrive only when the puzzle is opened, so nobody studies them before Start
+    expect(p.fen ?? null).toBeNull();
+    expect(p.setup ?? null).toBeNull();
   }
 });
