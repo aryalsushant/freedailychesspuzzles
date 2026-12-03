@@ -28,111 +28,121 @@ export function PuzzleCard({
     revealDetails && puzzle.solution ? solutionSan(puzzle.fen, puzzle.setup, puzzle.solution) : [];
   const opening = revealDetails ? openingName(puzzle.openingTags) : null;
   const n = puzzle.idx + 1;
+  const onColour = slot.slot === 6 ? "text-white" : "text-[#14152b]";
 
   return (
     <article
       id={`puzzle-${n}`}
       aria-labelledby={`puzzle-${n}-title`}
-      className="grid scroll-mt-24 gap-5 rounded-lg border border-line bg-card p-4 shadow-card sm:grid-cols-[minmax(0,15rem)_1fr] sm:gap-6 sm:p-5"
+      className="card flex scroll-mt-24 flex-col overflow-hidden"
     >
-      <div className="mx-auto w-full max-w-[18rem] overflow-hidden rounded-[3px] sm:max-w-none">
-        {pos ? (
-          <StaticBoard
-            fen={pos.fen}
-            lastMove={pos.lastMove}
-            label={`Puzzle ${n} position. ${describePosition(pos.fen)}`}
-          />
-        ) : (
-          <div className="grid aspect-square place-items-center bg-paper-2 text-sm text-muted">Position unavailable</div>
-        )}
+      <div
+        className="flex items-center justify-between gap-3 border-b-2 border-edge px-4 py-2.5 sm:px-5"
+        style={{ background: slot.color }}
+      >
+        <h3 id={`puzzle-${n}-title`} className={`flex items-baseline gap-2 ${onColour}`}>
+          <span className="text-[0.8rem] font-bold opacity-80">Puzzle {n}</span>
+          <span className="font-display text-xl font-extrabold leading-tight">{slot.label}</span>
+        </h3>
+        <span className="tabular rounded-full border-2 border-edge bg-card px-2.5 py-0.5 font-mono text-xs font-bold text-ink">
+          <span className="sr-only">Rating </span>
+          {puzzle.rating}
+        </span>
       </div>
 
-      <div className="min-w-0">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 id={`puzzle-${n}-title`} className="font-display text-xl text-ink">
-            <span className="tabular">{n}.</span> {slot.label}
-          </h3>
-          <span className="tabular text-sm text-muted">
-            <span className="sr-only">Rating </span>
-            {puzzle.rating}
-          </span>
+      <div className="grid flex-1 gap-5 p-4 sm:grid-cols-[minmax(0,14rem)_1fr] sm:p-5">
+        <div className="mx-auto w-full max-w-[18rem] sm:max-w-none">
+          {pos ? (
+            <StaticBoard
+              fen={pos.fen}
+              lastMove={pos.lastMove}
+              accent={slot.color}
+              label={`Puzzle ${n} position. ${describePosition(pos.fen)}`}
+              className="shadow-[3px_3px_0_var(--edge)]"
+            />
+          ) : (
+            <div className="grid aspect-square place-items-center rounded-2xl border-2 border-edge bg-paper-2 text-sm font-semibold text-muted">
+              Position unavailable
+            </div>
+          )}
         </div>
 
-        <p className="mt-1 text-sm text-ink-2">
-          <span
-            aria-hidden="true"
-            className={`mr-1.5 inline-block size-2.5 rounded-full border border-ink/40 align-[-0.05em] ${
-              side === "White" ? "bg-white" : "bg-ink"
-            }`}
-          />
-          {side} to move
-          {pos && (
-            <span className="text-muted">
-              {" "}
-              after {pos.setupSan}
-            </span>
-          )}
-        </p>
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 text-sm">
+            <span
+              aria-hidden="true"
+              className={`size-4 shrink-0 rounded-full border-2 border-edge ${side === "White" ? "bg-white" : "bg-[#14152b]"}`}
+            />
+            <span className="font-display font-bold text-ink">{side} to move</span>
+            {pos && <span className="text-muted">after {pos.setupSan}</span>}
+          </p>
 
-        {revealDetails && (
-          <div className="mt-4">
-            <ThemeChips themes={puzzle.themes} />
-          </div>
-        )}
-
-        <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-          {opening && (
-            <>
-              <dt className="text-muted">Opening</dt>
-              <dd className="text-ink-2">{opening}</dd>
-            </>
+          {revealDetails && (
+            <div className="mt-4">
+              <ThemeChips themes={puzzle.themes} />
+            </div>
           )}
-          {stat && stat.finished > 0 && (
-            <>
-              <dt className="text-muted">Solved</dt>
-              <dd className="tabular text-ink-2">
-                {pct(stat.solved, stat.finished)} of {stat.finished.toLocaleString("en-US")}
-                <span className="text-muted"> · {pct(stat.clean, stat.finished)} first try</span>
-              </dd>
-              {stat.medianMs != null && (
+
+          {(opening || (stat && stat.finished > 0)) && (
+            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+              {opening && (
                 <>
-                  <dt className="text-muted">Median</dt>
-                  <dd className="tabular text-ink-2">{formatClock(stat.medianMs)}</dd>
+                  <dt className="label">Opening</dt>
+                  <dd className="text-ink-2">{opening}</dd>
                 </>
               )}
-            </>
+              {stat && stat.finished > 0 && (
+                <>
+                  <dt className="label">Solved</dt>
+                  <dd className="text-ink-2">
+                    <span className="tabular font-mono font-bold text-ink">{pct(stat.solved, stat.finished)}</span> of{" "}
+                    <span className="tabular font-mono font-bold">{stat.finished.toLocaleString("en-US")}</span>
+                    <span className="text-muted">
+                      {" "}
+                      · <span className="tabular font-mono">{pct(stat.clean, stat.finished)}</span> first try
+                    </span>
+                  </dd>
+                  {stat.medianMs != null && (
+                    <>
+                      <dt className="label">Median</dt>
+                      <dd className="tabular font-mono font-bold text-ink">{formatClock(stat.medianMs)}</dd>
+                    </>
+                  )}
+                </>
+              )}
+            </dl>
           )}
-        </dl>
 
-        {revealDetails ? (
-          <div className="mt-4 flex flex-wrap items-start gap-x-5 gap-y-3">
-            {line.length > 0 && (
-              <details className="group min-w-0 flex-1 basis-full rounded-md border border-line bg-paper/60 open:bg-paper">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
-                  <span>Show solution</span>
-                  <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-                <p className="border-t border-line px-3.5 py-3 font-mono text-sm leading-relaxed text-ink">
-                  {formatLine(line)}
-                </p>
-              </details>
-            )}
-            {puzzle.gameUrl && (
-              <a
-                href={puzzle.gameUrl}
-                rel="noopener nofollow"
-                target="_blank"
-                className="text-sm text-muted underline-offset-4 hover:text-ink hover:underline"
-              >
-                Source game on Lichess<span aria-hidden="true"> ↗</span>
-              </a>
-            )}
-          </div>
-        ) : (
-          <p className="mt-4 text-sm text-muted">Themes and solution unlock tomorrow at 00:00 UTC.</p>
-        )}
+          {revealDetails ? (
+            <div className="mt-4 flex flex-wrap items-start gap-x-5 gap-y-3">
+              {line.length > 0 && (
+                <details className="group min-w-0 flex-1 basis-full overflow-hidden rounded-xl border-2 border-edge bg-card">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-paper-2 [&::-webkit-details-marker]:hidden">
+                    <span>Show solution</span>
+                    <span
+                      aria-hidden="true"
+                      className="grid size-6 place-items-center rounded-full border-2 border-edge bg-sun font-mono text-sm leading-none text-[#14152b] transition-transform group-open:rotate-45"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="border-t-2 border-edge bg-paper px-3.5 py-3 font-mono text-sm font-semibold leading-relaxed text-ink">
+                    {formatLine(line)}
+                  </p>
+                </details>
+              )}
+              {puzzle.gameUrl && (
+                <a href={puzzle.gameUrl} rel="noopener nofollow" target="_blank" className="link text-sm">
+                  Source game on Lichess<span aria-hidden="true"> ↗</span>
+                </a>
+              )}
+            </div>
+          ) : (
+            <p className="mt-4 rounded-xl bg-paper-2 px-3.5 py-2.5 text-sm font-semibold text-ink-2">
+              Themes and solution unlock tomorrow at <span className="tabular font-mono">00:00</span> UTC.
+            </p>
+          )}
+        </div>
       </div>
     </article>
   );

@@ -9,18 +9,17 @@ export function ThemeChips({ themes, max = 5 }: { themes: string[]; max?: number
     <ul className="flex flex-wrap gap-1.5" aria-label="Themes">
       {shown.map((t) => {
         const hub = hubForTheme(t);
-        const cls = "inline-block rounded-full border px-2.5 py-0.5 text-xs leading-5";
         return (
           <li key={t}>
             {hub ? (
               <Link
                 href={`/themes/${hub.slug}`}
-                className={`${cls} border-line-2 text-ink-2 transition-colors hover:border-ink-2 hover:text-ink`}
+                className="chip transition-transform hover:-translate-y-px hover:bg-paper-2"
               >
                 {themeLabel(t)}
               </Link>
             ) : (
-              <span className={`${cls} border-line text-muted`}>{themeLabel(t)}</span>
+              <span className="chip border-line-2 bg-paper-2 text-ink-2">{themeLabel(t)}</span>
             )}
           </li>
         );
