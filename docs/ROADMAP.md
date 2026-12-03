@@ -23,8 +23,10 @@ Working list for the build. Tick items as PRs merge.
 - [x] Lighthouse pass: accessibility 96 to 100 on home, contrast and accessible names (PRs #45 #48); results panel lazy-loaded (PR #46)
 - [x] Account review: guest signup was broken by Supabase's anonymous-password rule; now email first, optional password after (PR #47)
 
+- [x] Tried lazy-loading supabase-js: no gain. Same 247 KB of script and the same scripting time, because the auth provider and today's player both need the client during load. Not merged.
+
 ## Next
-- [ ] Performance: home TBT is ~550 ms, mostly framework + supabase-js + chess.js in one chunk; try deferring the Supabase client until first interaction
+- [ ] Performance, if needed: the remaining cost is hydrating the board and chess.js on a throttled mobile CPU. Options are rendering the first position as static SVG until the first interaction, or moving legal-move generation off the main thread. Measure on production (home is 86) before choosing.
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
