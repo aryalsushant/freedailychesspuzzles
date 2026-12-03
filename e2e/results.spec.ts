@@ -24,7 +24,7 @@ test.afterEach(() => {
 test("shows today's results with the boards and a shareable result", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByText("6/6")).toBeVisible();
+  await expect(page.locator("dd").filter({ hasText: /^6\/6$/ })).toBeVisible();
   await expect(page.getByText(/Rank today out of/)).toBeVisible();
 
   const friends = page.locator(".card", { has: page.getByRole("heading", { name: "People you follow" }) });

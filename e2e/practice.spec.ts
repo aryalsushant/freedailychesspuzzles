@@ -41,7 +41,7 @@ test("solves every puzzle of a past set and shows the results", async ({ page, r
     await next.click();
   }
 
-  await expect(page.getByText("6/6")).toBeVisible();
+  await expect(page.locator("dd").filter({ hasText: /^6\/6$/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
 });
 
