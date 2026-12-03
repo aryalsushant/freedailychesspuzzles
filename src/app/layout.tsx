@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { Gabarito, Martian_Mono, Schibsted_Grotesk } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteJsonLd } from "@/components/json-ld";
@@ -7,14 +7,14 @@ import { SITE } from "@/lib/site";
 import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
 
-const display = Fraunces({
+const display = Gabarito({
   variable: "--font-display",
   subsets: ["latin"],
-  axes: ["SOFT", "opsz"],
+  weight: ["600", "700", "800", "900"],
   display: "swap",
 });
-const body = Instrument_Sans({ variable: "--font-body", subsets: ["latin"], display: "swap" });
-const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap" });
+const body = Schibsted_Grotesk({ variable: "--font-body", subsets: ["latin"], display: "swap" });
+const mono = Martian_Mono({ variable: "--font-mono", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -32,8 +32,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3efe6" },
-    { media: "(prefers-color-scheme: dark)", color: "#161512" },
+    { media: "(prefers-color-scheme: light)", color: "#eef1f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1022" },
   ],
 };
 

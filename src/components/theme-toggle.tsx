@@ -21,11 +21,11 @@ export function ThemeToggle() {
         document.documentElement.dataset.theme = next;
         localStorage.setItem("theme", next);
       }}
-      className="grid size-9 place-items-center rounded-lg text-muted transition-colors hover:bg-paper-2 hover:text-ink"
+      className="grid size-10 place-items-center rounded-full border-2 border-edge bg-card text-ink transition-transform hover:-translate-y-px"
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
     >
-      <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
         {theme === "dark" ? (
           <>
             <circle cx="12" cy="12" r="4" />

@@ -12,12 +12,12 @@ export const SITE = {
 export const PUZZLES_PER_DAY = 6;
 
 export const SLOTS = [
-  { slot: 1, label: "Beginner", short: "I" },
-  { slot: 2, label: "Easy", short: "II" },
-  { slot: 3, label: "Intermediate", short: "III" },
-  { slot: 4, label: "Advanced", short: "IV" },
-  { slot: 5, label: "Expert", short: "V" },
-  { slot: 6, label: "Master", short: "VI" },
+  { slot: 1, label: "Beginner", short: "I", color: "var(--lvl-1)" },
+  { slot: 2, label: "Easy", short: "II", color: "var(--lvl-2)" },
+  { slot: 3, label: "Intermediate", short: "III", color: "var(--lvl-3)" },
+  { slot: 4, label: "Advanced", short: "IV", color: "var(--lvl-4)" },
+  { slot: 5, label: "Expert", short: "V", color: "var(--lvl-5)" },
+  { slot: 6, label: "Master", short: "VI", color: "var(--lvl-6)" },
 ] as const;
 
 /** Time penalties, in ms. Keep in sync with public.penalty_ms(). */
