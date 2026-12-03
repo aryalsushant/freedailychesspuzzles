@@ -4,92 +4,61 @@ import { ContentPage } from "@/components/content-page";
 import { JsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions",
+  title: "FAQ",
   description:
-    "Answers about Free Daily Chess Puzzles: is it really free, why six puzzles, where the puzzles come from, ratings, time zones, streaks, accounts, privacy and playing on mobile.",
+    "Is it free, why six puzzles, where they come from, what the ratings mean, accounts, data and phones.",
   alternates: { canonical: "/faq" },
 };
 
 const FAQ: { q: string; a: string[] }[] = [
   {
     q: "Is it free?",
-    a: ["Yes. The daily set, the archive, leaderboards and streaks are all free, with no limit on how many puzzles you play. There is no paid version."],
+    a: ["Yes, all of it, with no daily limit. There's no paid version."],
   },
   {
     q: "Why six puzzles?",
     a: [
-      "Six covers the range from a one-move warm-up to a hard master-level line, and takes about ten minutes. Everyone gets the same six, so times can be compared.",
-      "The archive has every previous set if you want more.",
+      "Six is enough to go from a one-move warm-up to a hard master line in about ten minutes. Everyone gets the same six, so the times compare. The archive has every older set if you want more.",
     ],
   },
   {
     q: "Where do the puzzles come from?",
     a: [
-      "The Lichess puzzle database, which Lichess publishes under the CC0 licence. Each puzzle comes from a real game on Lichess and was checked with a chess engine.",
-      "We pick puzzles that many players have already tried and vary the themes from day to day.",
+      "The Lichess puzzle database, which Lichess releases under CC0. Every puzzle is from a real Lichess game and was checked by an engine. We use puzzles lots of players have already tried, and change up the themes from day to day.",
     ],
   },
   {
     q: "What do the ratings mean?",
     a: [
-      "They are Lichess puzzle ratings. A puzzle rated 1500 is solved about half the time by players rated around 1500. The six slots go from Beginner (950 or lower) through Easy, Intermediate, Advanced and Expert to Master (2300 and up).",
-      "Puzzle ratings are not the same as playing ratings.",
+      "They're Lichess puzzle ratings: players rated about 1500 solve a 1500 puzzle about half the time. Beginner is 950 or lower and Master is 2300 and up. A puzzle rating isn't the same as a playing rating.",
     ],
   },
   {
-    q: "When does the new set come out?",
-    a: ["Every day at 00:00 UTC, for everyone at once. Streaks and leaderboards use UTC days too."],
-  },
-  {
-    q: "When does the clock start?",
+    q: "My move also wins. Why was it wrong?",
     a: [
-      "When you press Play. The positions are hidden until then. Each puzzle is timed from when it opens until you solve it, so time between puzzles doesn't count.",
-    ],
-  },
-  {
-    q: "Can I skip a puzzle?",
-    a: ["No. Puzzles are played in order, and each one unlocks when you finish the one before. If you're stuck, use a hint or show the solution."],
-  },
-  {
-    q: "How are the leaderboards ranked?",
-    a: [
-      "By puzzles solved, then total time. Time is the sum of the six puzzle times plus penalties: 10 seconds per wrong move, 15 seconds per hint and 60 seconds for showing a solution, which also marks the puzzle as not solved.",
-      "This week (Saturday to Friday, UTC) adds up the week's sets. All time uses your average per day.",
-    ],
-  },
-  {
-    q: "How do streaks and freezes work?",
-    a: [
-      "Your streak counts the days in a row you finished the set. You earn a freeze every 5 days of streak and can hold 2. A missed day uses a freeze the next time you finish a set. Without one, the streak resets.",
-      "Past sets from the archive don't count toward your streak.",
-    ],
-  },
-  {
-    q: "My move also wins. Why was it marked wrong?",
-    a: [
-      "Each puzzle has one line that the engine found clearly best. Other moves count as mistakes, even good ones. The exception is checkmate: if the puzzle ends in mate, any mating last move is accepted.",
+      "Each puzzle has one line the engine found clearly best, and other moves count as mistakes even when they're good. Mate is the exception: if the line ends in mate, any mating last move is accepted.",
     ],
   },
   {
     q: "Do I need an account?",
     a: [
-      "No. Guests can play every day, and progress is saved in the browser. An account keeps your streak and history across devices and gives you a username for the leaderboard. Today's result carries over when you sign up.",
+      "No. Guests can play every day and progress is kept in the browser. With an account your streak and history follow you to other devices, and you get a username on the leaderboard. Today's result moves over when you sign up.",
     ],
   },
   {
-    q: "What data do you keep?",
+    q: "What do you store about me?",
     a: [
-      "Your email if you create an account, your username and optional country, and your puzzle results. No ads and no third-party trackers. Details are on the privacy page.",
+      "Your email if you make an account, your username and country if you set them, and your results. There are no ads or third-party trackers. The privacy page has the details.",
     ],
   },
   {
-    q: "Does it work on phones?",
-    a: ["Yes, in any modern mobile browser. Tap a piece and then a square, or drag it. There's no app to install."],
+    q: "Does it work on a phone?",
+    a: ["Yes, in the browser. Tap a piece and then a square, or drag. There's no app."],
   },
   {
     q: "Where are the solutions?",
     a: [
-      "For past sets, on each day's archive page, along with a link to the original game. Today's solutions appear once you finish or show a puzzle, and on the archive page the next day.",
+      "On each day's archive page, with a link to the original game. Today's appear as you finish each puzzle, and on the archive page from tomorrow.",
     ],
   },
 ];
@@ -99,10 +68,10 @@ export default function FaqPage() {
     <ContentPage
       path="/faq"
       crumb="FAQ"
-      title="Frequently asked questions"
+      title="FAQ"
       dek={
         <p>
-          The full rules are on{" "}
+          Rules are on{" "}
           <Link href="/how-to-play" className="link">
             How to play
           </Link>
@@ -121,18 +90,28 @@ export default function FaqPage() {
           })),
         }}
       />
-      <div className="divide-y divide-line">
+      <div className="mt-6 space-y-3">
         {FAQ.map((f, i) => (
-          <section key={i} aria-labelledby={`q${i}`} className="py-5">
-            <h2 id={`q${i}`} className="!mt-0 !mb-2 !text-[1.2rem]">
-              {f.q}
-            </h2>
-            <div>
+          <details key={i} className="group well overflow-hidden" open={i === 0}>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+              <h2 className="!m-0 font-sans !text-base !font-semibold !tracking-normal" style={{ fontFamily: "var(--font-body)" }}>
+                {f.q}
+              </h2>
+              <span
+                aria-hidden="true"
+                className="font-display grid size-7 shrink-0 place-items-center rounded-full border-2 border-ui bg-card text-ui shadow-[0_2px_0_var(--ui)] transition-transform group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <div className="px-4 pb-3">
               {f.a.map((p, j) => (
-                <p key={j}>{p}</p>
+                <p key={j} className="!mt-0">
+                  {p}
+                </p>
               ))}
             </div>
-          </section>
+          </details>
         ))}
       </div>
     </ContentPage>

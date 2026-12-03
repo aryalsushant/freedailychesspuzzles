@@ -8,15 +8,15 @@ import { PageHeader } from "@/components/archive/page-header";
 export const metadata: Metadata = {
   title: "Chess Puzzles by Theme",
   description:
-    "Practise chess tactics by theme: mate in 1, mate in 2, forks, pins, skewers, sacrifices, zugzwang and endgames. Free puzzles from real games, with explanations of each motif.",
+    "Chess puzzles sorted by tactic: mate in 1, mate in 2, forks, pins, skewers, sacrifices, zugzwang and endgames, from real games.",
   alternates: { canonical: "/themes" },
 };
 
 const GROUPS: { name: ThemeHub["group"]; dek: string; color: string }[] = [
-  { name: "Checkmates", dek: "Patterns that end the game on the spot.", color: "var(--lvl-5)" },
-  { name: "Tactics", dek: "The short combinations that win material.", color: "var(--lvl-4)" },
-  { name: "Endgames", dek: "Technique when the board empties out.", color: "var(--lvl-2)" },
-  { name: "By level", dek: "A gentle place to start.", color: "var(--lvl-1)" },
+  { name: "Checkmates", dek: "Mating patterns.", color: "var(--lvl-5)" },
+  { name: "Tactics", dek: "Short combinations that win material.", color: "var(--lvl-4)" },
+  { name: "Endgames", dek: "Positions with few pieces left.", color: "var(--lvl-2)" },
+  { name: "By level", dek: "Start here if you're new.", color: "var(--lvl-1)" },
 ];
 
 export default function ThemesPage() {
@@ -37,39 +37,36 @@ export default function ThemesPage() {
       <div className="mt-6">
         <PageHeader eyebrow="Learn" title="Chess puzzles by theme">
           <p>
-            Every daily puzzle is tagged with the ideas behind it. Pick a motif to read how it works, then
-            practise it on real positions from past sets.
+            Every puzzle is tagged with its tactic. Pick one to read how it works and play it in old sets.
           </p>
         </PageHeader>
       </div>
 
-      <div className="mt-12 space-y-12">
+      <div className="mt-12 space-y-10">
         {GROUPS.map((g) => {
           const hubs = THEME_HUBS.filter((h) => h.group === g.name);
           return (
-            <section key={g.name} aria-labelledby={`g-${g.name}`} className="grid gap-5 md:grid-cols-[14rem_1fr] md:gap-8">
-              <div>
-                <h2 id={`g-${g.name}`} className="font-display text-3xl font-bold leading-none tracking-tight text-ink">
-                  {g.name}
-                </h2>
-                <p className="mt-2 text-sm text-muted">{g.dek}</p>
-              </div>
-              <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+            <section key={g.name} aria-labelledby={`g-${g.name}`} className="panel px-4 pb-5 pt-10 sm:px-6">
+              <h2 id={`g-${g.name}`} className="plaque">
+                {g.name}
+              </h2>
+              <p className="-mt-1 mb-4 text-center text-sm text-muted">{g.dek}</p>
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {hubs.map((h) => (
                   <li key={h.slug}>
                     <Link
                       href={`/themes/${h.slug}`}
-                      className="card group flex h-full items-start justify-between gap-4 p-4"
+                      className="well group flex h-full items-center justify-between gap-3 px-4 py-3 hover:brightness-[1.03]"
                     >
                       <span>
-                        <span className="block font-display text-lg font-bold leading-tight text-ink group-hover:text-accent">
+                        <span className="block font-display text-lg leading-tight text-ink">
                           {h.name}
                         </span>
                         <span className="mt-1 block text-sm leading-snug text-muted">{h.summary}</span>
                       </span>
                       <span
                         aria-hidden="true"
-                        className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-sm font-bold text-[#14152b] group-hover:translate-x-0.5"
+                        className="font-display grid size-9 shrink-0 place-items-center rounded-full border-[2.5px] border-ui text-ui shadow-[inset_0_2px_0_rgb(255_255_255/0.45),0_2px_0_var(--ui)] transition-transform group-hover:translate-x-0.5"
                         style={{ background: g.color }}
                       >
                         →

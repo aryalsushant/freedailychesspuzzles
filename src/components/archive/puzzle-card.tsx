@@ -38,14 +38,19 @@ export function PuzzleCard({
       aria-labelledby={`puzzle-${n}-title`}
       className="card flex scroll-mt-24 flex-col overflow-hidden"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5">
-        <h3 id={`puzzle-${n}-title`} className="flex items-center gap-2 text-ink">
-          <span className="size-2.5 rounded-full" style={{ background: slot.color }} aria-hidden="true" />
-          <span className="font-semibold">
-            {n}. {slot.label}
+      <div className="flex items-center justify-between gap-3 border-b-[3px] border-ui bg-[#3d4047] px-4 py-2 sm:px-5">
+        <h3 id={`puzzle-${n}-title`} className="font-display flex items-center gap-2.5 text-lg tracking-wide text-white">
+          <span
+            className="grid size-7 place-items-center rounded-md border-2 border-ui text-sm text-ui"
+            style={{ background: slot.color }}
+            aria-hidden="true"
+          >
+            {n}
           </span>
+          <span className="sr-only">{n}. </span>
+          {slot.label}
         </h3>
-        <span className="tabular text-sm text-muted">
+        <span className="font-display tabular text-base text-white/80">
           <span className="sr-only">Rating </span>
           {puzzle.rating}
         </span>
@@ -62,8 +67,8 @@ export function PuzzleCard({
               className=""
             />
           ) : (
-            <div className="grid aspect-square place-items-center rounded-lg border border-line bg-paper-2 text-sm font-semibold text-muted">
-              {puzzle.fen ? "Position unavailable" : "Revealed when you start"}
+            <div className="well grid aspect-square place-items-center text-sm font-semibold text-muted">
+              {puzzle.fen ? "No position" : "Hidden until you play"}
             </div>
           )}
         </div>
@@ -100,7 +105,7 @@ export function PuzzleCard({
                     <span className="tabular font-bold">{stat.finished.toLocaleString("en-US")}</span>
                     <span className="text-muted">
                       {" "}
-                      · <span className="tabular">{pct(stat.clean, stat.finished)}</span> first try
+                      (<span className="tabular">{pct(stat.clean, stat.finished)}</span> first try)
                     </span>
                   </dd>
                   {stat.medianMs != null && (
@@ -117,30 +122,30 @@ export function PuzzleCard({
           {revealDetails ? (
             <div className="mt-4 flex flex-wrap items-start gap-x-5 gap-y-3">
               {line.length > 0 && (
-                <details className="group min-w-0 flex-1 basis-full overflow-hidden rounded-md border border-line bg-card">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-paper-2 [&::-webkit-details-marker]:hidden">
-                    <span>Show solution</span>
+                <details className="well group min-w-0 flex-1 basis-full overflow-hidden">
+                  <summary className="font-display flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-2.5 text-base tracking-wide text-ink [&::-webkit-details-marker]:hidden">
+                    <span>Solution</span>
                     <span
                       aria-hidden="true"
-                      className="grid size-6 place-items-center rounded-full bg-paper-2 text-ink text-sm leading-none text-[#14152b] group-open:rotate-45"
+                      className="grid size-7 place-items-center rounded-full border-2 border-ui bg-card text-ui shadow-[0_2px_0_var(--ui)] transition-transform group-open:rotate-45"
                     >
                       +
                     </span>
                   </summary>
-                  <p className="border-t border-line bg-paper px-3.5 py-3 text-sm font-semibold leading-relaxed text-ink">
+                  <p className="border-t-2 border-ui-inner px-3.5 py-3 text-sm font-semibold leading-relaxed text-ink">
                     {formatLine(line)}
                   </p>
                 </details>
               )}
               {puzzle.gameUrl && (
                 <a href={puzzle.gameUrl} rel="noopener nofollow" target="_blank" className="link text-sm">
-                  Source game on Lichess<span aria-hidden="true"> ↗</span>
+                  Game on Lichess<span aria-hidden="true"> ↗</span>
                 </a>
               )}
             </div>
           ) : (
-            <p className="mt-4 rounded-md bg-paper-2 px-3.5 py-2.5 text-sm font-semibold text-ink-2">
-              Themes and solution unlock tomorrow at 00:00 UTC.
+            <p className="well mt-4 px-3.5 py-2.5 text-sm font-semibold text-ink-2">
+              Solution opens tomorrow at 00:00 UTC.
             </p>
           )}
         </div>

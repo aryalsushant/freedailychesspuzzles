@@ -35,5 +35,5 @@ test("waits for Play before opening the first puzzle", async ({ page }) => {
   await start.click();
   await expect(start).toHaveCount(0);
   await expect.poll(() => opened.length).toBeGreaterThan(0);
-  await expect(page.getByText("Your turn.")).toBeVisible();
+  await expect(page.getByText("Your move")).toBeVisible();
 });

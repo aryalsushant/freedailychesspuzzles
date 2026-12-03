@@ -17,15 +17,14 @@ export default function PrivacyPage() {
       eyebrow="Policies"
       title="Privacy policy"
       updated="December 3, 2026"
-      dek={<p>The short version: we keep only what the game needs, we don&rsquo;t sell it, and we don&rsquo;t track you.</p>}
     >
       <h2>What we store</h2>
       <h3>When you play as a guest</h3>
       <p>
         The first time you open a puzzle, we create an anonymous session for your browser. It has no name or email
         attached. We use it to record your progress on the day&rsquo;s set: which puzzles you opened, how far you got,
-        how many wrong moves and hints you used, your times, and whether you revealed a solution. This is how your clock and results survive a
-        page refresh, and how we keep the leaderboard fair.
+        how many wrong moves and hints you used, your times, and whether you revealed a solution. That keeps your clock
+        and results through a page refresh, and lets the server check every move.
       </p>
       <h3>When you create an account</h3>
       <ul>
@@ -88,14 +87,14 @@ export default function PrivacyPage() {
       <p>
         You can change your username and country at any time on your <Link href="/account">account page</Link>. To
         get a copy of your data, or to delete your account and everything linked to it, email{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from the address on your account and we&rsquo;ll take
-        care of it, usually within a few days. Depending on where you live, you may have further rights under laws
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> from the address on your account and we&rsquo;ll do it,
+        usually within a few days. Depending on where you live, you may have further rights under laws
         such as the GDPR or CCPA; we&rsquo;ll honour them.
       </p>
 
       <h2>Children</h2>
       <p>
-        Chess is for everyone, and guests can play without giving us any personal information. Accounts are intended
+        Guests can play without giving us any personal information. Accounts are intended
         for people aged 13 and over. If you believe a child under 13 has created an account, contact us and we will
         delete it.
       </p>

@@ -51,8 +51,11 @@ Working list for the build. Tick items as PRs merge.
 - [x] Share images redrawn in the new style (PR #93)
 - [x] Stats page shows your This week and All time rank (PR #94)
 - [x] Results screen shows this week's rank next to today's (PR #96)
+- [x] Game UI redesign: framed panels with title plaques, chunky buttons, round icon buttons, Lilita One + Rubik; every page's copy rewritten against the humanizer and anti-slop checklists (PR #97)
+- [x] Sign-up popup for guests who finish the daily set (PR #97)
 
 ## Next
+- [ ] Owner analytics: page views (Vercel Web Analytics) plus a private stats page for plays, finishes and sign-ups per day/week/all time
 - [ ] Owner: set up Resend for signup emails by following issue #87, then test the signup email round trip
 - [ ] Owner: decide where hello@freedailychesspuzzles.com forwards (issue #86)
 

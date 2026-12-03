@@ -9,17 +9,14 @@ export function AccountButton() {
   const { ready, user, isAnonymous, profile } = useAuth();
 
   if (!ready || (user && !profile && !isAnonymous)) {
-    return <span aria-hidden="true" className="block h-10 w-[5.25rem] animate-pulse rounded-full bg-paper-2" />;
+    return <span aria-hidden="true" className="block h-10 w-[5.25rem] animate-pulse rounded-[11px] bg-well" />;
   }
 
   return (
     <div className="flex items-center gap-2">
       {profile && <StreakFlame n={profile.streak} variant="chip" />}
       {isAnonymous ? (
-        <Link
-          href="/account"
-          className="btn btn-secondary btn-sm"
-        >
+        <Link href="/account" className="btn btn-sm btn-go">
           Sign in
         </Link>
       ) : (
@@ -78,19 +75,11 @@ function AccountMenu({ username }: { username: string | null }) {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-10 max-w-[11rem] items-center gap-2 rounded-full pl-1 pr-2.5 text-sm font-medium text-ink hover:bg-paper-2"
+        className="ibtn font-display text-lg"
+        title={username ?? "Account"}
       >
-        <span
-          aria-hidden="true"
-          className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-[0.8rem] font-semibold text-paper"
-        >
-          {initial}
-        </span>
-        <span className="hidden truncate sm:inline">{username ?? "Set username"}</span>
-        <span className="sr-only sm:hidden">{username ?? "Account"}</span>
-        <svg viewBox="0 0 12 12" className="size-3 shrink-0 text-muted" aria-hidden="true">
-          <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <span aria-hidden="true">{initial}</span>
+        <span className="sr-only">{username ?? "Account"}</span>
       </button>
       {open && (
         <div
@@ -98,11 +87,10 @@ function AccountMenu({ username }: { username: string | null }) {
           role="menu"
           aria-label="Account"
           onKeyDown={onMenuKey}
-          className="card absolute right-0 top-[calc(100%+8px)] z-40 w-56 overflow-hidden p-1.5 shadow-lg"
+          className="card absolute right-0 top-[calc(100%+12px)] z-40 w-56 overflow-hidden p-2.5"
         >
-          <div className="mb-1 rounded-md bg-paper-2 px-3 py-2">
-            <p className="truncate font-semibold text-ink">{username ?? "No username yet"}</p>
-            {!username && <p className="text-xs text-muted">Needed for the leaderboard</p>}
+          <div className="well mb-1.5 px-3 py-2">
+            <p className="font-display truncate text-lg text-ink">{username ?? "No username"}</p>
           </div>
           <div className="space-y-0.5">
             <Link role="menuitem" href="/account" className={item} onClick={() => setOpen(false)}>

@@ -25,7 +25,9 @@ const PINNED_ME_BG = "!bg-[color-mix(in_srgb,var(--link)_10%,var(--card))]";
 const MEDALS = ["#FFC83D", "#C9D0EA", "#E0A36B"];
 
 const TABLE = "card overflow-clip";
-const HEAD_ROW = "border-b border-line bg-paper-2 text-left text-[0.8rem] font-semibold text-muted";
+/** Inside a panel a second frame is too much; compact tables sit in an inset well instead. */
+const TABLE_COMPACT = "well overflow-clip";
+const HEAD_ROW = "label border-b-2 border-ui-inner bg-paper-2 text-left !text-[0.75rem]";
 const ROW_ME = "bg-accent/10 outline outline-2 -outline-offset-2 outline-accent";
 // Sticky cells leave the row box behind, so a pinned row marks itself with a bar instead.
 const PINNED_BAR = "";
@@ -52,8 +54,9 @@ export function LeaderboardTable({
   const h = compact ? "h-12" : "h-14";
 
   return (
-    <div className={`${TABLE} ${className}`}>
-      <table className="w-full border-collapse text-sm">
+    <div className={`${compact ? TABLE_COMPACT : TABLE} ${className}`}>
+      {/* fixed layout in compact tables, so long names truncate instead of pushing the time out of view */}
+      <table className={`w-full border-collapse text-sm ${compact ? "table-fixed" : ""}`}>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className={HEAD_ROW}>
@@ -63,7 +66,7 @@ export function LeaderboardTable({
             <th scope="col" className="px-2 py-2.5 font-semibold">
               Player
             </th>
-            <th scope="col" className="px-2 py-2.5 text-right font-semibold">
+            <th scope="col" className={`px-2 py-2.5 text-right font-semibold ${compact ? "w-16" : ""}`}>
               Solved
             </th>
             {!compact && (
@@ -71,7 +74,7 @@ export function LeaderboardTable({
                 Penalties
               </th>
             )}
-            <th scope="col" className="py-2.5 pl-2 pr-4 text-right font-semibold sm:pr-5">
+            <th scope="col" className={`py-2.5 pl-2 pr-4 text-right font-semibold sm:pr-5 ${compact ? "w-[4.5rem]" : ""}`}>
               Time
             </th>
           </tr>
@@ -163,9 +166,7 @@ function FollowButton<T extends Followable>({ row, onFollow }: { row: T; onFollo
       onClick={() => onFollow(row)}
       aria-pressed={on}
       aria-label={`${on ? "Unfollow" : "Follow"} ${row.username}`}
-      className={`ml-auto h-7 shrink-0 rounded-full border border-line px-2.5 text-xs font-bold transition-colors ${
-        on ? "bg-ink text-paper" : "bg-card text-ink hover:bg-paper-2"
-      }`}
+      className={`btn btn-sm ml-auto h-7 shrink-0 rounded-lg border-2 px-2.5 text-[0.7rem] ${on ? "btn-dark" : ""}`}
     >
       {on ? "Following" : "Follow"}
     </button>
@@ -258,7 +259,7 @@ function Rank({ n }: { n: number }) {
   if (n <= 3) {
     return (
       <span
-        className="tabular grid size-8 place-items-center rounded-full border border-line text-sm font-bold text-[#14152b]"
+        className="font-display tabular grid size-8 place-items-center rounded-full border-[2.5px] border-ui text-base text-ui shadow-[inset_0_2px_0_rgb(255_255_255/0.5)]"
         style={{ background: MEDALS[n - 1] }}
         aria-label={`Rank ${n}`}
       >
@@ -307,13 +308,13 @@ function Player({
 
 function EmptyBoard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="card flex flex-col items-center px-6 py-10 text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-paper-2 text-muted" aria-hidden="true">
+    <div className="well flex flex-col items-center px-6 py-10 text-center">
+      <span className="grid size-14 place-items-center rounded-full border-[2.5px] border-ui bg-card text-ui shadow-[0_3px_0_var(--ui)]" aria-hidden="true">
         <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 21h7M9.5 18h5" />
         </svg>
       </span>
-      <p className="mt-4 font-semibold text-ink">No results yet</p>
+      <p className="font-display mt-4 text-xl text-ink">Empty</p>
       <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-ink-2">{children}</p>
     </div>
   );

@@ -48,7 +48,7 @@ function resolve(slug: string): Resolved | null {
 }
 
 function pageTitle(t: Resolved) {
-  return t.slot ? "Beginner Chess Puzzles – Free Daily Practice" : `${t.name} Chess Puzzles – Free Practice`;
+  return t.slot ? "Beginner chess puzzles" : `${t.name} chess puzzles`;
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
@@ -105,20 +105,17 @@ export default async function ThemePage({ params }: { params: Promise<Params> })
               <p key={i}>{p}</p>
             ))}
           </div>
-          <aside aria-labelledby="look-for" className="card self-start overflow-hidden">
-            <h2
-              id="look-for"
-              className="border-b border-line bg-paper-2 px-5 py-3 font-display text-xl font-bold text-[#14152b]"
-            >
-              What to look for
+          <aside aria-labelledby="look-for" className="panel self-start px-5 pb-5 pt-10">
+            <h2 id="look-for" className="plaque">
+              Look for
             </h2>
-            <ol className="space-y-3 p-5">
+            <ol className="space-y-2.5">
               {t.guide.lookFor.map((item, i) => (
-                <li key={i} className="flex gap-3 text-sm leading-relaxed text-ink-2">
-                  <span className="tabular grid size-7 shrink-0 place-items-center rounded-full border border-line bg-card text-xs font-bold text-ink">
+                <li key={i} className="well flex items-center gap-3 px-3 py-2 text-sm leading-snug text-ink-2">
+                  <span className="font-display tabular grid size-7 shrink-0 place-items-center rounded-full border-2 border-ui bg-card text-sm text-ui shadow-[0_2px_0_var(--ui)]">
                     {i + 1}
                   </span>
-                  <span className="pt-0.5">{item}</span>
+                  <span>{item}</span>
                 </li>
               ))}
             </ol>
@@ -128,35 +125,34 @@ export default async function ThemePage({ params }: { params: Promise<Params> })
 
       <section aria-labelledby="recent" className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-          <h2 id="recent" className="font-display text-3xl font-bold leading-none tracking-tight text-ink sm:text-4xl">
+          <h2 id="recent" className="font-display text-3xl leading-none text-ink sm:text-4xl">
             Recent {t.slot ? "beginner" : t.name.toLowerCase()} puzzles
           </h2>
-          <Link href="/puzzles" className="link shrink-0 text-sm">
-            Full archive
+          <Link href="/puzzles" className="btn btn-sm shrink-0">
+            Archive
           </Link>
         </div>
         <div className="mt-6">
           {puzzles === null ? (
             <p className="card max-w-xl p-5 text-ink-2">
-              Examples for this theme aren&rsquo;t available right now. Every past set in the{" "}
+              These didn&rsquo;t load. Each puzzle in the{" "}
               <Link href="/puzzles" className="link">
                 archive
               </Link>{" "}
-              lists its themes under each puzzle, so you can find them there in the meantime.
+              lists its themes too.
             </p>
           ) : puzzles.length === 0 ? (
             <p className="card max-w-xl p-5 text-ink-2">
-              No past daily puzzle has used this theme yet. Check back soon, or{" "}
+              No daily puzzle has had this theme yet.{" "}
               <Link href="/" className="link">
-                play today&rsquo;s set
+                Play today&rsquo;s set
               </Link>
               .
             </p>
           ) : (
             <>
               <p className="mb-6 max-w-2xl text-sm text-muted">
-                Each board shows the position after your opponent&rsquo;s move, with that move highlighted. Open a
-                puzzle to play it on its daily page and see the solution.
+                Boards show the position after your opponent&rsquo;s move. Open one to play it.
               </p>
               <ThemePuzzleGrid puzzles={puzzles} />
             </>
@@ -165,7 +161,7 @@ export default async function ThemePage({ params }: { params: Promise<Params> })
       </section>
 
       <nav aria-labelledby="more-themes" className="mt-16">
-        <h2 id="more-themes" className="font-display text-xl font-bold text-ink">
+        <h2 id="more-themes" className="font-display text-2xl text-ink">
           More themes
         </h2>
         <ul className="mt-3 flex flex-wrap gap-2">

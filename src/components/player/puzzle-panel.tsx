@@ -60,67 +60,70 @@ export function PuzzlePanel(p: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="card overflow-hidden">
-        <div className="flex items-center justify-between gap-3 px-4 pt-3 text-sm text-muted">
-          <span className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full" style={{ background: slot.color }} aria-hidden="true" />
-            Puzzle {puzzle.idx + 1} of 6 · {p.slotLabel}
-            {p.mode === "practice" && " · Practice"}
-          </span>
-          <span className="tabular" title="Puzzle rating">
-            Rating {puzzle.rating}
-          </span>
-        </div>
+      <div className="panel px-4 pb-4 pt-9 sm:px-5">
+        <h2 className="plaque">
+          Puzzle {puzzle.idx + 1}/6
+          {p.mode === "practice" && <span className="text-sm opacity-80">Practice</span>}
+        </h2>
 
-        <div className="flex items-center gap-3 px-4 pb-4 pt-3">
+        <div className="flex items-center gap-3">
           <span
-            className={`size-7 shrink-0 rounded-full border border-line-2 ${solverColor === "white" ? "bg-white" : "bg-[#121213]"}`}
+            className={`size-9 shrink-0 rounded-full border-[2.5px] border-ui shadow-[inset_0_-3px_0_rgb(0_0_0/0.18),0_2px_0_var(--ui)] ${
+              solverColor === "white" ? "bg-white" : "bg-[#2c2e33]"
+            }`}
             aria-hidden="true"
           />
-          <div className="min-w-0">
-            <h2 className="text-lg font-semibold leading-tight text-ink">
-              {finished ? "Puzzle complete" : `${cap(solverColor)} to move`}
-            </h2>
-            {!finished && (
-              <p className="text-sm text-muted">
-                {p.moveCount === 1 ? "Find the winning move." : `Find the best move. ${p.moveCount} moves to play.`}
-              </p>
-            )}
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-2xl leading-none text-ink">
+              {finished ? "Done" : `${cap(solverColor)} to move`}
+            </p>
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="size-2.5 rounded-full border-[1.5px] border-ui" style={{ background: slot.color }} aria-hidden="true" />
+                {p.slotLabel}
+              </span>
+              <span className="tabular" title="Puzzle rating">
+                Rated {puzzle.rating}
+              </span>
+              {!finished && <span className="tabular">{p.moveCount === 1 ? "1 move" : `${p.moveCount} moves`}</span>}
+            </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 border-t border-line">
-          <div className="border-r border-line px-4 py-3">
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <div className="well px-3 py-2">
             <div className="label">This puzzle</div>
             {puzzleMs != null ? (
-              <span className="tabular text-2xl font-semibold text-ink">{formatClock(puzzleMs)}</span>
+              <span className="font-display tabular text-3xl text-ink">{formatClock(puzzleMs)}</span>
             ) : (
               <Clock
                 baseMs={0}
                 since={running}
                 offset={p.clockOffset}
                 extraMs={state?.penaltyMs ?? 0}
-                className="text-2xl font-semibold text-ink"
+                className="font-display text-3xl text-ink"
               />
             )}
             {state && state.penaltyMs > 0 && (
-              <div className="tabular text-xs text-bad">+{Math.round(state.penaltyMs / 1000)}s penalty</div>
+              <div className="tabular text-xs font-semibold text-bad">+{Math.round(state.penaltyMs / 1000)}s</div>
             )}
           </div>
-          <div className="px-4 py-3">
+          <div className="well px-3 py-2">
             <div className="label">Total</div>
             <Clock
               baseMs={p.finishedBaseMs + (puzzleMs ?? 0)}
               since={running}
               offset={p.clockOffset}
               extraMs={running ? (state?.penaltyMs ?? 0) : 0}
-              className="text-2xl font-semibold text-ink"
+              className="font-display text-3xl text-ink"
             />
           </div>
         </div>
-      </div>
 
-      <Feedback message={message} onRetry={p.onRetry} />
+        <div className="mt-3">
+          <Feedback message={message} onRetry={p.onRetry} />
+        </div>
+      </div>
 
       <Actions {...p} finished={finished} />
 
@@ -144,25 +147,27 @@ export function PuzzlePanel(p: Props) {
         </div>
       )}
 
-      <div className="flex flex-col gap-2.5 text-xs text-muted">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span>Board</span>
-            <BoardThemePicker />
-          </div>
+      <div className="flex items-center justify-between gap-2">
+        <BoardThemePicker />
+        <div className="flex items-center gap-4">
+          <p className="hidden items-center gap-3 text-xs text-muted sm:flex">
+            {finished ? (
+              <>
+                <span>
+                  <Kbd>←</Kbd> <Kbd>→</Kbd> Step
+                </span>
+                <span>
+                  <Kbd>N</Kbd> Next
+                </span>
+              </>
+            ) : (
+              <span>
+                <Kbd>H</Kbd> Hint
+              </span>
+            )}
+          </p>
           <SoundToggle />
         </div>
-        <p className="hidden sm:block">
-          {finished ? (
-            <>
-              <Kbd>←</Kbd> <Kbd>→</Kbd> step through · <Kbd>N</Kbd> next
-            </>
-          ) : (
-            <>
-              <Kbd>H</Kbd> hint · right-click draws
-            </>
-          )}
-        </p>
       </div>
     </div>
   );
@@ -173,17 +178,16 @@ function ReviewBar({ ply, san, onStep }: { ply: number; san: string[]; onStep: (
   const total = san.length;
   const current = ply > 0 ? san[ply - 1] : null;
   const moveNo = (k: number) => (k === 1 ? "Setup" : `${Math.ceil((k - 1) / 2)}.`);
-  const btn = "btn btn-sm btn-secondary w-10 px-0";
   return (
-    <div className="card flex items-center gap-2 p-2" role="group" aria-label="Step through the solution">
-      <button type="button" className={btn} onClick={() => onStep(0)} disabled={ply === 0} aria-label="Start position">
+    <div className="card flex items-center gap-2 px-3 py-3" role="group" aria-label="Step through the solution">
+      <button type="button" className="ibtn ibtn-sm" onClick={() => onStep(0)} disabled={ply === 0} aria-label="Start position">
         <Chevron double flip />
       </button>
-      <button type="button" className={btn} onClick={() => onStep(ply - 1)} disabled={ply === 0} aria-label="Previous move">
+      <button type="button" className="ibtn" onClick={() => onStep(ply - 1)} disabled={ply === 0} aria-label="Previous move">
         <Chevron flip />
       </button>
-      <div className="min-w-0 flex-1 text-center" aria-live="polite">
-        <div className="tabular text-base font-semibold text-ink">
+      <div className="well min-w-0 flex-1 py-1 text-center" aria-live="polite">
+        <div className="font-display tabular text-xl text-ink">
           {current ? (
             <>
               <span className="text-muted">{moveNo(ply)}</span> {current}
@@ -193,13 +197,13 @@ function ReviewBar({ ply, san, onStep }: { ply: number; san: string[]; onStep: (
           )}
         </div>
         <div className="tabular text-xs text-muted">
-          {ply} / {total}
+          {ply}/{total}
         </div>
       </div>
-      <button type="button" className={btn} onClick={() => onStep(ply + 1)} disabled={ply === total} aria-label="Next move">
+      <button type="button" className="ibtn" onClick={() => onStep(ply + 1)} disabled={ply === total} aria-label="Next move">
         <Chevron />
       </button>
-      <button type="button" className={btn} onClick={() => onStep(total)} disabled={ply === total} aria-label="Final position">
+      <button type="button" className="ibtn ibtn-sm" onClick={() => onStep(total)} disabled={ply === total} aria-label="Final position">
         <Chevron double />
       </button>
     </div>
@@ -208,92 +212,109 @@ function ReviewBar({ ply, san, onStep }: { ply: number; san: string[]; onStep: (
 
 function Chevron({ double, flip }: { double?: boolean; flip?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" className={`size-4 ${flip ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={`size-4 ${flip ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {double ? <path d="M6 6l6 6-6 6M13 6l6 6-6 6" /> : <path d="M9 6l6 6-6 6" />}
     </svg>
   );
 }
 
 function Kbd({ children }: { children: React.ReactNode }) {
-  return <kbd className="rounded border border-line-2 px-1.5 text-[0.7rem] text-ink">{children}</kbd>;
+  return (
+    <kbd className="font-display inline-grid min-w-6 place-items-center rounded-md border-2 border-ui bg-card px-1 text-[0.75rem] text-ink shadow-[0_2px_0_var(--ui)]">
+      {children}
+    </kbd>
+  );
 }
 
-const toast = "flex min-h-[3.25rem] items-center gap-2.5 rounded-lg border border-line bg-card px-4 py-3 text-[0.95rem]";
+/** Status banner under the clocks. Colour carries the result; the words stay short. */
+const BANNER = {
+  plain: "bg-well text-ink",
+  good: "bg-good text-white",
+  bad: "bg-bad text-white",
+  gold: "bg-warn text-ui",
+  grey: "bg-[#3d4047] text-white",
+} as const;
+
+function Banner({
+  tone,
+  live = "polite",
+  children,
+}: {
+  tone: keyof typeof BANNER;
+  live?: "polite" | "assertive";
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`font-display flex min-h-12 items-center gap-2.5 rounded-xl border-[2.5px] border-ui px-3.5 text-lg tracking-wide ${BANNER[tone]} ${
+        tone === "plain" ? "" : "shadow-[inset_0_2px_0_rgb(255_255_255/0.3)] [text-shadow:0_1.5px_0_rgb(0_0_0/0.2)]"
+      }`}
+      aria-live={live}
+    >
+      {children}
+    </div>
+  );
+}
 
 function Feedback({ message, onRetry }: { message: Message; onRetry: () => void }) {
   switch (message.kind) {
     case "loading":
       return (
-        <div className={`${toast} text-muted`} aria-live="polite">
-          <span className="size-4 animate-spin rounded-full border-2 border-line border-t-ink" />
+        <Banner tone="plain">
+          <span className="size-4 animate-spin rounded-full border-[2.5px] border-line border-t-ui" />
           Loading
-        </div>
+        </Banner>
       );
     case "ready":
-      return (
-        <div className={`${toast} text-ink-2`} aria-live="polite">
-          The clock starts when you press Play.
-        </div>
-      );
+      return <Banner tone="plain">Press Play</Banner>;
     case "intro":
-      return (
-        <div className={`${toast} text-ink-2`} aria-live="polite">
-          Your opponent moves first.
-        </div>
-      );
+      return <Banner tone="plain">Opponent moves</Banner>;
     case "turn":
-      return (
-        <div className={`${toast} text-ink`} aria-live="polite">
-          Your turn. Click or drag a piece.
-        </div>
-      );
+      return <Banner tone="plain">Your move</Banner>;
     case "good":
       return (
-        <div className={`${toast} text-good`} aria-live="polite">
-          <Icon kind="good" /> <span className="font-semibold">Correct. Keep going.</span>
-        </div>
+        <Banner tone="good">
+          <Icon kind="good" /> Good move
+        </Banner>
       );
     case "wrong":
       return (
-        <div className={`${toast} text-bad`} aria-live="assertive">
-          <Icon kind="bad" />
-          <span className="font-semibold">Wrong move. Try again.</span>
-          <span className="tabular ml-auto text-sm">+{PENALTY.mistake / 1000}s</span>
-        </div>
+        <Banner tone="bad" live="assertive">
+          <Icon kind="bad" /> Wrong move
+          <span className="tabular ml-auto">+{PENALTY.mistake / 1000}s</span>
+        </Banner>
       );
     case "hint":
       return (
-        <div className={`${toast} text-ink`} aria-live="polite">
+        <Banner tone="gold">
           <Icon kind="hint" />
-          <span>{message.level === 1 ? "Move the highlighted piece." : "The arrow shows the move."}</span>
-          <span className="tabular ml-auto text-sm text-muted">+{PENALTY.hint / 1000}s</span>
-        </div>
+          {message.level === 1 ? "Move this piece" : "Play the arrow"}
+          <span className="tabular ml-auto">+{PENALTY.hint / 1000}s</span>
+        </Banner>
       );
     case "solved": {
       const s = message.state;
       return (
-        <div className={`${toast} text-good`} aria-live="polite">
-          <Icon kind="good" />
-          <span className="font-semibold">Solved</span>
-          <span className="tabular ml-auto text-sm text-ink">
+        <Banner tone="good">
+          <Icon kind="good" /> Solved
+          <span className="tabular ml-auto">
             {formatClock(s.elapsedMs)}
             {s.penaltyMs > 0 && ` +${Math.round(s.penaltyMs / 1000)}s`}
           </span>
-        </div>
+        </Banner>
       );
     }
     case "failed":
       return (
-        <div className={`${toast} text-ink`} aria-live="polite">
-          <Icon kind="eye" />
-          <span className="font-semibold">Solution shown</span>
-        </div>
+        <Banner tone="grey">
+          <Icon kind="eye" /> Solution shown
+        </Banner>
       );
     case "error":
       return (
-        <div className={`${toast} text-bad`} role="alert">
-          <span className="min-w-0 flex-1">Couldn&apos;t reach the server: {message.text}</span>
-          <button type="button" onClick={onRetry} className="btn btn-sm btn-secondary">
+        <div role="alert" className="flex items-center gap-2.5 rounded-xl border-[2.5px] border-ui bg-well px-3.5 py-2">
+          <span className="min-w-0 flex-1 text-sm text-bad">No connection ({message.text})</span>
+          <button type="button" onClick={onRetry} className="btn btn-sm">
             Retry
           </button>
         </div>
@@ -314,9 +335,17 @@ function Icon({ kind }: { kind: "good" | "bad" | "hint" | "eye" }) {
     ),
   };
   return (
-    <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {paths[kind]}
     </svg>
+  );
+}
+
+function Cost({ s }: { s: number }) {
+  return (
+    <span className="tabular rounded-md bg-black/20 px-1.5 py-0.5 font-sans text-xs font-bold normal-case tracking-normal [text-shadow:none]">
+      +{s}s
+    </span>
   );
 }
 
@@ -331,21 +360,22 @@ function Actions(p: Props & { finished: boolean }) {
 
   if (p.finished) {
     return p.allFinished ? (
-      <button type="button" onClick={p.onResults} className="btn btn-primary w-full">
+      <button type="button" onClick={p.onResults} className="btn btn-go h-14 w-full text-xl">
         See results
       </button>
     ) : (
-      <button type="button" onClick={p.onNext} className="btn btn-primary w-full" autoFocus>
+      <button type="button" onClick={p.onNext} className="btn btn-go h-14 w-full text-xl" autoFocus>
         Next puzzle
+        <Chevron />
       </button>
     );
   }
 
   return (
     <div className="grid grid-cols-2 gap-3">
-      <button type="button" onClick={p.onHint} disabled={!playable || p.hintLevel === 2} className="btn btn-secondary">
+      <button type="button" onClick={p.onHint} disabled={!playable || p.hintLevel === 2} className="btn btn-gold px-3">
         {p.hintLevel === 0 ? "Hint" : p.hintLevel === 1 ? "Show move" : "Hint used"}
-        <span className="tabular text-xs text-muted">+{PENALTY.hint / 1000}s</span>
+        <Cost s={PENALTY.hint / 1000} />
       </button>
       <button
         type="button"
@@ -356,12 +386,10 @@ function Actions(p: Props & { finished: boolean }) {
           } else setConfirming(true);
         }}
         disabled={!playable}
-        className={`btn ${confirming ? "border-bad bg-bad text-bad-ink" : "btn-secondary"}`}
+        className="btn btn-danger px-3"
       >
         {confirming ? "Show it?" : "Solution"}
-        <span className={`tabular text-xs ${confirming ? "text-bad-ink" : "text-muted"}`}>
-          +{PENALTY.reveal / 1000}s
-        </span>
+        <Cost s={PENALTY.reveal / 1000} />
       </button>
     </div>
   );

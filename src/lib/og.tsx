@@ -198,7 +198,7 @@ export async function renderSetCard(set: DailySet | null, opts: { headline: stri
           <div style={{ display: "flex", flexDirection: "column" }}>
             {(set || opts.kicker) && (
               <div style={{ display: "flex", fontSize: 26, fontWeight: 600, color: OG.muted }}>
-                {[set && `No. ${set.number}`, opts.kicker].filter(Boolean).join(" · ")}
+                {[set && `No. ${set.number}`, opts.kicker].filter(Boolean).join("   ")}
               </div>
             )}
             <div style={{ display: "flex", marginTop: 14, fontFamily: "Zilla Slab", fontSize: 72, fontWeight: 700, lineHeight: 1 }}>
@@ -271,7 +271,7 @@ export async function renderResultCard(r: {
 
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 26, fontWeight: 600, color: OG.muted }}>
-              No. {r.number} · {formatLongDate(r.day)}
+              No. {r.number}, {formatLongDate(r.day)}
             </div>
             <div style={{ display: "flex", marginTop: 14, fontFamily: "Zilla Slab", fontSize: 88, fontWeight: 700, lineHeight: 1 }}>
               {`${solved} of 6 solved`}

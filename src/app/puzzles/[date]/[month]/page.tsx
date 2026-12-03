@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const label = monthLabel(m);
   const days = publishedDays(m, today);
   return {
-    title: `${label} Chess Puzzles – Daily Archive`,
+    title: `${label} chess puzzles`,
     description: `All ${days.length} free daily chess puzzle sets from ${label}: ${
       days.length * PUZZLES_PER_DAY
     } puzzles from beginner to master, each with solutions, ratings and themes.`,
@@ -103,8 +103,7 @@ export default async function MonthPage({ params }: { params: Promise<Params> })
                 )
               </>
             )}
-            , <span className="tabular font-bold text-ink">{days.length * PUZZLES_PER_DAY}</span> puzzles from beginner to master.
-            Pick a day to replay it and read the solutions.
+            , <span className="tabular font-bold text-ink">{days.length * PUZZLES_PER_DAY}</span> puzzles.
           </p>
         </PageHeader>
       </div>
@@ -112,18 +111,18 @@ export default async function MonthPage({ params }: { params: Promise<Params> })
       <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_20rem] lg:gap-10">
         <MonthCalendar month={m} today={today} linkHeading={false} />
 
-        <section aria-labelledby="days-heading" className="card self-start p-4">
-          <h2 id="days-heading" className="px-1 font-display text-xl font-bold text-ink">
-            Sets this month
+        <section aria-labelledby="days-heading" className="panel self-start px-4 pb-4 pt-10">
+          <h2 id="days-heading" className="plaque">
+            Sets
           </h2>
-          <ol className="mt-3 space-y-1">
+          <ol className="space-y-1.5">
             {newest.map(([iso, n]) => (
               <li key={iso}>
                 <Link
                   href={dayHref(iso)}
-                  className="group flex items-center gap-3 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-paper-2"
+                  className="well group flex items-center gap-3 px-2.5 py-1.5 text-sm hover:brightness-[1.03]"
                 >
-                  <span className="tabular w-14 shrink-0 rounded-full bg-paper-2 text-ink py-0.5 text-center text-xs font-bold text-[#14152b]">
+                  <span className="font-display tabular w-12 shrink-0 text-center text-base text-ink">
                     #{n}
                   </span>
                   <span className="font-semibold text-ink-2 group-hover:text-ink">{formatLongDate(iso)}</span>

@@ -42,11 +42,9 @@ export function TodayPlayer({ initial, heading }: { initial: DailySet; heading?:
     <>
       {rolledOver && (
         <div className="card mb-5 flex flex-wrap items-center justify-between gap-3 px-4 py-3" role="status">
-          <p className="font-semibold text-ink">
-            Midnight UTC: set No. {setNumber(today)} is out. No. {set.number} is now in the archive for practice.
-          </p>
+          <p className="font-display text-lg text-ink">New set: No. {setNumber(today)}</p>
           <button type="button" onClick={loadNew} disabled={loading} className="btn btn-primary btn-sm">
-            {loading ? "Loading…" : "Play the new set"}
+            {loading ? "Loading" : "Play it"}
           </button>
         </div>
       )}

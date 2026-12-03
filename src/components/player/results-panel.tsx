@@ -10,6 +10,7 @@ import { supabaseBrowser } from "@/lib/supabase/browser";
 import type { DailySet, LeaderboardRow, PeriodRow, Profile, PuzzleState } from "@/lib/types";
 import { LeaderboardTable } from "@/components/social";
 import { useNow } from "./clock";
+import { SignupPopup } from "./signup-popup";
 
 export function ResultsPanel({
   set,
@@ -96,25 +97,21 @@ export function ResultsPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="card p-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-display text-2xl font-bold text-ink">Results</h2>
-          <span className="text-sm text-muted">
-            No. {set.number}
-            {mode === "practice" && " · Practice"}
-          </span>
-        </div>
+      <div className="panel px-4 pb-5 pt-10 sm:px-5">
+        <h2 className={`plaque ${solved === 6 ? "plaque-go" : ""}`}>
+          Results
+          {mode === "practice" && <span className="text-sm opacity-80">Practice</span>}
+        </h2>
 
-        <dl className="mt-4 grid grid-cols-4 gap-2 text-center">
+        <dl className="grid grid-cols-4 gap-2 text-center">
           <Stat label="Solved" value={`${solved}/6`} />
           <Stat label="Time" value={formatClock(total)} />
           <Stat label="Rank" value={standing?.rank && mode === "live" ? `#${standing.rank}` : "–"} />
           <Stat label="Streak" value={profile && mode === "live" ? profile.streak : "–"} />
         </dl>
         {mode === "live" && (standing?.rank || week) && (
-          <p className="mt-2 text-center text-xs text-muted">
-            {standing?.rank ? `Rank today out of ${standing.of} players` : ""}
-            {standing?.rank && week ? " · " : ""}
+          <p className="mt-2 flex justify-center gap-4 text-xs text-muted">
+            {standing?.rank ? <span>{standing.of} players today</span> : null}
             {week && (
               <Link href="/leaderboard" className="underline underline-offset-2 hover:text-ink">
                 #{week.rank} this week
@@ -123,27 +120,28 @@ export function ResultsPanel({
           </p>
         )}
 
-        <h3 className="mt-6 text-sm font-semibold text-ink">Time per puzzle</h3>
-        <ol className="mt-2 space-y-1.5">
+        <div className="mt-5 flex items-baseline justify-between">
+          <h3 className="label">Time per puzzle</h3>
+          <span className="text-xs text-muted">Tap to replay</span>
+        </div>
+        <ol className="mt-2 space-y-2">
           {list.map((st, i) => {
             const o = outcomeOf(st);
             const slot = SLOTS[set.puzzles[i].slot - 1];
-            const pct = Math.max(12, Math.round((times[i] / slowest) * 100));
+            const pct = Math.max(14, Math.round((times[i] / slowest) * 100));
             return (
               <li key={i}>
                 <button
                   type="button"
                   onClick={() => onReview(i)}
-                  className="group flex w-full items-center gap-2 text-left"
-                  aria-label={`Review puzzle ${i + 1}, ${slot.label}`}
+                  className="group flex w-full items-center gap-2.5 text-left"
+                  aria-label={`Replay puzzle ${i + 1}, ${slot.label}`}
                 >
-                  <span className="w-3 text-sm tabular text-ink-2">{i + 1}</span>
-                  <span className="relative h-6 flex-1">
-                    <span
-                      className={`absolute inset-y-0 left-0 flex items-center justify-end rounded-sm px-2 text-xs font-semibold text-white ${BAR[o]}`}
-                      style={{ width: `${pct}%` }}
-                    >
-                      <span className="tabular">{st?.finished ? formatClock(times[i]) : "–"}</span>
+                  <span className="font-display w-4 text-lg text-ink">{i + 1}</span>
+                  <span className="meter h-6 flex-1 group-hover:brightness-110">
+                    <span className="meter-fill" style={{ width: `${pct}%`, ["--fill" as string]: BAR[o] }} />
+                    <span className="font-display tabular absolute inset-y-0 right-2.5 flex items-center text-sm text-white [text-shadow:0_1.5px_0_rgb(0_0_0/0.4)]">
+                      {st?.finished ? formatClock(times[i]) : "–"}
                     </span>
                   </span>
                   <span className="hidden w-24 text-xs text-muted group-hover:text-ink sm:block">{slot.label}</span>
@@ -152,66 +150,59 @@ export function ResultsPanel({
             );
           })}
         </ol>
-        <p className="mt-3 text-xs text-muted">
-          {mistakes} {mistakes === 1 ? "mistake" : "mistakes"} · {hints} {hints === 1 ? "hint" : "hints"} · {shown}{" "}
-          {shown === 1 ? "solution" : "solutions"} shown. Click a puzzle to replay its solution.
-        </p>
+        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+          <Mini label="Mistakes" value={mistakes} />
+          <Mini label="Hints" value={hints} />
+          <Mini label="Shown" value={shown} />
+        </div>
 
-        <div className="mt-5 flex items-center gap-4 border-t border-line pt-5">
+        <div className="mt-5 flex items-stretch gap-3">
           {mode === "live" ? (
             <NextSet />
           ) : (
-            <p className="flex-1 text-sm text-ink-2">
-              Practice doesn&apos;t count toward your streak.{" "}
-              <Link href="/" className="link">
-                Today&apos;s puzzles
-              </Link>
-            </p>
+            <Link href="/" className="btn flex-1">
+              Today
+            </Link>
           )}
-          <button type="button" onClick={share} className="btn flex-1 border-good bg-good text-white hover:opacity-90">
+          <button type="button" onClick={share} className="btn btn-go h-auto min-h-[3.25rem] flex-1">
             {copied ? "Copied" : "Share"}
-            <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13" />
             </svg>
           </button>
         </div>
+        {mode === "practice" && <p className="mt-3 text-center text-xs text-muted">Practice runs don&apos;t count toward streaks.</p>}
       </div>
 
+      {mode === "live" && <SignupPopup day={set.day} solved={solved} totalMs={total} />}
       {mode === "live" && <GuestCta />}
 
       {mode === "live" && friends && friends.some((r) => !r.is_me) && (
-        <div className="card p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="font-semibold text-ink">People you follow</h3>
-            <Link href="/account" className="link text-sm">
-              Manage
-            </Link>
-          </div>
+        <div className="panel px-4 pb-4 pt-9">
+          <h3 className="plaque">Following</h3>
           <LeaderboardTable rows={friends} limit={5} compact caption="Today, you and the players you follow" />
+          <Link href="/account" className="mt-3 block text-center text-sm font-semibold text-muted underline underline-offset-4 hover:text-ink">
+            Manage
+          </Link>
         </div>
       )}
 
       {mode === "live" && top && top.length > 0 && (
-        <div className="card p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <h3 className="font-semibold text-ink">Fastest today</h3>
-            <Link href="/leaderboard" className="link text-sm">
-              Leaderboard
-            </Link>
-          </div>
+        <div className="panel px-4 pb-4 pt-9">
+          <h3 className="plaque">Top 5 today</h3>
           <LeaderboardTable rows={top} limit={5} compact />
         </div>
       )}
 
-      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <Link href={mode === "live" ? "/leaderboard" : `/leaderboard/${set.day}`} className="link">
+      <div className="grid grid-cols-3 gap-2.5">
+        <Link href={mode === "live" ? "/leaderboard" : `/leaderboard/${set.day}`} className="btn btn-sm px-2">
           Leaderboard
         </Link>
-        <Link href="/puzzles" className="link">
+        <Link href="/puzzles" className="btn btn-sm px-2">
           Archive
         </Link>
-        <Link href="/stats" className="link">
-          Your stats
+        <Link href="/stats" className="btn btn-sm px-2">
+          Stats
         </Link>
       </div>
     </div>
@@ -219,17 +210,26 @@ export function ResultsPanel({
 }
 
 const BAR: Record<ReturnType<typeof outcomeOf>, string> = {
-  clean: "bg-good",
-  assisted: "bg-warn",
-  failed: "bg-line-2",
-  open: "bg-line-2",
+  clean: "var(--good)",
+  assisted: "var(--warn)",
+  failed: "#878a8c",
+  open: "#878a8c",
 };
 
 function Stat({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className="flex flex-col-reverse">
-      <dt className="mt-1 text-xs text-ink-2">{label}</dt>
-      <dd className="tabular text-[1.7rem] font-semibold leading-none text-ink">{value}</dd>
+    <div className="well flex flex-col-reverse px-1 py-2">
+      <dt className="label mt-1 text-[0.7rem]">{label}</dt>
+      <dd className="font-display tabular text-[1.65rem] leading-none text-ink">{value}</dd>
+    </div>
+  );
+}
+
+function Mini({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="well flex items-center justify-center gap-2 px-2 py-1.5 text-sm">
+      <span className="text-muted">{label}</span>
+      <span className="font-display tabular text-lg text-ink">{value}</span>
     </div>
   );
 }
@@ -238,13 +238,14 @@ function NextSet() {
   const now = useNow(true, 1000);
   const ms = now ? msUntilNextSet(now) : null;
   return (
-    <div className="flex-1 text-center">
-      <div className="text-xs font-semibold text-ink">Next puzzles in</div>
-      <div className="tabular text-2xl font-semibold text-ink">{formatClock(ms)}</div>
+    <div className="well flex-1 py-1.5 text-center">
+      <div className="label text-[0.7rem]">Next set in</div>
+      <div className="font-display tabular text-2xl text-ink">{formatClock(ms)}</div>
     </div>
   );
 }
 
+/** After the popup is closed, a small reminder stays under the results for guests. */
 function GuestCta() {
   const [anon, setAnon] = useState(false);
   useEffect(() => {
@@ -254,13 +255,10 @@ function GuestCta() {
   }, []);
   if (!anon) return null;
   return (
-    <div className="card p-5">
-      <p className="text-sm leading-relaxed text-ink-2">
-        You&apos;re playing as a guest. Create a free account to keep your streak on any device and appear on the
-        leaderboard. Today&apos;s result carries over.
-      </p>
-      <Link href="/account?mode=signup" className="btn btn-primary btn-sm mt-3">
-        Create account
+    <div className="card flex items-center gap-3 px-4 py-3.5">
+      <p className="min-w-0 flex-1 text-sm text-ink-2">Guests aren&apos;t ranked and the streak stays on this device.</p>
+      <Link href="/account?mode=signup" className="btn btn-sm btn-go shrink-0">
+        Sign up
       </Link>
     </div>
   );

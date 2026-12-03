@@ -11,20 +11,14 @@ export default function NotFound() {
   return (
     <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-20 md:grid-cols-[1fr_22rem] md:gap-14">
       <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted">Error 404</span>
-        </div>
-        <h1 className="mt-3 font-display text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">
-          Page not found
-        </h1>
-        <p className="mt-4 max-w-md text-[1.05rem] leading-relaxed text-ink-2">
-          There&rsquo;s nothing at this address. Check the link, or go back to today&rsquo;s puzzles.
-        </p>
+        <span className="chip font-display text-sm font-normal">404</span>
+        <h1 className="mt-3 font-display text-[2.4rem] leading-tight text-ink sm:text-[3rem]">Wrong square</h1>
+        <p className="mt-3 max-w-md text-[1.05rem] leading-relaxed text-ink-2">There&rsquo;s no page at this address.</p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <Link href="/" className="btn btn-primary">
+          <Link href="/" className="btn btn-go">
             Today&rsquo;s puzzles
           </Link>
-          <Link href="/puzzles" className="btn btn-secondary">
+          <Link href="/puzzles" className="btn">
             Archive
           </Link>
         </div>
