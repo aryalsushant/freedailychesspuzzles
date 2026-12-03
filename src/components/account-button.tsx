@@ -66,8 +66,9 @@ function AccountMenu({ username }: { username: string | null }) {
   };
 
   const initial = (username ?? "?").slice(0, 1).toUpperCase();
-  const item =
-    "block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-ink-2 outline-none transition-colors hover:bg-paper-2 hover:text-ink focus-visible:bg-paper-2 focus-visible:text-ink";
+  const base =
+    "block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold outline-none transition-colors hover:bg-paper-2 focus-visible:bg-paper-2";
+  const item = `${base} text-ink-2 hover:text-ink focus-visible:text-ink`;
 
   return (
     <div ref={root} className="relative">
@@ -116,7 +117,7 @@ function AccountMenu({ username }: { username: string | null }) {
             <button
               role="menuitem"
               type="button"
-              className={`${item} text-bad hover:text-bad focus-visible:text-bad`}
+              className={`${base} text-bad`}
               onClick={async () => {
                 setOpen(false);
                 await signOut();
