@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { countryFlag, countryName, countryOptions } from "@/lib/countries";
 import { formatLongDate, setNumber } from "@/lib/date";
 import { LeaderboardTable, StreakTable } from "@/components/social/leaderboard-table";
 import type { DayStats, LeaderboardRow, StreakRow } from "@/lib/types";
@@ -56,18 +57,82 @@ export function DailyBoard({
   empty?: React.ReactNode;
 }) {
   const rows = useRows(initialRows, () => api.leaderboard(day), live);
+  const { profile } = useAuth();
+  const [country, setCountry] = useState("");
+  const [countryRows, setCountryRows] = useState<LeaderboardRow[] | null>(null);
+
+  useEffect(() => {
+    if (!country) return;
+    let alive = true;
+    api.leaderboard(day, 100, country).then(
+      (r) => alive && setCountryRows(r),
+      () => alive && setCountryRows([]),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [country, day]);
+
+  const shown = country ? countryRows : rows;
   return (
-    <LeaderboardTable
-      rows={rows}
-      caption={`Leaderboard for ${formatLongDate(day)}`}
-      empty={
-        empty ?? (
-          <>
-            Nobody with an account has finished this set yet.
-          </>
-        )
-      }
-    />
+    <div className="space-y-3">
+      <CountryFilter value={country} mine={profile?.country ?? null} onChange={(c) => {
+        setCountryRows(null);
+        setCountry(c);
+      }} />
+      {shown == null ? (
+        <div className="card h-40 animate-pulse" aria-busy="true" />
+      ) : (
+        <LeaderboardTable
+          rows={shown}
+          caption={`Leaderboard for ${formatLongDate(day)}${country ? `, ${countryName(country)}` : ""}`}
+          empty={
+            country ? (
+              <>Nobody from {countryName(country)} has finished this set yet.</>
+            ) : (
+              empty ?? <>Nobody with an account has finished this set yet.</>
+            )
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+/** All players, the viewer's own country in one tap, or any other country. */
+function CountryFilter({ value, mine, onChange }: { value: string; mine: string | null; onChange: (code: string) => void }) {
+  const options = useMemo(() => countryOptions(), []);
+  const pill = (on: boolean) =>
+    `inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors ${
+      on ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2"
+    }`;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" className={pill(value === "")} aria-pressed={value === ""} onClick={() => onChange("")}>
+        Everyone
+      </button>
+      {mine && (
+        <button type="button" className={pill(value === mine)} aria-pressed={value === mine} onClick={() => onChange(mine)}>
+          <span aria-hidden="true">{countryFlag(mine)}</span> {countryName(mine)}
+        </button>
+      )}
+      <label className="sr-only" htmlFor="country-filter">
+        Country
+      </label>
+      <select
+        id="country-filter"
+        value={value && value !== mine ? value : ""}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-9 rounded-full border-2 border-edge bg-card px-3 text-sm font-semibold text-ink"
+      >
+        <option value="">Pick a country…</option>
+        {options.map((o) => (
+          <option key={o.code} value={o.code}>
+            {o.name}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 
