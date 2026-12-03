@@ -37,9 +37,9 @@ Working list for the build. Tick items as PRs merge.
 - [x] Leaderboard end-to-end tests: tabs, country filter, permalink and 404 (PR #67)
 - [x] CI e2e runs in the Playwright image: job about 2 min, no browser or apt install; a unit test keeps the image tag in step (PR #69)
 - [x] Friends leaderboard: follow players from any daily board, plus a Following filter (PR #71)
+- [x] Following list on the account page: unfollow, follow by username (PR #73)
 
 ## Next
-- [ ] "People you follow" on the account page: list from `my_following` with an Unfollow button each, plus a follow-by-username box. Today you can only unfollow someone from a board row where they appear
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
