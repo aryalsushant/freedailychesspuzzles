@@ -29,7 +29,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("solves every puzzle of a past set and shows the results", async ({ page, request }) => {
+test("solves every puzzle of a past set, moving on by itself, and shows the results", async ({ page, request }) => {
   const res = await request.post(`${URL}/rest/v1/rpc/get_daily`, {
     headers: { apikey: KEY, "Content-Type": "application/json" },
     data: { p_day: DAY },
@@ -51,8 +51,7 @@ test("solves every puzzle of a past set and shows the results", async ({ page, r
       await input.press("Enter");
     }
     await expect(page.getByText(/Solved/).first()).toBeVisible();
-    const next = page.getByRole("button", { name: i < 5 ? "Next puzzle" : "See results" });
-    await next.click();
+    // no click: a solved puzzle moves on by itself, and the last one opens the results
   }
 
   await expect(page.locator("dd").filter({ hasText: /^6\/6$/ })).toBeVisible();

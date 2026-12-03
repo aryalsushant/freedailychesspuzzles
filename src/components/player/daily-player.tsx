@@ -30,6 +30,8 @@ export interface DailyPlayerProps {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** How long a solved puzzle stays up before the next one opens. */
+const AUTO_NEXT_MS = 1600;
 
 /**
  * Interactive player for a daily set. Today's set is validated by the server
@@ -77,6 +79,8 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
 
   // Stepping through a finished puzzle's line: null shows the final position.
   const [review, setReview] = useState<number | null>(null);
+  // the puzzle just solved on the board, which moves on by itself after a beat
+  const [autoNextFor, setAutoNextFor] = useState<number | null>(null);
 
   const putState = useCallback((s: PuzzleState) => setStates((prev) => ({ ...prev, [s.idx]: s })), []);
 
@@ -103,6 +107,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
       const p = set.puzzles[i];
       setIdx(i);
       setReview(null);
+      setAutoNextFor(null);
       if (p.fen) setFen(p.fen);
       setLastMove(null);
       setBadge(null);
@@ -269,6 +274,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
           setTimeout(() => play("solved"), 140);
           setPhase("solved");
           setMessage({ kind: "solved", state: r.state });
+          setAutoNextFor(idx);
           afterFinish(next);
           return;
         }
@@ -396,6 +402,14 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
     }
     void openPuzzle(next);
   }, [idx, openPuzzle, set.puzzles, states]);
+
+  // After a solve, open the next puzzle (or the results) on its own. Stepping
+  // through the solution or opening another puzzle cancels it.
+  useEffect(() => {
+    if (autoNextFor !== idx || phase !== "solved" || review != null || view !== "puzzle") return;
+    const t = setTimeout(goNext, AUTO_NEXT_MS);
+    return () => clearTimeout(t);
+  }, [autoNextFor, idx, phase, review, view, goNext]);
 
   // Warm up the results chunk once the player is underway.
   const anyFinished = Object.values(states).some((s) => s?.finished);
