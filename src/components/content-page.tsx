@@ -5,7 +5,7 @@ import { PageHeader } from "./archive/page-header";
 /** Where support, feedback and privacy requests go. */
 export const CONTACT_EMAIL = "hello@freedailychesspuzzles.com";
 
-/** Shell for long-form pages: breadcrumbs, header, optional contents list, prose. */
+/** Shell for long-form pages: breadcrumbs, header, optional contents list, prose on a card. */
 export function ContentPage({
   path,
   crumb,
@@ -37,18 +37,25 @@ export function ContentPage({
         <PageHeader eyebrow={eyebrow} title={title}>
           {dek}
         </PageHeader>
-        {updated && <p className="mt-4 text-sm text-muted">Last updated {updated}</p>}
+        {updated && (
+          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-paper-2 px-3 py-1 text-sm font-semibold text-ink-2">
+            Last updated {updated}
+          </p>
+        )}
       </div>
 
-      <div className={`mt-12 grid gap-12 ${toc ? "lg:grid-cols-[13rem_minmax(0,42rem)]" : ""}`}>
+      <div className={`mt-10 grid gap-8 ${toc ? "lg:grid-cols-[14rem_minmax(0,46rem)] lg:gap-10" : ""}`}>
         {toc && (
           <nav aria-label="On this page" className="hidden lg:block">
-            <div className="sticky top-24">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">On this page</p>
-              <ol className="mt-3 space-y-2 border-l border-line text-sm">
+            <div className="card sticky top-24 p-3">
+              <p className="label px-2 pb-1 pt-1">On this page</p>
+              <ol className="space-y-0.5 text-sm">
                 {toc.map((t) => (
                   <li key={t.id}>
-                    <a href={`#${t.id}`} className="-ml-px block border-l border-transparent pl-3 text-ink-2 hover:border-ink-2 hover:text-ink">
+                    <a
+                      href={`#${t.id}`}
+                      className="block rounded-xl px-2.5 py-1.5 font-semibold text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
+                    >
                       {t.label}
                     </a>
                   </li>
@@ -57,7 +64,9 @@ export function ContentPage({
             </div>
           </nav>
         )}
-        <div className="prose-paper max-w-2xl text-[1.05rem] [&_h2]:scroll-mt-24">{children}</div>
+        <div className="card prose-paper max-w-[46rem] px-5 py-3 text-[1.05rem] sm:px-10 sm:py-6 [&_h2]:scroll-mt-24 [&>h2:first-child]:!mt-3">
+          {children}
+        </div>
       </div>
     </div>
   );

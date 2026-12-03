@@ -99,7 +99,7 @@ export default function FaqPage() {
       dek={
         <p>
           Quick answers about the daily puzzles, streaks and accounts. For the full rules, read{" "}
-          <Link href="/how-to-play" className="text-accent underline underline-offset-4">
+          <Link href="/how-to-play" className="link">
             how to play
           </Link>
           .
@@ -117,15 +117,24 @@ export default function FaqPage() {
           })),
         }}
       />
-      <div className="divide-y divide-line border-y border-line">
+      <div className="divide-y-2 divide-line">
         {FAQ.map((f, i) => (
           <section key={i} aria-labelledby={`q${i}`} className="py-6">
-            <h2 id={`q${i}`} className="!mt-0 !mb-2 !text-[1.3rem]">
-              {f.q}
+            <h2 id={`q${i}`} className="!mt-0 !mb-2 flex items-start gap-3 !text-[1.3rem]">
+              <span
+                aria-hidden="true"
+                className="tabular mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border-2 border-edge font-mono text-xs font-bold text-[#14152b]"
+                style={{ background: `var(--lvl-${(i % 5) + 1})` }}
+              >
+                {i + 1}
+              </span>
+              <span>{f.q}</span>
             </h2>
-            {f.a.map((p, j) => (
-              <p key={j}>{p}</p>
-            ))}
+            <div className="sm:pl-10">
+              {f.a.map((p, j) => (
+                <p key={j}>{p}</p>
+              ))}
+            </div>
           </section>
         ))}
       </div>

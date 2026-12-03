@@ -52,8 +52,8 @@ export default function AboutPage() {
         sort them into six difficulty bands, and schedule each day&rsquo;s set so the themes vary.
       </p>
       <p>
-        Chess pieces are the cburnett set by Colin M. L. Burnett, used under the BSD licence. Typography uses Fraunces
-        and Instrument Sans, both under the SIL Open Font License.
+        Chess pieces are the cburnett set by Colin M. L. Burnett, used under the BSD licence. Typography uses Gabarito,
+        Schibsted Grotesk and Martian Mono, all under the SIL Open Font License.
       </p>
 
       <h2>Our promises</h2>
