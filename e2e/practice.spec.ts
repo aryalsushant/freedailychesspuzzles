@@ -29,7 +29,7 @@ test("solves every puzzle of a past set and shows the results", async ({ page, r
 
   const input = page.getByLabel("Or type your move");
   for (const [i, p] of set.puzzles.entries()) {
-    await expect(page.getByText(`Puzzle ${i + 1} of 6`)).toBeVisible();
+    await expect(page.getByText(`Puzzle ${i + 1}/6`)).toBeVisible();
     // the solver plays the even indices of the solution; the opponent replies in between
     for (let k = 0; k < p.solution.length; k += 2) {
       await expect(input).toBeEnabled();

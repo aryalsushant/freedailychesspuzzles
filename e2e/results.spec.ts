@@ -11,6 +11,10 @@ test.beforeEach(async ({ page, context }) => {
   await page.addInitScript(() => {
     localStorage.clear();
     localStorage.setItem("fdcp:muted", "1");
+    // the sign-up popup has its own test below
+    if (!sessionStorage.getItem("want-popup")) {
+      localStorage.setItem(`fdcp:signup-popup:${new Date().toISOString().slice(0, 10)}`, "1");
+    }
     // always take the copy path, so the test can read what was shared
     Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
   });
@@ -25,15 +29,15 @@ test("shows today's results with the boards and a shareable result", async ({ pa
   await page.goto("/");
 
   await expect(page.locator("dd").filter({ hasText: /^6\/6$/ })).toBeVisible();
-  await expect(page.getByText(/Rank today out of/)).toBeVisible();
+  await expect(page.getByText("3 players today")).toBeVisible();
   await expect(page.getByRole("link", { name: "#7 this week" })).toBeVisible();
 
-  const friends = page.locator(".card", { has: page.getByRole("heading", { name: "People you follow" }) });
+  const friends = page.locator(".panel", { has: page.getByRole("heading", { name: "Following" }) });
   await expect(friends).toBeVisible();
   await expect(friends.getByText("pal_one")).toBeVisible();
   await expect(friends.getByRole("link", { name: "Manage" })).toHaveAttribute("href", "/account");
 
-  const fastest = page.locator(".card", { has: page.getByRole("heading", { name: "Fastest today" }) });
+  const fastest = page.locator(".panel", { has: page.getByRole("heading", { name: "Top 5 today" }) });
   await expect(fastest.getByText("speedy")).toBeVisible();
 
   await page.getByRole("button", { name: "Share" }).click();
@@ -49,6 +53,25 @@ test("hides the following card when you follow nobody", async ({ page }) => {
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rows) });
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Fastest today" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "People you follow" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Top 5 today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Following" })).toHaveCount(0);
+});
+
+test("asks a guest who finished to sign up, once a day", async ({ page }) => {
+  // init scripts run in order, so the flag only takes effect from the second load
+  await page.addInitScript(() => sessionStorage.setItem("want-popup", "1"));
+  await page.goto("/");
+  await page.reload();
+  const dialog = page.getByRole("dialog", { name: "Keep your streak" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("6/6")).toBeVisible();
+  await expect(dialog.getByRole("tab", { name: "Create account" })).toBeVisible();
+  await expect(dialog.getByLabel("Email")).toBeVisible();
+
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toBeHidden();
+  // the results stay usable underneath
+  await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
+  const seen = await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("fdcp:signup-popup:")));
+  expect(seen).toBe(true);
 });
