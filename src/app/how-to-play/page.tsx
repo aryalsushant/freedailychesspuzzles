@@ -104,7 +104,8 @@ export default function HowToPlayPage() {
           When a pawn reaches the last rank you choose what it becomes: queen, rook, bishop or knight.
         </li>
         <li>
-          Keyboard: <Kbd>H</Kbd> asks for a hint, <Kbd>→</Kbd>, <Kbd>N</Kbd> or <Kbd>Enter</Kbd> moves on to the next
+          Keyboard: <Kbd>H</Kbd> asks for a hint. Once a puzzle is over, <Kbd>←</Kbd> and <Kbd>→</Kbd> step through the
+          solution, and <Kbd>N</Kbd> or <Kbd>Enter</Kbd> moves on to the next
           puzzle once one is finished, and <Kbd>Esc</Kbd> cancels a selection.
         </li>
       </ul>

@@ -40,6 +40,7 @@ interface Props {
   lastUci: string | null;
   onHint: () => void;
   onTypedMove: (text: string) => string | null;
+  review: { ply: number; san: string[]; onStep: (ply: number) => void } | null;
   onReveal: () => void;
   onNext: () => void;
   onRetry: () => void;
@@ -127,6 +128,8 @@ export function PuzzlePanel(p: Props) {
 
       {!finished && <MoveInput disabled={phase !== "play"} onSubmit={p.onTypedMove} />}
 
+      {finished && p.review && <ReviewBar {...p.review} />}
+
       {finished && (
         <div className="animate-rise">
           <div className="label mb-2">Themes in this puzzle</div>
@@ -145,11 +148,65 @@ export function PuzzlePanel(p: Props) {
 
       <div className="flex items-center justify-between gap-2 text-xs text-muted">
         <span className="hidden sm:inline">
-          <Kbd>H</Kbd> hint · <Kbd>→</Kbd> next · right-click draws
+          {finished ? (
+            <>
+              <Kbd>←</Kbd> <Kbd>→</Kbd> step through · <Kbd>N</Kbd> next
+            </>
+          ) : (
+            <>
+              <Kbd>H</Kbd> hint · right-click draws
+            </>
+          )}
         </span>
         <SoundToggle />
       </div>
     </div>
+  );
+}
+
+/** Step through the whole line: the opponent's setup move, then the solution. */
+function ReviewBar({ ply, san, onStep }: { ply: number; san: string[]; onStep: (ply: number) => void }) {
+  const total = san.length;
+  const current = ply > 0 ? san[ply - 1] : null;
+  const moveNo = (k: number) => (k === 1 ? "Setup" : `${Math.ceil((k - 1) / 2)}.`);
+  const btn = "btn btn-sm btn-secondary w-10 px-0";
+  return (
+    <div className="card flex items-center gap-2 p-2" role="group" aria-label="Step through the solution">
+      <button type="button" className={btn} onClick={() => onStep(0)} disabled={ply === 0} aria-label="Start position">
+        <Chevron double flip />
+      </button>
+      <button type="button" className={btn} onClick={() => onStep(ply - 1)} disabled={ply === 0} aria-label="Previous move">
+        <Chevron flip />
+      </button>
+      <div className="min-w-0 flex-1 text-center" aria-live="polite">
+        <div className="tabular font-mono text-base font-bold text-ink">
+          {current ? (
+            <>
+              <span className="text-muted">{moveNo(ply)}</span> {current}
+            </>
+          ) : (
+            "Start"
+          )}
+        </div>
+        <div className="tabular text-xs text-muted">
+          {ply} / {total}
+        </div>
+      </div>
+      <button type="button" className={btn} onClick={() => onStep(ply + 1)} disabled={ply === total} aria-label="Next move">
+        <Chevron />
+      </button>
+      <button type="button" className={btn} onClick={() => onStep(total)} disabled={ply === total} aria-label="Final position">
+        <Chevron double />
+      </button>
+    </div>
+  );
+}
+
+function Chevron({ double, flip }: { double?: boolean; flip?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`size-4 ${flip ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {double ? <path d="M6 6l6 6-6 6M13 6l6 6-6 6" /> : <path d="M9 6l6 6-6 6" />}
+    </svg>
   );
 }
 
