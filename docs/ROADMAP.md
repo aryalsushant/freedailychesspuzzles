@@ -27,6 +27,7 @@ Working list for the build. Tick items as PRs merge.
 
 - [x] Step through a finished puzzle's line, with arrow keys (PR #51)
 - [x] Result cards: shared links go to /s/<code> with a per-result preview image (PR #53)
+- [x] Board colour schemes: periwinkle, sea, rose, slate (PR #55)
 
 ## Next
 - [ ] Performance, if needed: the remaining cost is hydrating the board and chess.js on a throttled mobile CPU. Options are rendering the first position as static SVG until the first interaction, or moving legal-move generation off the main thread. Measure on production (home is 86) before choosing.
@@ -37,6 +38,6 @@ Working list for the build. Tick items as PRs merge.
 - [ ] Contact mailbox hello@freedailychesspuzzles.com (used on about/privacy/terms) must exist
 
 ## Later ideas
-- Board and piece themes
+- Piece sets (only cburnett today; needs a second set with a permissive licence)
 - Email reminders for streaks
 - Friends leaderboard
