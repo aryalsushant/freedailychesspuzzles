@@ -41,6 +41,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const userId = useRef<string | null>(null);
   const seq = useRef(0);
 
+  // The initial session and a token refresh both report the same user; share
+  // one profile request instead of firing two.
+  const inflight = useRef<{ id: string; p: Promise<Profile | null> } | null>(null);
+
   const loadProfile = useCallback(async () => {
     const mine = ++seq.current;
     if (!userId.current) {
@@ -48,7 +52,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     try {
-      const p = await api.myProfile();
+      const id = userId.current;
+      if (inflight.current?.id !== id) {
+        const p = api.myProfile().finally(() => {
+          if (inflight.current?.p === p) inflight.current = null;
+        });
+        inflight.current = { id, p };
+      }
+      const p = await inflight.current!.p;
       if (mine === seq.current) setProfile(p);
     } catch {
       // Keep the last known profile on transient errors.
