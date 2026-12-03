@@ -96,6 +96,11 @@ export default function HowToPlayPage() {
           line before you commit. Any click on the board clears them.
         </li>
         <li>
+          <strong>Type</strong> a move in the box under the buttons if you&apos;d rather not use the mouse. Standard
+          notation (<code>Nf3</code>, <code>exd5</code>, <code>O-O</code>, <code>e8=Q</code>) and coordinates (
+          <code>g1f3</code>) both work.
+        </li>
+        <li>
           When a pawn reaches the last rank you choose what it becomes: queen, rook, bishop or knight.
         </li>
         <li>
