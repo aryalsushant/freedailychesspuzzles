@@ -59,8 +59,8 @@ export function PuzzlePanel(p: Props) {
     <div className="flex flex-col gap-4">
       <div className="card overflow-hidden">
         <div className="flex items-center justify-between gap-3 border-b-2 border-edge px-4 py-3" style={{ background: slot.color }}>
-          <div className={puzzle.slot === 6 ? "text-white" : "text-[#14152b]"}>
-            <div className="text-[0.8rem] font-bold opacity-80">
+          <div className={puzzle.slot === 6 ? "text-on-lvl-6" : "text-[#14152b]"}>
+            <div className="text-[0.8rem] font-bold">
               Puzzle {puzzle.idx + 1} of 6{p.mode === "practice" && " · Practice"}
             </div>
             <h2 className="font-display text-[1.7rem] font-extrabold leading-tight">{p.slotLabel}</h2>
@@ -299,10 +299,10 @@ function Actions(p: Props & { finished: boolean }) {
           } else setConfirming(true);
         }}
         disabled={!playable}
-        className={`btn ${confirming ? "bg-bad text-white" : "btn-secondary"}`}
+        className={`btn ${confirming ? "bg-bad text-bad-ink" : "btn-secondary"}`}
       >
         {confirming ? "Give up?" : "Solution"}
-        <span className={`tabular font-mono text-xs ${confirming ? "text-white/80" : "text-muted"}`}>
+        <span className={`tabular font-mono text-xs ${confirming ? "text-bad-ink" : "text-muted"}`}>
           +{PENALTY.reveal / 1000}s
         </span>
       </button>

@@ -128,7 +128,7 @@ export default async function MonthPage({ params }: { params: Promise<Params> })
                   </span>
                   <span className="font-semibold text-ink-2 group-hover:text-ink">{formatLongDate(iso)}</span>
                   {iso === today && (
-                    <span className="ml-auto rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">Today</span>
+                    <span className="ml-auto rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-brand-ink">Today</span>
                   )}
                 </Link>
               </li>

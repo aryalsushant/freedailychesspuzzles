@@ -59,7 +59,7 @@ export default function HowToPlayPage() {
             <span
               aria-hidden="true"
               className={`tabular grid size-8 shrink-0 place-items-center rounded-lg border-2 border-edge font-display text-sm font-extrabold shadow-[0_2px_0_var(--edge)] ${
-                slot.slot === 6 ? "text-white" : "text-[#14152b]"
+                slot.slot === 6 ? "text-on-lvl-6" : "text-[#14152b]"
               }`}
               style={{ background: slot.color }}
             >

@@ -21,7 +21,7 @@ export function SiteFooter() {
 
         <div className="grid grid-cols-3 gap-x-4 gap-y-10 px-6 py-10 sm:px-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div className="col-span-3 md:col-span-1">
-            <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Free Daily Chess Puzzles, home">
+            <Link href="/" className="inline-flex items-center gap-2.5" aria-label="freedailychesspuzzles, home">
               <LogoMark className="size-9" />
               <span className="font-display text-[1.2rem] font-extrabold leading-none tracking-[-0.03em]">
                 freedaily<span className="text-brand">chess</span>puzzles
