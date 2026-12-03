@@ -44,3 +44,41 @@ describe("share", () => {
     expect(text).not.toContain("Top");
   });
 });
+
+describe("share codes", async () => {
+  const { decodeResult, encodeResult, dayOfSet } = await import("@/lib/share-code");
+  const states = [
+    st({ idx: 0 }),
+    st({ idx: 1, mistakes: 1, penaltyMs: 10_000 }),
+    st({ idx: 2, revealed: true, penaltyMs: 60_000 }),
+    st({ idx: 3 }),
+    st({ idx: 4 }),
+    undefined,
+  ];
+
+  it("round-trips a result", () => {
+    const code = encodeResult({ number: 186, states, streak: 12 });
+    expect(code).toBe("186-cafcco-170-s12");
+    expect(decodeResult(code)).toEqual({
+      number: 186,
+      outcomes: ["clean", "assisted", "failed", "clean", "clean", "open"],
+      seconds: 170,
+      streak: 12,
+    });
+  });
+
+  it("leaves out a one-day streak", () => {
+    expect(encodeResult({ number: 3, states, streak: 1 })).toBe("3-cafcco-170");
+  });
+
+  it("rejects malformed codes", () => {
+    for (const bad of ["", "186", "186-cafcc-170", "186-cafccx-170", "0-cccccc-1", "186-cccccc-1-s", "../etc"]) {
+      expect(decodeResult(bad)).toBeNull();
+    }
+  });
+
+  it("maps set numbers back to days", () => {
+    expect(dayOfSet(1)).toBe("2026-06-01");
+    expect(dayOfSet(186)).toBe("2026-12-03");
+  });
+});
