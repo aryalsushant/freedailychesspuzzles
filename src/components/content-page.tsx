@@ -64,7 +64,7 @@ export function ContentPage({
             </div>
           </nav>
         )}
-        <div className="card prose-paper max-w-[46rem] px-5 py-3 text-[1.05rem] sm:px-10 sm:py-6 [&_h2]:scroll-mt-24 [&>h2:first-child]:mt-4">
+        <div className="card prose-paper max-w-[46rem] px-5 py-3 text-[1.05rem] sm:px-10 sm:py-6 [&_h2]:scroll-mt-24 [&>h2:first-child]:!mt-3">
           {children}
         </div>
       </div>
