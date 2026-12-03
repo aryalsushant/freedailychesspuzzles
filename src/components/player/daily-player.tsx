@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { Board } from "@/components/board/board";
@@ -10,7 +11,11 @@ import type { DailySet, PuzzleState } from "@/lib/types";
 import { liveEngine, practiceEngine, type PuzzleEngine } from "./engine";
 import { ProgressRail } from "./progress-rail";
 import { PuzzlePanel, type Message, type Phase } from "./puzzle-panel";
-import { ResultsPanel } from "./results-panel";
+
+// Only shown at the end of a set, and it pulls in the leaderboard code.
+const ResultsPanel = dynamic(() => import("./results-panel").then((m) => m.ResultsPanel), {
+  loading: () => <div className="card h-96 animate-pulse" aria-busy="true" />,
+});
 
 export interface DailyPlayerProps {
   set: DailySet;
@@ -340,6 +345,12 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
     }
     void openPuzzle(next);
   }, [idx, openPuzzle, set.puzzles, states]);
+
+  // Warm up the results chunk once the player is underway.
+  const anyFinished = Object.values(states).some((s) => s?.finished);
+  useEffect(() => {
+    if (anyFinished) void import("./results-panel");
+  }, [anyFinished]);
 
   // keyboard shortcuts
   useEffect(() => {
