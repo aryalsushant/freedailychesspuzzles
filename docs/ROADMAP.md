@@ -64,6 +64,10 @@ Working list for the build. Tick items as PRs merge.
 - [ ] Owner: set up Resend for signup emails by following issue #87, then test the signup email round trip
 - [ ] hello@freedailychesspuzzles.com: add the Namecheap forward (target chosen, issue #86); needs a Namecheap sign-in
 
+## Review notes
+- 2026-12-04 Lighthouse (mobile, live site): home 95/100/100/100, day page 99, leaderboard, how-to-play and theme pages 100 on every category; CLS 0 everywhere. Home LCP (2.9s simulated) is the Lilita One plaque waiting on the web font; not worth dropping the font.
+- After a week of real traffic, read "Where players stop" on /admin. If most players stop at the same slot, retune that slot's rating band in the pool builder.
+
 ## Later ideas
 - Piece sets (only cburnett today; needs a second set with a permissive licence)
 - Email reminders for streaks
