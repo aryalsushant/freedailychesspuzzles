@@ -54,39 +54,32 @@ export function AccountView() {
 type Mode = "create" | "signin" | "magic" | "forgot";
 
 function Guest() {
-  const { user } = useAuth();
-  const [mode, setMode] = useState<Mode>("create");
-  const pendingEmail = user?.is_anonymous ? user.new_email : undefined;
-
   return (
     <div className="mx-auto max-w-md">
-      <section className="mb-6">
-        <h1 className="font-display text-[2rem] font-bold leading-tight text-ink">Account</h1>
-        <p className="mt-2 text-[1.05rem] leading-relaxed text-ink-2">
-          You can play without an account. With one, your streak and history work on any device and you can appear
-          on the leaderboard. Progress from this device carries over.
-        </p>
-      </section>
-
-      <section aria-label="Sign in or create an account" className="card p-6 sm:p-8">
-        {pendingEmail ? (
-          <CheckInbox email={pendingEmail} />
-        ) : mode === "forgot" ? (
-          <ForgotForm onBack={() => setMode("signin")} />
-        ) : (
-          <>
-            <Tabs mode={mode === "magic" ? "signin" : mode} onChange={setMode} />
-            <div className="mt-6">
-              {mode === "create" && <CreateForm />}
-              {mode === "signin" && (
-                <SignInForm onMagic={() => setMode("magic")} onForgot={() => setMode("forgot")} />
-              )}
-              {mode === "magic" && <MagicLinkForm onPassword={() => setMode("signin")} />}
-            </div>
-          </>
-        )}
+      <section aria-label="Sign in or create an account" className="panel px-6 pb-7 pt-10 sm:px-8">
+        <h1 className="plaque">Account</h1>
+        <AuthBox />
       </section>
     </div>
+  );
+}
+
+/** Create account / sign in / email link / reset, as used on the account page and the end-of-set popup. */
+export function AuthBox({ initial = "create" }: { initial?: "create" | "signin" }) {
+  const { user } = useAuth();
+  const [mode, setMode] = useState<Mode>(initial);
+  const pendingEmail = user?.is_anonymous ? user.new_email : undefined;
+  if (pendingEmail) return <CheckInbox email={pendingEmail} />;
+  if (mode === "forgot") return <ForgotForm onBack={() => setMode("signin")} />;
+  return (
+    <>
+      <Tabs mode={mode === "magic" ? "signin" : mode} onChange={setMode} />
+      <div className="mt-6">
+        {mode === "create" && <CreateForm />}
+        {mode === "signin" && <SignInForm onMagic={() => setMode("magic")} onForgot={() => setMode("forgot")} />}
+        {mode === "magic" && <MagicLinkForm onPassword={() => setMode("signin")} />}
+      </div>
+    </>
   );
 }
 
@@ -97,7 +90,7 @@ function Tabs({ mode, onChange }: { mode: "create" | "signin"; onChange: (m: Mod
     { id: "signin", label: "Sign in" },
   ] as const;
   return (
-    <div role="tablist" aria-label="Account options" className="grid grid-cols-2 gap-1 rounded-full border border-line bg-paper-2 p-1">
+    <div role="tablist" aria-label="Account options" className="grid grid-cols-2 gap-2.5">
       {tabs.map((t) => {
         const on = t.id === mode;
         return (
@@ -107,9 +100,7 @@ function Tabs({ mode, onChange }: { mode: "create" | "signin"; onChange: (m: Mod
             role="tab"
             aria-selected={on}
             onClick={() => onChange(t.id)}
-            className={`h-9 rounded-full text-sm font-semibold transition-colors ${
-              on ? "bg-ink text-paper" : "text-ink-2 hover:bg-card hover:text-ink"
-            }`}
+            className={`btn btn-sm ${on ? "btn-dark" : ""}`}
           >
             {t.label}
           </button>
@@ -529,8 +520,8 @@ function SignedIn() {
     <div className="mx-auto max-w-3xl">
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <h1 className="mt-3 font-display text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">
-            {profile.username ?? "Welcome"}
+          <h1 className="font-display text-[2.5rem] leading-tight text-ink">
+            {profile.username ?? "No username"}
             {profile.country && (
               <span className="ml-3 align-middle text-3xl" role="img" aria-label={profile.country}>
                 {countryFlag(profile.country)}
@@ -547,10 +538,7 @@ function SignedIn() {
 
       {!profile.username && (
         <div className="mt-6">
-          <FormMessage tone="info">
-            Pick a username to appear on the daily
-            leaderboard.
-          </FormMessage>
+          <FormMessage tone="info">Pick a username to get on the leaderboard.</FormMessage>
         </div>
       )}
 
@@ -558,12 +546,12 @@ function SignedIn() {
         <ProfileForm initialUsername={profile.username ?? ""} initialCountry={profile.country ?? ""} />
       </Section>
 
-      <Section title="Following" description="Pick Following on any daily leaderboard to rank against just these players.">
+      <Section title="Following" description="Rank against just these players with the Following filter on any leaderboard.">
         <Following />
       </Section>
 
-      <Section title="Sign-in" description="How you get back into your account on any device.">
-        <dl className="divide-y divide-line overflow-hidden rounded-md border border-line bg-card">
+      <Section title="Sign-in">
+        <dl className="well divide-y divide-ui-inner overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5">
             <dt className="label">Email</dt>
             <dd className="text-sm font-semibold text-ink">{profile.email ?? user?.email ?? "—"}</dd>
@@ -577,25 +565,13 @@ function SignedIn() {
         <ChangePassword first={!user?.user_metadata?.has_password} />
       </Section>
 
-      <Section title="Your games" description="Streaks, history and every day you've played.">
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/stats"
-            className="btn btn-sm btn-secondary"
-          >
-            View stats
-          </Link>
-          <Link
-            href="/leaderboard"
-            className="btn btn-sm btn-secondary"
-          >
-            Leaderboard
-          </Link>
-        </div>
-      </Section>
-
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <span />
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <Link href="/stats" className="btn btn-sm">
+          Stats
+        </Link>
+        <Link href="/leaderboard" className="btn btn-sm">
+          Leaderboard
+        </Link>
         <button
           type="button"
           disabled={signingOut}
@@ -603,7 +579,7 @@ function SignedIn() {
             setSigningOut(true);
             await signOut();
           }}
-          className="btn btn-sm bg-bad text-bad-ink"
+          className="btn btn-sm btn-danger ml-auto"
         >
           Sign out
         </button>
@@ -618,20 +594,18 @@ function StreakOrZero({ n }: { n: number }) {
 
 function QuickStat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="card min-w-[4.75rem] px-3.5 py-2.5">
+    <div className="well min-w-[4.75rem] px-3.5 py-2.5 text-center">
       <dt className="label">{label}</dt>
-      <dd className="tabular mt-1 text-xl font-bold leading-none text-ink">{value}</dd>
+      <dd className="font-display tabular mt-1 text-2xl leading-none text-ink">{value}</dd>
     </div>
   );
 }
 
-function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="card mt-5 grid gap-4 p-5 sm:p-6 md:grid-cols-[12rem_1fr] md:gap-8">
-      <div>
-        <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted">{description}</p>
-      </div>
+    <section className="panel mt-10 px-5 pb-6 pt-10 sm:px-7">
+      <h2 className="plaque">{title}</h2>
+      {description && <p className="-mt-1 mb-4 text-center text-sm text-muted">{description}</p>}
       <div className="min-w-0 space-y-4">{children}</div>
     </section>
   );

@@ -41,12 +41,17 @@ export function StreakFlame({ n, variant = "inline", className = "" }: StreakFla
   const label = `${n}-day streak`;
   if (variant === "chip") {
     return (
-      <span
-        className={`inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-card pl-1 pr-3 text-sm text-ink ${className}`}
-        title={label}
-      >
-        <FlameDisc className="size-7" />
-        <span aria-hidden="true" className="tabular font-bold">
+      <span className={`relative inline-flex h-9 items-center pl-4 ${className}`} title={label}>
+        <span
+          aria-hidden="true"
+          className="absolute left-0 z-10 grid size-9 place-items-center rounded-full border-[2.5px] border-ui bg-card shadow-[0_3px_0_var(--ui)]"
+        >
+          <FlameIcon className="size-5" />
+        </span>
+        <span
+          aria-hidden="true"
+          className="font-display tabular flex h-7 min-w-14 items-center justify-end rounded-r-full border-[2.5px] border-l-0 border-ui bg-[#3d4047] pl-6 pr-3 text-base text-white"
+        >
           {n}
         </span>
         <span className="sr-only">{label}</span>

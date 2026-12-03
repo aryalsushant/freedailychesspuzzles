@@ -5,7 +5,7 @@ import { Chess, type Square } from "chess.js";
 import Link from "next/link";
 import { Board } from "@/components/board/board";
 import { LogoMark } from "@/components/logo";
-import { formatLongDate } from "@/lib/date";
+import { formatShortDate } from "@/lib/date";
 import { applyUci, kingInCheck, legalDests, soundFor, uciLineToSan, type PieceRole } from "@/lib/chess-utils";
 import { PLACEHOLDER_FEN } from "@/lib/chess";
 import { play, unlockAudio } from "@/lib/sound";
@@ -561,23 +561,47 @@ function LoadingCover() {
  */
 function Splash({ number, day, loading, onPlay }: { number: number; day: string; loading: boolean; onPlay: () => void }) {
   return (
-    <section className="mx-auto flex min-h-[calc(100svh-12rem)] max-w-md flex-col items-center justify-center py-10 text-center">
-      <LogoMark className="size-16" />
-      <h1 className="mt-5 font-display text-[2.6rem] font-bold leading-none text-ink">Daily Chess Puzzles</h1>
-      <p className="mt-4 text-[1.35rem] leading-snug text-ink-2">
-        Solve 6 chess puzzles, from beginner to master, as fast as you can.
-      </p>
-      <div className="mt-8 flex w-full max-w-sm gap-3">
-        <Link href="/how-to-play" className="btn btn-secondary flex-1">
-          How to play
-        </Link>
-        <button type="button" onClick={onPlay} disabled={loading} className="btn btn-primary flex-1">
+    <section className="mx-auto flex min-h-[calc(100svh-12rem)] max-w-md flex-col items-center justify-center py-10">
+      <LogoMark className="size-20" />
+      <div className="panel mt-8 w-full px-5 pb-6 pt-10 sm:px-7">
+        <h1 className="plaque">Daily Chess Puzzles</h1>
+        <div className="grid grid-cols-2 gap-2.5 text-center">
+          <div className="well py-2.5">
+            <div className="label">Set</div>
+            <div className="font-display text-2xl text-ink">No. {number}</div>
+          </div>
+          <div className="well py-2.5">
+            <div className="label">Date</div>
+            <div className="font-display text-2xl text-ink">{formatShortDate(day)}</div>
+          </div>
+        </div>
+        <ol className="mt-5 grid grid-cols-6 gap-1.5" aria-label="Six puzzles, easiest first">
+          {SLOTS.map((s) => (
+            <li key={s.slot} title={s.label}>
+              <span
+                className="font-display grid aspect-square place-items-center rounded-[10px] border-[2.5px] border-ui text-lg text-ui shadow-[inset_0_2px_0_rgb(255_255_255/0.45),0_3px_0_var(--ui)]"
+                style={{ background: s.color }}
+              >
+                {s.slot}
+              </span>
+              <span className="sr-only">{s.label}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-1.5 flex justify-between text-xs font-semibold text-muted">
+          <span>Beginner</span>
+          <span>Master</span>
+        </div>
+        <button type="button" onClick={onPlay} disabled={loading} className="btn btn-go mt-6 h-16 w-full text-2xl">
+          <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
+            <path d="M7 4.5v15l12.5-7.5L7 4.5Z" fill="currentColor" stroke="rgb(0 0 0 / 0.25)" strokeWidth="1.5" strokeLinejoin="round" />
+          </svg>
           {loading ? "Loading" : "Play"}
         </button>
+        <Link href="/how-to-play" className="btn btn-sm mt-4 w-full">
+          How to play
+        </Link>
       </div>
-      <p className="mt-8 text-sm font-semibold text-ink">{formatLongDate(day)}</p>
-      <p className="text-sm text-ink-2">No. {number}</p>
-      <p className="mt-1 text-sm text-muted">The clock starts when you press Play.</p>
     </section>
   );
 }

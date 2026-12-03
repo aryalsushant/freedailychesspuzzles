@@ -4,11 +4,12 @@ import { outcomeOf, type PuzzleOutcome } from "@/lib/share";
 import type { PuzzleInfo, PuzzleState } from "@/lib/types";
 
 /** Tile colours borrowed from word games: green solved, yellow solved with help, grey shown. */
+/** Level-select tiles: framed slabs, green solved, gold solved with help, grey shown. */
 const TILE: Record<PuzzleOutcome, string> = {
-  clean: "bg-good text-white",
-  assisted: "bg-warn text-white",
-  failed: "bg-line-2 text-white",
-  open: "border border-line bg-card text-ink",
+  clean: "bg-good text-white [text-shadow:0_2px_0_rgb(0_0_0/0.25)]",
+  assisted: "bg-warn text-ui",
+  failed: "bg-[#878a8c] text-white",
+  open: "bg-card text-ink",
 };
 
 const STATUS: Record<PuzzleOutcome, string> = {
@@ -52,9 +53,9 @@ export function ProgressRail({
               disabled={locked}
               aria-current={active ? "step" : undefined}
               aria-label={`Puzzle ${i + 1}, ${slot.label}, ${locked ? "locked until you finish the one before" : STATUS[o]}`}
-              className={`relative flex h-12 w-full items-center justify-center rounded-md text-lg font-bold transition-colors ${TILE[o]} ${
-                active ? "ring-2 ring-ink ring-offset-2 ring-offset-paper" : ""
-              } ${locked ? "cursor-not-allowed text-line-2" : ""}`}
+              className={`font-display relative flex h-12 w-full items-center justify-center rounded-[12px] border-[2.5px] border-ui text-xl shadow-[inset_0_2px_0_rgb(255_255_255/0.4),0_3px_0_var(--ui)] transition-transform ${
+                locked ? "cursor-not-allowed !bg-well !text-line-2 shadow-[inset_0_2px_0_rgb(0_0_0/0.08)]" : TILE[o]
+              } ${active ? "-translate-y-0.5 outline-[3px] outline-offset-2 outline-ui [outline-style:solid]" : ""}`}
             >
               {o === "clean" || o === "assisted" ? (
                 <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -73,7 +74,7 @@ export function ProgressRail({
                 i + 1
               )}
             </button>
-            <span className="mt-1 block h-1 rounded-full" style={{ background: slot.color, opacity: done || active ? 1 : 0.35 }} aria-hidden="true" />
+            <span className="mx-auto mt-2 block h-1.5 w-2/3 rounded-full border border-ui" style={{ background: slot.color, opacity: done || active ? 1 : 0.35 }} aria-hidden="true" />
           </li>
         );
       })}

@@ -42,3 +42,4 @@ next-env.d.ts
 /data/*.json
 test-results/
 playwright-report/
+e2e/.shots

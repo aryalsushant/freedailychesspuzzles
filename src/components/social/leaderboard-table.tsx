@@ -25,7 +25,9 @@ const PINNED_ME_BG = "!bg-[color-mix(in_srgb,var(--link)_10%,var(--card))]";
 const MEDALS = ["#FFC83D", "#C9D0EA", "#E0A36B"];
 
 const TABLE = "card overflow-clip";
-const HEAD_ROW = "border-b border-line bg-paper-2 text-left text-[0.8rem] font-semibold text-muted";
+/** Inside a panel a second frame is too much; compact tables sit in an inset well instead. */
+const TABLE_COMPACT = "well overflow-clip";
+const HEAD_ROW = "label border-b-2 border-ui-inner bg-paper-2 text-left !text-[0.75rem]";
 const ROW_ME = "bg-accent/10 outline outline-2 -outline-offset-2 outline-accent";
 // Sticky cells leave the row box behind, so a pinned row marks itself with a bar instead.
 const PINNED_BAR = "";
@@ -52,7 +54,7 @@ export function LeaderboardTable({
   const h = compact ? "h-12" : "h-14";
 
   return (
-    <div className={`${TABLE} ${className}`}>
+    <div className={`${compact ? TABLE_COMPACT : TABLE} ${className}`}>
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -258,7 +260,7 @@ function Rank({ n }: { n: number }) {
   if (n <= 3) {
     return (
       <span
-        className="tabular grid size-8 place-items-center rounded-full border border-line text-sm font-bold text-[#14152b]"
+        className="font-display tabular grid size-8 place-items-center rounded-full border-[2.5px] border-ui text-base text-ui shadow-[inset_0_2px_0_rgb(255_255_255/0.5)]"
         style={{ background: MEDALS[n - 1] }}
         aria-label={`Rank ${n}`}
       >
