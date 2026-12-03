@@ -24,10 +24,10 @@ test.afterEach(() => {
 test("shows today's results with the boards and a shareable result", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.getByText("6 / 6")).toBeVisible();
-  await expect(page.getByText("Rank today")).toBeVisible();
+  await expect(page.getByText("6/6")).toBeVisible();
+  await expect(page.getByText(/Rank today out of/)).toBeVisible();
 
-  const friends = page.locator(".card", { has: page.getByRole("heading", { name: "Among people you follow" }) });
+  const friends = page.locator(".card", { has: page.getByRole("heading", { name: "People you follow" }) });
   await expect(friends).toBeVisible();
   await expect(friends.getByText("pal_one")).toBeVisible();
   await expect(friends.getByRole("link", { name: "Manage" })).toHaveAttribute("href", "/account");
@@ -35,7 +35,7 @@ test("shows today's results with the boards and a shareable result", async ({ pa
   const fastest = page.locator(".card", { has: page.getByRole("heading", { name: "Fastest today" }) });
   await expect(fastest.getByText("speedy")).toBeVisible();
 
-  await page.getByRole("button", { name: "Share your result" }).click();
+  await page.getByRole("button", { name: "Share" }).click();
   await expect(page.getByRole("button", { name: /Copied/ })).toBeVisible();
   const shared = await page.evaluate(() => navigator.clipboard.readText());
   expect(shared).toContain("freedailychesspuzzles.com/s/");
@@ -49,5 +49,5 @@ test("hides the following card when you follow nobody", async ({ page }) => {
   });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Fastest today" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Among people you follow" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "People you follow" })).toHaveCount(0);
 });
