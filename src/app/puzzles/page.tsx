@@ -35,73 +35,81 @@ export default async function ArchivePage() {
       <div className="mt-6">
         <PageHeader eyebrow="Archive" title="Every daily chess puzzle">
           <p>
-            <span className="tabular">{sets.toLocaleString("en-US")}</span> sets and{" "}
-            <span className="tabular">{(sets * PUZZLES_PER_DAY).toLocaleString("en-US")}</span> puzzles since{" "}
+            <span className="tabular font-mono font-bold text-ink">{sets.toLocaleString("en-US")}</span> sets and{" "}
+            <span className="tabular font-mono font-bold text-ink">{(sets * PUZZLES_PER_DAY).toLocaleString("en-US")}</span>{" "}
+            puzzles since{" "}
             {formatShortDate(SITE.firstDay)}. Open any day to replay it as practice, then check the solutions
             underneath each puzzle.
           </p>
         </PageHeader>
       </div>
 
-      <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
-        <Link href="/" className="group bg-card p-5 transition-colors hover:bg-paper-2 sm:p-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Today · #{sets}</p>
-          <p className="mt-1.5 font-display text-xl text-ink">{formatLongDate(today)}</p>
-          <p className="mt-2 text-sm text-ink-2">
-            Counts for your streak and the leaderboard.{" "}
-            <span className="font-medium text-accent group-hover:underline">Play today&rsquo;s set</span>
-          </p>
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5">
+        <Link href="/" className="card group flex flex-col p-5 transition-transform hover:-translate-y-0.5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <span className="chip tabular bg-sun font-mono font-bold text-[#14152b]">No. {sets}</span>
+            <span className="text-sm font-semibold text-muted">Today</span>
+          </div>
+          <p className="mt-3 font-display text-2xl font-extrabold leading-tight text-ink">{formatLongDate(today)}</p>
+          <p className="mt-1.5 text-sm text-ink-2">Counts for your streak and the leaderboard.</p>
+          <span className="btn btn-sm btn-primary mt-4 self-start">Play today&rsquo;s set</span>
         </Link>
         {yesterday >= SITE.firstDay && (
-          <Link href={dayHref(yesterday)} className="group bg-card p-5 transition-colors hover:bg-paper-2 sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
-              Yesterday · #{setNumber(yesterday)}
-            </p>
-            <p className="mt-1.5 font-display text-xl text-ink">{formatLongDate(yesterday)}</p>
-            <p className="mt-2 text-sm text-ink-2">
-              Solutions are up.{" "}
-              <span className="font-medium text-accent group-hover:underline">See how you did</span>
-            </p>
+          <Link
+            href={dayHref(yesterday)}
+            className="card group flex flex-col p-5 transition-transform hover:-translate-y-0.5 sm:p-6"
+          >
+            <div className="flex items-center gap-2">
+              <span className="chip tabular bg-sun font-mono font-bold text-[#14152b]">No. {setNumber(yesterday)}</span>
+              <span className="text-sm font-semibold text-muted">Yesterday</span>
+            </div>
+            <p className="mt-3 font-display text-2xl font-extrabold leading-tight text-ink">{formatLongDate(yesterday)}</p>
+            <p className="mt-1.5 text-sm text-ink-2">Solutions are up. Replay it and check your lines.</p>
+            <span className="btn btn-sm btn-secondary mt-4 self-start">See how you did</span>
           </Link>
         )}
       </div>
 
-      <div className="mt-14 grid gap-14 lg:grid-cols-[1fr_15rem]">
-        <div className="space-y-12">
+      <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_16rem] lg:gap-10">
+        <div className="space-y-8">
           {recent.map((m) => (
             <MonthCalendar key={monthHref(m)} month={m} today={today} />
           ))}
         </div>
 
-        <aside aria-labelledby="all-months" className="lg:sticky lg:top-24 lg:self-start">
-          <h2 id="all-months" className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
-            All months
-          </h2>
-          {[...byYear.entries()].map(([year, list]) => (
-            <div key={year} className="mt-4">
-              <h3 className="font-display text-lg text-ink">{year}</h3>
-              <ul className="mt-1 divide-y divide-line border-y border-line">
-                {list.map((m) => (
-                  <li key={monthHref(m)}>
-                    <Link
-                      href={monthHref(m)}
-                      className="flex items-baseline justify-between py-2 text-sm text-ink-2 hover:text-ink"
-                    >
-                      <span>{monthLabel(m).split(" ")[0]}</span>
-                      <span className="tabular text-xs text-muted">{publishedDays(m, today).length} sets</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <p className="mt-8 text-sm text-ink-2">
-            Looking for a motif?{" "}
-            <Link href="/themes" className="text-accent underline underline-offset-4">
-              Browse puzzles by theme
-            </Link>
-            .
-          </p>
+        <aside aria-labelledby="all-months" className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+          <div className="card p-4">
+            <h2 id="all-months" className="px-1 font-display text-xl font-extrabold text-ink">
+              All months
+            </h2>
+            {[...byYear.entries()].map(([year, list]) => (
+              <div key={year} className="mt-3">
+                <h3 className="label px-1">{year}</h3>
+                <ul className="mt-1.5 space-y-1">
+                  {list.map((m) => (
+                    <li key={monthHref(m)}>
+                      <Link
+                        href={monthHref(m)}
+                        className="flex items-center justify-between rounded-xl px-2.5 py-2 text-sm font-semibold text-ink transition-colors hover:bg-paper-2"
+                      >
+                        <span>{monthLabel(m).split(" ")[0]}</span>
+                        <span className="tabular rounded-full bg-paper-2 px-2 py-0.5 font-mono text-xs font-bold text-ink-2">
+                          {publishedDays(m, today).length}
+                          <span className="sr-only"> sets</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <Link href="/themes" className="card group block bg-lvl-2 p-4 text-[#14152b] transition-transform hover:-translate-y-0.5">
+            <span className="text-sm font-bold opacity-80">Looking for a motif?</span>
+            <span className="mt-0.5 block font-display text-lg font-extrabold leading-tight">
+              Browse puzzles by theme <span aria-hidden="true">→</span>
+            </span>
+          </Link>
         </aside>
       </div>
     </div>
