@@ -26,23 +26,26 @@ export function setNumber(iso: string): number {
   return daysBetween(SITE.firstDay, iso) + 1;
 }
 
+// One formatter per style, built on first use: constructing an
+// Intl.DateTimeFormat is far slower than calling format() on one.
+const formatters = new Map<string, Intl.DateTimeFormat>();
+export function utcFormatter(key: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" });
+    formatters.set(key, f);
+  }
+  return f;
+}
+
 export function formatLongDate(iso: string): string {
-  return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  return utcFormatter("long", { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(
+    new Date(iso + "T00:00:00Z"),
+  );
 }
 
 export function formatShortDate(iso: string): string {
-  return new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  return utcFormatter("short", { month: "short", day: "numeric", year: "numeric" }).format(new Date(iso + "T00:00:00Z"));
 }
 
 export function msUntilNextSet(now = Date.now()): number {

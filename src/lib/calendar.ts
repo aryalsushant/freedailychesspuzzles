@@ -1,5 +1,5 @@
 import { SITE } from "./site";
-import { setNumber } from "./date";
+import { setNumber, utcFormatter } from "./date";
 
 export interface Month {
   year: number;
@@ -22,11 +22,7 @@ export function dayHref(iso: string): string {
 }
 
 export function monthLabel({ year, month }: Month): string {
-  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+  return utcFormatter("month", { month: "long", year: "numeric" }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
 export function shiftMonth({ year, month }: Month, n: number): Month {
