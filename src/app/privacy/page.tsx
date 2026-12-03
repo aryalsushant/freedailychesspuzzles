@@ -5,7 +5,7 @@ import { CONTACT_EMAIL, ContentPage } from "@/components/content-page";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "What Free Daily Chess Puzzles stores, why, and how to have it removed. No ads, no third-party trackers, and only the data the game needs.",
+    "What Free Daily Chess Puzzles stores, why, and how to have it removed. No ads, no tracking cookies, and only the data the game needs.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       crumb="Privacy"
       eyebrow="Policies"
       title="Privacy policy"
-      updated="December 3, 2026"
+      updated="December 4, 2026"
     >
       <h2>What we store</h2>
       <h3>When you play as a guest</h3>
@@ -59,11 +59,21 @@ export default function PrivacyPage() {
       <h2>What we don&rsquo;t do</h2>
       <ul>
         <li>No advertising, and no ad networks.</li>
-        <li>No third-party analytics or tracking scripts.</li>
+        <li>No tracking cookies, and nothing that follows you to other sites.</li>
         <li>We don&rsquo;t sell, rent or share your data with anyone for marketing.</li>
         <li>We don&rsquo;t send newsletters. The only emails you&rsquo;ll get are the ones you ask for, such as sign-in links.</li>
       </ul>
-      <p>If any of this changes, for example if we add privacy-friendly analytics, we&rsquo;ll update this page first.</p>
+
+      <h2>Page view counts</h2>
+      <p>
+        We count page views with{" "}
+        <a href="https://vercel.com/docs/analytics/privacy-policy" rel="noopener">
+          Vercel Web Analytics
+        </a>
+        . It records the page, the site that linked to it, your country, and your browser, operating system and device
+        type. It sets no cookies and stores nothing in your browser. Visits are grouped with a hash of the request that
+        resets every day, so we can&rsquo;t follow you from one day to the next, and we only ever see totals.
+      </p>
 
       <h2>Who processes your data</h2>
       <p>

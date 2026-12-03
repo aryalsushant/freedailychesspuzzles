@@ -37,7 +37,7 @@ export default function AboutPage() {
 
       <h2>Privacy</h2>
       <p>
-        No ads, no third-party tracking, and accounts are optional. The <Link href="/privacy">privacy policy</Link> has
+        No ads, no tracking cookies, and accounts are optional. The <Link href="/privacy">privacy policy</Link> has
         the rest.
       </p>
 

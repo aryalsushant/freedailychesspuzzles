@@ -59,9 +59,10 @@ Working list for the build. Tick items as PRs merge.
 - [x] Guest sessions start on Play, not page load; live-data e2e specs can no longer write to production
 - [x] /admin shows where players stop within the set (per-puzzle opens, solves, hints, median time)
 - [x] Share images (link previews) redrawn in the game panel style with Lilita One and Rubik
-- [ ] Page views: turn on Vercel Web Analytics (owner), then add the script and update the privacy page
+- [x] Page views: Vercel Web Analytics enabled and added; privacy, FAQ and about updated
+- [x] Owner access to /admin by confirmed email (`public.admin_emails`)
 - [ ] Owner: set up Resend for signup emails by following issue #87, then test the signup email round trip
-- [ ] Owner: decide where hello@freedailychesspuzzles.com forwards (issue #86)
+- [ ] hello@freedailychesspuzzles.com: add the Namecheap forward (target chosen, issue #86); needs a Namecheap sign-in
 
 ## Later ideas
 - Piece sets (only cburnett today; needs a second set with a permissive licence)

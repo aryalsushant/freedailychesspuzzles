@@ -48,7 +48,7 @@ const FAQ: { q: string; a: string[] }[] = [
   {
     q: "What do you store about me?",
     a: [
-      "Your email if you make an account, your username and country if you set them, and your results. There are no ads or third-party trackers. The privacy page has the details.",
+      "Your email if you make an account, your username and country if you set them, and your results. No ads and no tracking cookies. Page views are counted without cookies. The privacy page has the details.",
     ],
   },
   {
