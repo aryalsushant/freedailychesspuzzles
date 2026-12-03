@@ -1,22 +1,27 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Design tokens. Plain surfaces and thin rules in the style of daily puzzle
-   sites (NYT Games, Lichess): white cards, grey borders, black pill buttons.
+   Game UI kit. Panels have a dark frame, an inner rule and a ledge under them;
+   titled panels carry a plaque on the top edge. Buttons are thick, glossy and
+   sink when pressed. Colours stay plain: white panels on a grey table, ink
+   frames, and green/yellow/red only where the game means something.
    --edge, --frame and the shadow tokens belong to the board, the logo and the
    footer, which keep their own look.
 --------------------------------------------------------------------------- */
 :root {
-  --paper: #ffffff;
-  --paper-2: #f3f3f4;
+  --paper: #e3e6ea;
+  --paper-2: #eef0f2;
   --card: #ffffff;
-  --ink: #121213;
-  --ink-2: #3a3a3c;
-  --muted: #646468;
+  --ink: #1d1e21;
+  --ink-2: #3b3d42;
+  --muted: #676a71;
   --line: #d3d6da;
   --line-2: #878a8c;
+  --ui: #2c2e33;
+  --ui-inner: #d8dbe0;
+  --well: #e9ebee;
   --edge: #14152b;
-  --accent: #121213;
+  --accent: #4f9a48;
   --accent-ink: #ffffff;
   --link: #1a5bd6;
   --brand: #ff5a1f;
@@ -24,7 +29,7 @@
   --bad-ink: #ffffff;
   --on-lvl-6: #ffffff;
   --sun: #ffc83d;
-  --good: #538d4e;
+  --good: #4f9a48;
   --bad: #c9303e;
   --warn: #c9b458;
   --focus: #1a5bd6;
@@ -53,21 +58,24 @@
 }
 
 :root[data-theme="dark"] {
-  --paper: #121213;
-  --paper-2: #1f1f21;
-  --card: #1a1a1b;
-  --ink: #f8f8f8;
-  --ink-2: #d7dadc;
-  --muted: #9a9b9e;
-  --line: #3a3a3c;
-  --line-2: #565758;
+  --paper: #141518;
+  --paper-2: #2a2c31;
+  --card: #23252a;
+  --ink: #f4f5f6;
+  --ink-2: #d2d4d8;
+  --muted: #9ea1a8;
+  --line: #3a3c42;
+  --line-2: #5a5d64;
+  --ui: #08090b;
+  --ui-inner: #383b42;
+  --well: #1a1c20;
   --edge: #000000;
-  --accent: #f8f8f8;
-  --accent-ink: #121213;
+  --accent: #5aa852;
+  --accent-ink: #ffffff;
   --link: #7aa7ff;
   --brand: #ff6b33;
   --sun: #ffd159;
-  --good: #6aaa64;
+  --good: #5aa852;
   --bad: #ff6b78;
   --warn: #c9b458;
   --focus: #7aa7ff;
@@ -136,6 +144,9 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-line-2: var(--line-2);
+  --color-ui: var(--ui);
+  --color-ui-inner: var(--ui-inner);
+  --color-well: var(--well);
   --color-edge: var(--edge);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
@@ -225,9 +236,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Lilita One has a single heavy weight; never let the browser fake a bolder one. */
 .font-display {
-  font-family: var(--font-display), Georgia, serif;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display), ui-rounded, system-ui, sans-serif;
+  font-weight: 400 !important;
+  font-synthesis: none;
+  letter-spacing: 0.01em;
 }
 .font-brand {
   font-family: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
@@ -235,72 +249,215 @@ body {
 }
 
 @layer components {
+  /* Buttons: a framed slab with a glossy top half and a ledge that disappears when pressed. */
   .btn {
+    --b-hi: #ffffff;
+    --b-lo: #eceef1;
+    --b-ink: var(--ui);
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    height: 3rem;
-    padding: 0 1.5rem;
-    border-radius: 999px;
-    border: 1px solid var(--ink);
-    font-weight: 600;
-    font-size: 1rem;
+    height: 3.25rem;
+    padding: 0 1.6rem;
+    border-radius: 14px;
+    border: 3px solid var(--ui);
+    background: linear-gradient(180deg, var(--b-hi) 0 50%, var(--b-lo) 50% 100%);
+    color: var(--b-ink);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.45), 0 4px 0 var(--ui);
+    font-family: var(--font-display), ui-rounded, system-ui, sans-serif;
+    font-weight: 400;
+    font-synthesis: none;
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     line-height: 1;
-    transition: background-color 120ms, color 120ms, opacity 120ms;
+    white-space: nowrap;
+    transition: transform 70ms ease-out, box-shadow 70ms ease-out, filter 120ms;
     user-select: none;
+  }
+  .btn:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.45), 0 1px 0 var(--ui);
   }
   .btn:disabled {
     cursor: not-allowed;
-    opacity: 0.4;
+    filter: grayscale(1);
+    opacity: 0.55;
   }
   .btn-sm {
-    height: 2.25rem;
+    height: 2.5rem;
     padding: 0 1rem;
-    font-size: 0.875rem;
+    border-radius: 11px;
+    border-width: 2.5px;
+    font-size: 0.9rem;
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.45), 0 3px 0 var(--ui);
   }
   .btn-primary,
   .btn-accent,
-  .btn-ink {
-    background: var(--accent);
-    color: var(--accent-ink);
-    border-color: var(--accent);
+  .btn-go {
+    --b-hi: #62b35a;
+    --b-lo: #4f9a48;
+    --b-ink: #ffffff;
+    text-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
   }
-  .btn-primary:hover:not(:disabled),
-  .btn-accent:hover:not(:disabled),
-  .btn-ink:hover:not(:disabled) {
-    opacity: 0.85;
+  .btn-danger {
+    --b-hi: #e4574f;
+    --b-lo: #cc3f38;
+    --b-ink: #ffffff;
+    text-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
+  }
+  .btn-gold {
+    --b-hi: #ecce5e;
+    --b-lo: #d9b440;
+    --b-ink: var(--ui);
+  }
+  .btn-ink,
+  .btn-dark {
+    --b-hi: #50535b;
+    --b-lo: #3d4047;
+    --b-ink: #ffffff;
+    text-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
   }
   .btn-secondary {
-    background: transparent;
-    color: var(--ink);
+    --b-hi: #ffffff;
+    --b-lo: #eceef1;
+    --b-ink: var(--ui);
   }
-  .btn-secondary:hover:not(:disabled) {
-    background: var(--paper-2);
+  :root[data-theme="dark"] .btn-secondary,
+  :root[data-theme="dark"] .btn:not(.btn-primary, .btn-accent, .btn-go, .btn-danger, .btn-gold, .btn-ink, .btn-dark) {
+    --b-hi: #4a4d55;
+    --b-lo: #3b3e45;
+    --b-ink: #ffffff;
   }
 
-  .card {
+  /* Round icon button (sound, theme, menu, step through a line). */
+  .ibtn {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 2.5px solid var(--ui);
+    background: linear-gradient(180deg, #ffffff 0 50%, #eceef1 50% 100%);
+    color: var(--ui);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.5), 0 3px 0 var(--ui);
+    transition: transform 70ms ease-out, box-shadow 70ms ease-out, filter 120ms;
+  }
+  .ibtn:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+  .ibtn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.5), 0 1px 0 var(--ui);
+  }
+  .ibtn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .ibtn-sm {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-width: 2px;
+  }
+  .ibtn[aria-current="page"],
+  .ibtn[aria-pressed="true"],
+  :root[data-theme="dark"] .ibtn {
+    background: linear-gradient(180deg, #50535b 0 50%, #3d4047 50% 100%);
+    color: #ffffff;
+  }
+
+  /* Panels. .card is the untitled panel; put a .plaque inside a .panel for a title on the top edge. */
+  .card,
+  .panel {
+    position: relative;
     background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    border: 3px solid var(--ui);
+    border-radius: 16px;
+    box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4.5px var(--ui-inner), 0 5px 0 var(--ui);
+  }
+  .panel {
+    margin-top: 1.1rem;
+    padding: 2.1rem 1.25rem 1.25rem;
+  }
+  .plaque {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -58%);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: calc(100% - 2rem);
+    padding: 0.5rem 1.3rem 0.45rem;
+    border-radius: 11px;
+    border: 3px solid var(--ui);
+    background: linear-gradient(180deg, #4a4d55 0 50%, #3b3e45 50% 100%);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.2), 0 3px 0 var(--ui);
+    color: #ffffff;
+    font-family: var(--font-display), ui-rounded, system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.05;
+    white-space: nowrap;
+    text-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
+  }
+  .plaque-go {
+    background: linear-gradient(180deg, #62b35a 0 50%, #4f9a48 50% 100%);
+  }
+
+  /* An inset slot for a number or a setting, like the wells in a game menu. */
+  .well {
+    background: var(--well);
+    border-radius: 10px;
+    box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.08), inset 0 0 0 1.5px var(--ui-inner);
+  }
+
+  /* Framed progress bar: .meter > .meter-fill (set width inline). */
+  .meter {
+    position: relative;
+    height: 1.25rem;
+    border-radius: 999px;
+    border: 2.5px solid var(--ui);
+    background: #3d4047;
+    box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.35);
+    overflow: hidden;
+  }
+  .meter-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.35) 0 40%, transparent 40%), var(--fill, var(--good));
   }
 
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    height: 1.5rem;
-    padding: 0 0.5rem;
-    border-radius: 4px;
+    height: 1.6rem;
+    padding: 0 0.55rem;
+    border-radius: 8px;
+    border: 2px solid var(--ui);
     font-size: 0.75rem;
-    font-weight: 600;
-    background: var(--paper-2);
-    color: var(--ink-2);
+    font-weight: 700;
+    background: var(--card);
+    color: var(--ink);
   }
 
   .label {
-    font-size: 0.8125rem;
-    font-weight: 500;
+    font-family: var(--font-display), ui-rounded, system-ui, sans-serif;
+    font-weight: 400;
+    font-synthesis: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--muted);
   }
 
@@ -330,11 +487,12 @@ body {
   font-size: 1.0625rem;
 }
 .prose-paper h2 {
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display), ui-rounded, system-ui, sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.02em;
   color: var(--ink);
-  font-size: 1.75rem;
+  font-size: 1.6rem;
   line-height: 1.15;
   margin: 2.6rem 0 0.8rem;
 }

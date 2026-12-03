@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Gabarito, Libre_Franklin, Martian_Mono, Zilla_Slab } from "next/font/google";
+import { Gabarito, Lilita_One, Martian_Mono, Rubik } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteJsonLd } from "@/components/json-ld";
@@ -7,12 +7,12 @@ import { SITE } from "@/lib/site";
 import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
 
-// Body text and headings: Franklin, as on the big daily puzzle sites; titles in a slab serif.
-const body = Libre_Franklin({ variable: "--font-body", subsets: ["latin"], display: "swap" });
-const display = Zilla_Slab({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700"], display: "swap" });
+// Lilita One for plaques, buttons and big numbers, as in game menus; Rubik for everything you read.
+const body = Rubik({ variable: "--font-body", subsets: ["latin"], display: "swap" });
+const display = Lilita_One({ variable: "--font-display", subsets: ["latin"], weight: "400", display: "swap" });
 // The wordmark and footer keep the original brand face; the board's coordinates use the mono.
 const brand = Gabarito({ variable: "--font-brand", subsets: ["latin"], weight: ["800"], display: "swap" });
-const mono = Martian_Mono({ variable: "--", subsets: ["latin"], axes: ["wdth"], display: "swap" });
+const mono = Martian_Mono({ variable: "--font-mono", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -30,8 +30,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#121213" },
+    { media: "(prefers-color-scheme: light)", color: "#e3e6ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#141518" },
   ],
 };
 
