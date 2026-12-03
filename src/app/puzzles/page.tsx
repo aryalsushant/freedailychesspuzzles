@@ -105,7 +105,7 @@ export default async function ArchivePage() {
             ))}
           </div>
           <Link href="/themes" className="card group block bg-lvl-2 p-4 text-[#14152b] transition-transform hover:-translate-y-0.5">
-            <span className="text-sm font-bold opacity-80">Looking for a motif?</span>
+            <span className="text-sm font-bold">Looking for a motif?</span>
             <span className="mt-0.5 block font-display text-lg font-extrabold leading-tight">
               Browse puzzles by theme <span aria-hidden="true">→</span>
             </span>

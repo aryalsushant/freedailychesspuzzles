@@ -41,7 +41,7 @@ export function PuzzleCard({
         style={{ background: slot.color }}
       >
         <h3 id={`puzzle-${n}-title`} className={`flex items-baseline gap-2 ${onColour}`}>
-          <span className="text-[0.8rem] font-bold opacity-80">Puzzle {n}</span>
+          <span className="text-[0.8rem] font-bold">Puzzle {n}</span>
           <span className="font-display text-xl font-extrabold leading-tight">{slot.label}</span>
         </h3>
         <span className="tabular rounded-full border-2 border-edge bg-card px-2.5 py-0.5 font-mono text-xs font-bold text-ink">
