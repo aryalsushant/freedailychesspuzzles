@@ -1,7 +1,7 @@
 "use client";
 import { supabaseBrowser } from "./supabase/browser";
 import type {
-  DailySet, DayStats, HintResult, LeaderboardRow, MoveResult, Profile, PuzzleState, RunState, StreakRow,
+  DailySet, DayStats, HintResult, LeaderboardRow, MoveResult, Period, PeriodRow, Profile, PuzzleState, RunState, StreakRow,
 } from "./types";
 
 async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
@@ -75,6 +75,13 @@ export const api = {
   leaderboard: (day?: string, limit = 100, country?: string | null, scope?: "following") =>
     rpc<LeaderboardRow[]>("get_leaderboard", {
       p_day: day ?? null,
+      p_limit: limit,
+      ...(country ? { p_country: country } : {}),
+      ...(scope ? { p_scope: scope } : {}),
+    }),
+  periodLeaderboard: (period: Period, limit = 100, country?: string | null, scope?: "following") =>
+    rpc<PeriodRow[]>("get_period_leaderboard", {
+      p_period: period,
       p_limit: limit,
       ...(country ? { p_country: country } : {}),
       ...(scope ? { p_scope: scope } : {}),

@@ -98,6 +98,24 @@ export interface LeaderboardRow {
   following?: boolean;
 }
 
+/** A row on the "This week" or "All time" board. */
+export interface PeriodRow {
+  rank: number;
+  username: string;
+  country: string | null;
+  days: number;
+  /** Puzzles solved across those days. */
+  solved: number;
+  total_ms: number;
+  avg_ms: number;
+  avg_solved: number;
+  streak: number;
+  is_me: boolean;
+  following?: boolean;
+}
+
+export type Period = "week" | "all";
+
 export interface StreakRow {
   rank: number;
   username: string;

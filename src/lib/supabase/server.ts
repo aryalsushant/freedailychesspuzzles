@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
-import type { DailySet, DayStats, LeaderboardRow, StreakRow } from "../types";
+import type { DailySet, DayStats, LeaderboardRow, Period, PeriodRow, StreakRow } from "../types";
 
 /** Anonymous, cookie-less client for public data in server components. */
 function anon() {
@@ -36,6 +36,14 @@ export async function fetchLeaderboard(day?: string, limit = 100): Promise<Leade
   const { data, error } = await anon().rpc("get_leaderboard", { p_day: day ?? null, p_limit: limit });
   if (error) return [];
   return data as LeaderboardRow[];
+}
+
+export async function fetchPeriodLeaderboard(period: Period, limit = 100): Promise<PeriodRow[]> {
+  "use cache";
+  cacheLife("minutes");
+  const { data, error } = await anon().rpc("get_period_leaderboard", { p_period: period, p_limit: limit });
+  if (error) return [];
+  return data as PeriodRow[];
 }
 
 export async function fetchStreakLeaderboard(limit = 100): Promise<StreakRow[]> {
