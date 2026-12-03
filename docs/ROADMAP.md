@@ -37,6 +37,7 @@ Working list for the build. Tick items as PRs merge.
 - [x] Leaderboard end-to-end tests: tabs, country filter, permalink and 404 (PR #67)
 
 ## Next
+- [ ] CI: cache the Playwright browser (~/.cache/ms-playwright, keyed on the Playwright version) and install only system deps on a hit. PR #67's e2e job spent about 13 minutes in `playwright install --with-deps`; the tests take 39 s
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
