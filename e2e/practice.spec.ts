@@ -1,5 +1,19 @@
 import { expect, test } from "@playwright/test";
 
+// These specs read the live database. They must never write to it: no guest
+// sign-ups, no runs.
+const writes: string[] = [];
+test.beforeEach(async ({ page }) => {
+  writes.length = 0;
+  await page.route(/supabase\.co\/(auth\/v1\/signup|rest\/v1\/rpc\/(open_puzzle|play_move|use_hint|reveal_solution|set_profile|follow))/, (route) => {
+    writes.push(route.request().url());
+    return route.abort();
+  });
+});
+test.afterEach(() => {
+  expect(writes, "writes to the live database").toEqual([]);
+});
+
 // Solve a whole past set by typing moves. Past sets are practice: the
 // solution is public, so the test can read it from the same API the page uses.
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;

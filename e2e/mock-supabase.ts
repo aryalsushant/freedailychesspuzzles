@@ -45,8 +45,10 @@ export async function mockSupabase(page: Page, unmocked: string[], opts: MockOpt
   await page.route("**/auth/v1/signup**", (route) => json(route, session()));
   await page.route("**/auth/v1/user**", (route) => json(route, user));
   await page.route("**/auth/v1/token**", (route) => json(route, session()));
-  if (opts.account) {
-    // a stored session, as after signing in; the key is supabase-js's default for this project
+  // A stored session: a signed-in player, or a guest coming back to a run they started.
+  // A first-time guest has none until they press Play.
+  if (opts.account || opts.run !== "none") {
+    // the key is supabase-js's default for this project
     const ref = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://mock.supabase.co").hostname.split(".")[0];
     await page.addInitScript(
       ([key, value]) => localStorage.setItem(key, value),
