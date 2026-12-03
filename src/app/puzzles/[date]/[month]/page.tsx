@@ -51,6 +51,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       days.length * PUZZLES_PER_DAY
     } puzzles from beginner to master, each with solutions, ratings and themes.`,
     alternates: { canonical: monthHref(m) },
+    // Not the per-day card from the parent [date] segment.
+    openGraph: { images: [{ url: "/opengraph-image", width: 1200, height: 630 }] },
+    twitter: { images: ["/opengraph-image"] },
   };
 }
 
