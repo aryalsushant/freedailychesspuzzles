@@ -34,6 +34,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: check
+    # Chromium and its system libraries come preinstalled. Installing them per
+    # run took anywhere from 20 s to 12 min, depending on the apt mirrors.
+    # Keep the tag equal to the @playwright/test version in package-lock.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
     env:
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
@@ -46,7 +51,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
