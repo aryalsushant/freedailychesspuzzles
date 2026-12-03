@@ -38,9 +38,9 @@ Working list for the build. Tick items as PRs merge.
 - [x] CI e2e runs in the Playwright image: job about 2 min, no browser or apt install; a unit test keeps the image tag in step (PR #69)
 - [x] Friends leaderboard: follow players from any daily board, plus a Following filter (PR #71)
 - [x] Following list on the account page: unfollow, follow by username (PR #73)
+- [x] Results screen shows "Among people you follow" (PR #75)
 
 ## Next
-- [ ] Results screen: when you follow anyone, show "Among people you follow" (your rank plus their top 5, from `get_leaderboard(p_scope => 'following')`) next to "Fastest today", so following pays off straight after a game
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
