@@ -25,6 +25,8 @@ const MEDALS = ["#FFC83D", "#C9D0EA", "#E0A36B"];
 const TABLE = "card overflow-clip";
 const HEAD_ROW = "border-b-2 border-edge bg-paper-2 text-left text-[0.8rem] font-semibold text-muted";
 const ROW_ME = "bg-accent/10 outline outline-2 -outline-offset-2 outline-accent";
+// Sticky cells leave the row box behind, so a pinned row marks itself with a bar instead.
+const PINNED_BAR = "shadow-[inset_4px_0_0_var(--accent)]";
 const ROW = "even:bg-paper/50 transition-colors hover:bg-paper-2/70";
 
 function split<T extends { rank: number; is_me: boolean }>(rows: T[], limit: number) {
@@ -97,8 +99,8 @@ function DailyRow({ row, compact, h, sticky }: { row: LeaderboardRow; compact: b
   const cell = `py-1.5 ${sticky ? "sticky bottom-0 bg-card" : ""} ${me && sticky ? PINNED_ME_BG : ""}`;
 
   return (
-    <tr aria-current={me ? "true" : undefined} className={`${h} ${me ? ROW_ME : ROW}`}>
-      <td className={`${cell} pl-3 pr-1 align-middle sm:pl-4`}>
+    <tr aria-current={me ? "true" : undefined} className={`${h} ${me ? (sticky ? "" : ROW_ME) : ROW}`}>
+      <td className={`${cell} pl-3 pr-1 align-middle sm:pl-4 ${me && sticky ? PINNED_BAR : ""}`}>
         <Rank n={row.rank} />
       </td>
       <td className={`${cell} min-w-0 px-2`}>
@@ -219,9 +221,9 @@ export function StreakTable({ rows, limit = 100, caption = "Streak leaderboard",
       <tr
         key={`${r.rank}-${r.username}`}
         aria-current={r.is_me ? "true" : undefined}
-        className={`h-14 ${r.is_me ? ROW_ME : ROW}`}
+        className={`h-14 ${r.is_me ? (sticky ? "" : ROW_ME) : ROW}`}
       >
-        <td className={`${cell} pl-3 pr-1 sm:pl-4`}>
+        <td className={`${cell} pl-3 pr-1 sm:pl-4 ${r.is_me && sticky ? PINNED_BAR : ""}`}>
           <Rank n={r.rank} />
         </td>
         <td className={`${cell} min-w-0 px-2`}>
