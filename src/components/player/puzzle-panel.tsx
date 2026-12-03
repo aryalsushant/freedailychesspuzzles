@@ -125,7 +125,10 @@ export function PuzzlePanel(p: Props) {
         </div>
       </div>
 
-      <Actions {...p} finished={finished} />
+      {/* on phones the buttons sit right under the board, so Next is never below the fold */}
+      <div className="order-first lg:order-none">
+        <Actions {...p} finished={finished} />
+      </div>
 
       {!finished && <MoveInput disabled={phase !== "play"} onSubmit={p.onTypedMove} />}
 
