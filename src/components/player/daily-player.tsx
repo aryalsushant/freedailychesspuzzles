@@ -1,21 +1,394 @@
 "use client";
-import type { DailySet } from "@/lib/types";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Chess, type Square } from "chess.js";
+import { Board } from "@/components/board/board";
+import { applyUci, kingInCheck, legalDests, soundFor, type PieceRole } from "@/lib/chess-utils";
+import { play, unlockAudio } from "@/lib/sound";
+import { SLOTS } from "@/lib/site";
+import { totalMs } from "@/lib/share";
+import type { DailySet, PuzzleState } from "@/lib/types";
+import { liveEngine, practiceEngine, type PuzzleEngine } from "./engine";
+import { ProgressRail } from "./progress-rail";
+import { PuzzlePanel, type Message, type Phase } from "./puzzle-panel";
+import { ResultsPanel } from "./results-panel";
 
 export interface DailyPlayerProps {
   set: DailySet;
   /** Which puzzle to open first (0-5). */
   initialIdx?: number;
+  /** Title block; sits above the board on phones and beside it on desktop. */
+  heading?: React.ReactNode;
 }
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * Interactive player for a daily set. Today's set is validated by the server
  * and counts for streaks and the leaderboard; past sets are practice only.
- * (Placeholder until the player lands.)
  */
-export function DailyPlayer({ set }: DailyPlayerProps) {
+export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
+  const engine: PuzzleEngine = useMemo(() => (set.isToday ? liveEngine() : practiceEngine(set)), [set]);
+  const [states, setStates] = useState<Record<number, PuzzleState>>({});
+  const [idx, setIdx] = useState(initialIdx ?? 0);
+  const [view, setView] = useState<"puzzle" | "results">("puzzle");
+  const puzzle = set.puzzles[idx];
+
+  const chessRef = useRef<Chess>(new Chess(set.puzzles[initialIdx ?? 0].fen));
+  const [fen, setFen] = useState(set.puzzles[initialIdx ?? 0].fen);
+  const [lastMove, setLastMove] = useState<[Square, Square] | null>(null);
+  const [phase, setPhase] = useState<Phase>("loading");
+  const [message, setMessage] = useState<Message>({ kind: "loading" });
+  const [badge, setBadge] = useState<{ square: Square; kind: "good" | "bad"; key: number } | null>(null);
+  const [hint, setHint] = useState<{ from: Square; to: Square | null } | null>(null);
+  const [shakeKey, setShakeKey] = useState(0);
+  const [clockOffset, setClockOffset] = useState(0);
+  const gen = useRef(0);
+
+  const solverColor = useMemo(() => {
+    const c = new Chess(puzzle.fen);
+    return c.turn() === "w" ? "black" : "white"; // the setup move is the opponent's
+  }, [puzzle.fen]);
+
+  const putState = useCallback((s: PuzzleState) => setStates((prev) => ({ ...prev, [s.idx]: s })), []);
+
+  const showFinal = useCallback(
+    (c: Chess, i: number, s: PuzzleState) => {
+      const p = set.puzzles[i];
+      const line = [p.setup, ...(s.solution ?? s.played.slice(1))];
+      let last: [Square, Square] | null = null;
+      for (const u of line) {
+        const m = applyUci(c, u);
+        if (m) last = [m.from, m.to];
+      }
+      setFen(c.fen());
+      setLastMove(last);
+      setPhase(s.revealed ? "failed" : "solved");
+      setMessage({ kind: s.revealed ? "failed" : "solved", state: s });
+    },
+    [set.puzzles],
+  );
+
+  const openPuzzle = useCallback(
+    async (i: number, opts: { quiet?: boolean } = {}) => {
+      const g = ++gen.current;
+      const p = set.puzzles[i];
+      const c = new Chess(p.fen);
+      chessRef.current = c;
+      setIdx(i);
+      setFen(p.fen);
+      setLastMove(null);
+      setBadge(null);
+      setHint(null);
+      setPhase("loading");
+      setMessage({ kind: "loading" });
+      let s: PuzzleState;
+      try {
+        s = await engine.open(i);
+      } catch (e) {
+        if (g !== gen.current) return;
+        setPhase("error");
+        setMessage({ kind: "error", text: (e as Error).message });
+        return;
+      }
+      if (g !== gen.current) return;
+      putState(s);
+      setClockOffset(Date.parse(s.serverNow) - Date.now());
+      if (s.finished) {
+        showFinal(c, i, s);
+        return;
+      }
+      if (s.ply <= 1) {
+        setPhase("intro");
+        setMessage({ kind: "intro" });
+        await sleep(opts.quiet ? 250 : 650);
+        if (g !== gen.current) return;
+        const m = applyUci(c, p.setup);
+        if (m) {
+          setFen(c.fen());
+          setLastMove([m.from, m.to]);
+          play(soundFor(m, c));
+        }
+      } else {
+        let last: [Square, Square] | null = null;
+        for (const u of s.played) {
+          const m = applyUci(c, u);
+          if (m) last = [m.from, m.to];
+        }
+        setFen(c.fen());
+        setLastMove(last);
+      }
+      setPhase("play");
+      setMessage({ kind: "turn" });
+    },
+    [engine, putState, set.puzzles, showFinal],
+  );
+
+  // restore progress, then open the first unfinished puzzle
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      let restored: PuzzleState[] = [];
+      try {
+        restored = await engine.restore();
+      } catch {
+        // offline or no session yet: start fresh
+      }
+      if (cancelled) return;
+      const map: Record<number, PuzzleState> = {};
+      for (const s of restored) map[s.idx] = s;
+      setStates(map);
+      const allDone = set.puzzles.every((_, i) => map[i]?.finished);
+      const firstOpen = set.puzzles.findIndex((_, i) => !map[i]?.finished);
+      const start = initialIdx ?? (allDone ? set.puzzles.length - 1 : Math.max(0, firstOpen));
+      if (allDone && initialIdx == null) setView("results");
+      void openPuzzle(start);
+    })();
+    return () => {
+      cancelled = true;
+      gen.current++;
+    };
+  }, [engine, initialIdx, openPuzzle, set.puzzles]);
+
+  const allFinished = set.puzzles.every((_, i) => states[i]?.finished);
+
+  const afterFinish = useCallback(
+    (next: Record<number, PuzzleState>) => {
+      if (set.puzzles.every((_, i) => next[i]?.finished)) {
+        setTimeout(() => {
+          play("complete");
+          setView("results");
+        }, 1100);
+      }
+    },
+    [set.puzzles],
+  );
+
+  const onMove = useCallback(
+    async (from: Square, to: Square, promotion?: PieceRole) => {
+      if (phase !== "play") return;
+      unlockAudio();
+      const c = chessRef.current;
+      const prevLast = lastMove;
+      let m;
+      try {
+        m = c.move({ from, to, promotion });
+      } catch {
+        play("illegal");
+        return;
+      }
+      setFen(c.fen());
+      setLastMove([from, to]);
+      setHint(null);
+      setBadge(null);
+      play(soundFor(m, c));
+      const uci = from + to + (m.promotion ?? "");
+      setPhase("busy");
+      const g = gen.current;
+      const t0 = performance.now();
+      let r;
+      try {
+        r = await engine.move(idx, uci, c.isCheckmate());
+      } catch (e) {
+        if (g !== gen.current) return;
+        c.undo();
+        setFen(c.fen());
+        setLastMove(prevLast);
+        setPhase("play");
+        setMessage({ kind: "error", text: (e as Error).message });
+        return;
+      }
+      if (g !== gen.current) return;
+      const next = { ...states, [idx]: r.state };
+      putState(r.state);
+
+      if (r.finished && !r.correct) {
+        // finished elsewhere (another tab)
+        showFinal(new Chess(puzzle.fen), idx, r.state);
+        return;
+      }
+
+      if (r.correct) {
+        setBadge({ square: to, kind: "good", key: Date.now() });
+        if (r.done) {
+          setTimeout(() => play("solved"), 140);
+          setPhase("solved");
+          setMessage({ kind: "solved", state: r.state });
+          afterFinish(next);
+          return;
+        }
+        setMessage({ kind: "good" });
+        play("correct");
+        await sleep(Math.max(120, 450 - (performance.now() - t0)));
+        if (g !== gen.current || !r.reply) return;
+        const rm = applyUci(c, r.reply);
+        if (rm) {
+          setFen(c.fen());
+          setLastMove([rm.from, rm.to]);
+          setBadge(null);
+          play(soundFor(rm, c));
+        }
+        setPhase("play");
+        return;
+      }
+
+      setBadge({ square: to, kind: "bad", key: Date.now() });
+      setShakeKey((k) => k + 1);
+      play("wrong");
+      setMessage({ kind: "wrong" });
+      await sleep(480);
+      if (g !== gen.current) return;
+      c.undo();
+      setFen(c.fen());
+      setLastMove(prevLast);
+      setBadge(null);
+      setPhase("play");
+    },
+    [afterFinish, engine, idx, lastMove, phase, puzzle.fen, putState, showFinal, states],
+  );
+
+  const onHint = useCallback(async () => {
+    if (phase !== "play") return;
+    unlockAudio();
+    const level: 1 | 2 = hint ? 2 : 1;
+    if (hint?.to) return;
+    const g = gen.current;
+    try {
+      const r = await engine.hint(idx, level);
+      if (g !== gen.current) return;
+      putState(r.state);
+      setHint({ from: r.from as Square, to: (r.to as Square) ?? null });
+      setMessage({ kind: "hint", level });
+      play("hint");
+    } catch (e) {
+      setMessage({ kind: "error", text: (e as Error).message });
+    }
+  }, [engine, hint, idx, phase, putState]);
+
+  const onReveal = useCallback(async () => {
+    if (phase !== "play") return;
+    const g = gen.current;
+    setPhase("busy");
+    let s: PuzzleState;
+    try {
+      s = await engine.reveal(idx);
+    } catch (e) {
+      setPhase("play");
+      setMessage({ kind: "error", text: (e as Error).message });
+      return;
+    }
+    if (g !== gen.current) return;
+    putState(s);
+    setHint(null);
+    setBadge(null);
+    setPhase("failed");
+    setMessage({ kind: "failed", state: s });
+    const c = chessRef.current;
+    const line = [puzzle.setup, ...(s.solution ?? [])];
+    const remaining = line.slice(c.history().length);
+    for (const u of remaining) {
+      await sleep(650);
+      if (g !== gen.current) return;
+      const m = applyUci(c, u);
+      if (!m) break;
+      setFen(c.fen());
+      setLastMove([m.from, m.to]);
+      play(soundFor(m, c));
+    }
+    afterFinish({ ...states, [idx]: s });
+  }, [afterFinish, engine, idx, phase, puzzle.setup, putState, states]);
+
+  const goNext = useCallback(() => {
+    const order = [...set.puzzles.keys()];
+    const after = order.slice(idx + 1).concat(order.slice(0, idx + 1));
+    const next = after.find((i) => !states[i]?.finished);
+    if (next == null) {
+      setView("results");
+      return;
+    }
+    void openPuzzle(next);
+  }, [idx, openPuzzle, set.puzzles, states]);
+
+  // keyboard shortcuts
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "h" && phase === "play") void onHint();
+      if ((e.key === "ArrowRight" || e.key === "n" || e.key === "Enter") && (phase === "solved" || phase === "failed"))
+        goNext();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [goNext, onHint, phase]);
+
+  const interactive = phase === "play";
+  const dests = useMemo(
+    () => (interactive ? legalDests(new Chess(fen)) : new Map<Square, Square[]>()),
+    [fen, interactive],
+  );
+  const check = useMemo(() => kingInCheck(new Chess(fen)), [fen]);
+  const state = states[idx];
+  const finishedBase = totalMs(set.puzzles.map((_, i) => (i === idx ? undefined : states[i])));
+
   return (
-    <div className="grid aspect-square w-full max-w-[640px] place-items-center rounded-lg bg-paper-2 text-muted">
-      Set #{set.number}
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-10 lg:gap-y-6">
+      {heading && <div className="min-w-0 lg:col-start-2 lg:row-start-1">{heading}</div>}
+      <div className="min-w-0 lg:col-start-2 lg:row-start-2">
+        <ProgressRail
+          puzzles={set.puzzles}
+          states={states}
+          current={view === "results" ? -1 : idx}
+          onSelect={(i) => {
+            setView("puzzle");
+            if (i !== idx || phase === "error") void openPuzzle(i, { quiet: true });
+          }}
+        />
+      </div>
+      <div className="mx-auto w-full min-w-0 max-w-[min(100%,calc(100svh-7.5rem))] lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mx-0 lg:justify-self-end">
+        <Board
+          fen={fen}
+          orientation={solverColor}
+          movable={interactive ? (solverColor === "white" ? "w" : "b") : null}
+          dests={dests}
+          lastMove={lastMove}
+          check={check}
+          badge={badge}
+          hintSquare={hint && !hint.to ? hint.from : null}
+          hintArrow={hint?.to ? [hint.from, hint.to] : null}
+          onMove={onMove}
+          shakeKey={shakeKey}
+          ariaLabel={`Puzzle ${idx + 1}: ${solverColor} to move`}
+        />
+      </div>
+
+      <aside className="min-w-0 lg:col-start-2 lg:row-start-3">
+        {view === "results" && allFinished ? (
+          <ResultsPanel set={set} states={states} mode={engine.mode} onReview={(i) => { setView("puzzle"); void openPuzzle(i, { quiet: true }); }} />
+        ) : (
+          <PuzzlePanel
+            set={set}
+            puzzle={puzzle}
+            state={state}
+            mode={engine.mode}
+            phase={phase}
+            message={message}
+            solverColor={solverColor}
+            clockOffset={clockOffset}
+            finishedBaseMs={finishedBase}
+            hintLevel={hint ? (hint.to ? 2 : 1) : 0}
+            allFinished={allFinished}
+            onHint={onHint}
+            onReveal={onReveal}
+            onNext={goNext}
+            onRetry={() => void openPuzzle(idx)}
+            onResults={() => setView("results")}
+            slotLabel={SLOTS[puzzle.slot - 1]?.label ?? ""}
+            moveCount={puzzle.userMoves}
+            lastUci={lastMove ? lastMove.join("") : null}
+          />
+        )}
+      </aside>
     </div>
   );
 }
+
