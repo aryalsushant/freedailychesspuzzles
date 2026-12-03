@@ -3,6 +3,12 @@ import type { Uci } from "./types";
 
 export type Color = "white" | "black";
 
+/**
+ * Stand-in while today's position hasn't arrived from the server (the board is
+ * covered then). chess.js rejects a FEN without both kings, so it has them.
+ */
+export const PLACEHOLDER_FEN = "4k3/8/8/8/8/8/8/4K3 w - - 0 1";
+
 function uciMove(uci: Uci) {
   return {
     from: uci.slice(0, 2),
