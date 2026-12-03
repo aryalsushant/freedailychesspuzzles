@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TodayPlayer } from "@/components/player/today-player";
+import { HomeJsonLd } from "@/components/json-ld";
 import { fetchDaily } from "@/lib/supabase/server";
 import { addDays, formatLongDate } from "@/lib/date";
 
@@ -15,6 +16,7 @@ export default async function Home() {
   }
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 pt-5 sm:px-6 sm:pt-8">
+      <HomeJsonLd />
       <TodayPlayer
         initial={set}
         heading={
