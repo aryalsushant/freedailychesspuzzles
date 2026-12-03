@@ -8,7 +8,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 bg-paper/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Free Daily Chess Puzzles, home">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="freedailychesspuzzles, home">
           <LogoMark />
           <span className="hidden min-[420px]:inline">
             <Wordmark />

@@ -140,7 +140,7 @@ export function ResultsPanel({
                     animation: `pop 380ms ${i * 80}ms cubic-bezier(0.2,1.4,0.4,1) both`,
                   }}
                 >
-                  <span className={`font-display text-lg font-extrabold ${slot.slot === 6 && o !== "failed" ? "text-white" : "text-[#14152b]"}`}>
+                  <span className={`font-display text-lg font-extrabold ${slot.slot === 6 && o !== "failed" ? "text-on-lvl-6" : "text-[#14152b]"}`}>
                     {i + 1}
                   </span>
                   {o === "assisted" && (

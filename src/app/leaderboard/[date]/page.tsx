@@ -74,7 +74,7 @@ export default async function DayLeaderboardPage({ params }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="chip tabular bg-sun font-mono font-bold text-[#14152b]">No. {setNumber(date)}</span>
             {isToday && (
-              <span className="chip border-edge bg-brand text-white">
+              <span className="chip border-edge bg-brand text-brand-ink">
                 <span className="size-2 animate-pulse rounded-full bg-white" aria-hidden="true" />
                 Live
               </span>

@@ -17,10 +17,12 @@
   --accent: #2347ff;
   --accent-ink: #ffffff;
   --brand: #ff5a1f;
-  --brand-ink: #ffffff;
+  --brand-ink: #14152b;
+  --bad-ink: #ffffff;
+  --on-lvl-6: #ffffff;
   --sun: #ffc83d;
   --good: #12a463;
-  --bad: #e5364b;
+  --bad: #d42a3f;
   --warn: #f59e0b;
   --focus: #2347ff;
 
@@ -67,6 +69,8 @@
   --focus: #8197ff;
 
   --lvl-6: #5c78ff;
+  --on-lvl-6: #14152b;
+  --bad-ink: #14152b;
 
   --frame: #05060f;
   --frame-coord: #6f7bb5;
@@ -95,6 +99,8 @@
   --color-accent-ink: var(--accent-ink);
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
+  --color-bad-ink: var(--bad-ink);
+  --color-on-lvl-6: var(--on-lvl-6);
   --color-sun: var(--sun);
   --color-good: var(--good);
   --color-bad: var(--bad);

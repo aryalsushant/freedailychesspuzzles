@@ -186,12 +186,12 @@ function DayNav({
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-2.5">
       {prev ? (
-        <Link href={dayHref(prev)} className={btn} aria-label={`Previous set, ${formatLongDate(prev)}`}>
+        <Link href={dayHref(prev)} className={btn} aria-label={`Prev: ${formatLongDate(prev)}`}>
           ← Prev
         </Link>
       ) : null}
       {next ? (
-        <Link href={dayHref(next)} className={btn} aria-label={`Next set, ${formatLongDate(next)}`}>
+        <Link href={dayHref(next)} className={btn} aria-label={`Next: ${formatLongDate(next)}`}>
           Next →
         </Link>
       ) : null}

@@ -44,7 +44,7 @@ export function ProgressRail({
             >
               <span
                 className={`font-display text-lg font-extrabold leading-none ${
-                  done && o !== "failed" ? (p.slot === 6 ? "text-white" : "text-[#14152b]") : "text-ink"
+                  done && o !== "failed" ? (p.slot === 6 ? "text-on-lvl-6" : "text-[#14152b]") : "text-ink"
                 }`}
               >
                 {o === "clean" || o === "assisted" ? (

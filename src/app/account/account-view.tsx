@@ -638,7 +638,7 @@ function SignedIn() {
             setSigningOut(true);
             await signOut();
           }}
-          className="btn btn-sm bg-bad text-white"
+          className="btn btn-sm bg-bad text-bad-ink"
         >
           Sign out
         </button>
