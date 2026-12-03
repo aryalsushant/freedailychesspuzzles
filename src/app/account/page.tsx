@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { AccountView } from "./account-view";
 
 export const metadata: Metadata = {
-  title: "Your Account",
-  description: "Create a free account to keep your chess puzzle streak, join the daily leaderboard and see your stats on any device.",
+  title: "Account",
+  description: "Sign in or make a free account to keep your streak on any device and get on the leaderboard.",
   robots: { index: false, follow: true },
   alternates: { canonical: "/account" },
 };

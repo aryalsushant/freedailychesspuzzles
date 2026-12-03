@@ -12,9 +12,9 @@ export function DayStatsStrip({ stats }: { stats: DayStats }) {
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {items.map((i) => (
-        <div key={i.label} className="card px-4 py-3">
+        <div key={i.label} className="well px-4 py-2.5">
           <dt className="label">{i.label}</dt>
-          <dd className="tabular mt-1 text-xl font-bold leading-none text-ink">{i.value}</dd>
+          <dd className="font-display tabular mt-1 text-2xl leading-none text-ink">{i.value}</dd>
         </div>
       ))}
     </dl>
@@ -29,30 +29,20 @@ export function ScoringNotes() {
     ["Show solution", PENALTY.reveal],
   ];
   return (
-    <section aria-labelledby="scoring" className="card p-5">
-      <h2 id="scoring" className="font-display text-xl font-bold text-ink">
-        Ranking
+    <section aria-labelledby="scoring" className="panel px-4 pb-4 pt-10">
+      <h2 id="scoring" className="plaque">
+        Scoring
       </h2>
-      <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-ink-2">
-        <li>
-          Puzzles solved first, then total time.
-        </li>
-        <li>Total time is the six puzzle times plus penalties:</li>
-      </ol>
+      <p className="text-center text-sm text-ink-2">Most solved wins. Ties go to the lowest time.</p>
       <dl className="mt-3 space-y-2 text-sm">
         {penalties.map(([label, ms]) => (
-          <div key={label} className="flex items-center justify-between border-b border-line py-2 last:border-0">
+          <div key={label} className="well flex items-center justify-between px-3 py-2">
             <dt className="text-ink-2">{label}</dt>
-            <dd className="tabular text-ink">
-              {s(ms)}
-            </dd>
+            <dd className="font-display tabular text-lg text-bad">{s(ms)}</dd>
           </div>
         ))}
       </dl>
-      <ul className="mt-4 space-y-2 text-sm leading-relaxed text-muted">
-        <li>Only your first attempt counts. Archive replays are practice.</li>
-        <li>New board every day at 00:00 UTC.</li>
-      </ul>
+      <p className="mt-3 text-center text-xs text-muted">First attempt only. New board at 00:00 UTC.</p>
     </section>
   );
 }

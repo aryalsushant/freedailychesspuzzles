@@ -4,7 +4,7 @@ export const SITE = {
   domain: "freedailychesspuzzles.com",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://freedailychesspuzzles.com").replace(/\/$/, ""),
   description:
-    "Solve six free chess puzzles every day, from mate in 1 to master level. Same puzzles for everyone, like Wordle. Keep your streak, race the daily leaderboard and share your score.",
+    "Six free chess puzzles every day, from mate in 1 to master level. Everyone gets the same set, and the fastest times go on the leaderboard.",
   /** Set #1 was played on this day (UTC). */
   firstDay: "2026-06-01",
 } as const;

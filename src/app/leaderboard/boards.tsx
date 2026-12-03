@@ -105,7 +105,7 @@ function useFilteredBoard<T extends Followable>(
   const suffix = filter === FOLLOWING ? ", players you follow" : country ? `, ${countryName(country)}` : "";
   const filteredEmpty =
     filter === FOLLOWING ? (
-      <>Nobody you follow has {done}. Tap Follow on anyone in the Everyone board to add them here.</>
+      <>Nobody you follow has {done}. Use Follow on the Everyone board to add players.</>
     ) : country ? (
       <>
         Nobody from {countryName(country)} has {done}.
@@ -213,10 +213,7 @@ function BoardFilter({
   onChange: (value: string) => void;
 }) {
   const options = useMemo(() => countryOptions(), []);
-  const pill = (on: boolean) =>
-    `inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors ${
-      on ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2"
-    }`;
+  const pill = (on: boolean) => `btn btn-sm h-9 px-3 text-[0.8rem] ${on ? "btn-dark" : ""}`;
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" className={pill(value === "")} aria-pressed={value === ""} onClick={() => onChange("")}>
@@ -239,9 +236,9 @@ function BoardFilter({
         id="country-filter"
         value={value && value !== mine && value !== FOLLOWING ? value : ""}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 rounded-full border border-line bg-card px-3 text-sm font-semibold text-ink"
+        className="well h-9 border-0 px-3 text-sm font-semibold text-ink"
       >
-        <option value="">Pick a country…</option>
+        <option value="">Country</option>
         {options.map((o) => (
           <option key={o.code} value={o.code}>
             {o.name}
@@ -297,7 +294,7 @@ export function LeaderboardTabs(props: {
       <div
         role="tablist"
         aria-label="Leaderboards"
-        className="inline-flex gap-1 rounded-full border border-line bg-card p-1"
+        className="grid grid-cols-2 gap-2.5 sm:inline-grid sm:grid-cols-4"
       >
         {tabs.map((t, i) => {
           const on = t.id === tab;
@@ -312,9 +309,7 @@ export function LeaderboardTabs(props: {
               tabIndex={on ? 0 : -1}
               onClick={() => setTab(t.id)}
               onKeyDown={(e) => onKey(e, i)}
-              className={`rounded-full px-4 py-1.5 text-[0.9rem] font-semibold transition-colors ${
-                on ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2 hover:text-ink"
-              }`}
+              className={`btn ${on ? "btn-dark" : ""}`}
             >
               {t.label}
             </button>
@@ -336,9 +331,7 @@ export function LeaderboardTabs(props: {
               initialRows={props.todayRows}
               live
               empty={
-                <>
-                  No one has finished today&apos;s set yet.
-                </>
+<>Nobody has finished today&apos;s set yet.</>
               }
             />
           </DayPanel>
@@ -346,8 +339,7 @@ export function LeaderboardTabs(props: {
         {tab === "week" && (
           <div className="space-y-4">
             <p className="text-sm text-muted">
-              {formatWeekRange(props.weekStart)}. Total time across this week&apos;s sets: most puzzles solved first,
-              then the lowest total time. Weeks run Saturday to Friday, UTC.
+              {formatWeekRange(props.weekStart)}, UTC. Puzzles solved this week, then total time.
             </p>
             <PeriodBoard period="week" initialRows={props.weekRows} />
           </div>
@@ -355,8 +347,7 @@ export function LeaderboardTabs(props: {
         {tab === "all" && (
           <div className="space-y-4">
             <p className="text-sm text-muted">
-              Average per day over every set you&apos;ve finished: most puzzles solved per day first, then the lowest
-              average time.
+              Average puzzles solved per day, then average time.
             </p>
             <PeriodBoard period="all" initialRows={props.allRows} />
           </div>
@@ -364,7 +355,7 @@ export function LeaderboardTabs(props: {
         {tab === "streaks" && (
           <div className="space-y-4">
             <p className="text-sm text-muted">
-              Longest active daily streaks. Ties go to the better best streak, then more days played.
+              Current streaks. Ties go to the higher best streak, then to more days played.
             </p>
             <StreakBoard initialRows={props.streakRows} />
           </div>
@@ -397,13 +388,13 @@ function DayPanel({
           <span className="chip tabular">No. {setNumber(day)}</span>
           {formatLongDate(day)}
         </p>
-        <div className="flex gap-4 text-sm">
-          <Link href={`/puzzles/${day}`} className="link">
-            {permalink ? "Play this set" : "View puzzles"}
+        <div className="flex gap-2.5">
+          <Link href={`/puzzles/${day}`} className="btn btn-sm">
+            Puzzles
           </Link>
           {permalink && (
-            <Link href={`/leaderboard/${day}`} className="font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">
-              Permalink
+            <Link href={`/leaderboard/${day}`} className="btn btn-sm">
+              Link
             </Link>
           )}
         </div>
@@ -423,18 +414,14 @@ export function ViewerCallout() {
   if (user && !isAnonymous && profile?.username) return null;
   const needsName = user && !isAnonymous && profile && !profile.username;
   return (
-    <div className="card overflow-hidden">
-      <div className="p-5">
-        <p className="font-semibold text-ink">{needsName ? "Choose a username" : "Playing as a guest"}</p>
-        <p className="mt-1 text-sm leading-relaxed text-ink-2">
-          {needsName
-            ? "Players appear on the leaderboard under a username."
-            : "Guests aren't ranked. Create an account to appear here; today's result carries over."}
-        </p>
-        <Link href="/account" className="btn btn-sm btn-accent mt-4">
-          {needsName ? "Choose username" : "Create account"}
-        </Link>
-      </div>
+    <div className="panel px-5 pb-5 pt-10 text-center">
+      <p className="plaque plaque-go">{needsName ? "No username" : "Not ranked"}</p>
+      <p className="text-sm leading-relaxed text-ink-2">
+        {needsName ? "Pick a username to show up here." : "Guests don't show up here. Sign up and today's result counts."}
+      </p>
+      <Link href="/account" className="btn btn-sm btn-go mt-4 w-full">
+        {needsName ? "Pick username" : "Sign up"}
+      </Link>
     </div>
   );
 }

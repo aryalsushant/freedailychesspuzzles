@@ -42,18 +42,14 @@ export function StatsView() {
   if (!user || !profile || profile.daysPlayed === 0) return <NoGamesYet />;
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       {isAnonymous && (
         <div className="card flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm leading-relaxed text-ink-2">
-            <strong className="text-ink">You&apos;re playing as a guest.</strong> These stats live on this
-            device only. Create a free account to keep them everywhere.
+            <strong className="text-ink">Guest stats</strong> are kept on this device only.
           </p>
-          <Link
-            href="/account"
-            className="btn btn-sm btn-accent shrink-0"
-          >
-            Create account
+          <Link href="/account" className="btn btn-sm btn-go shrink-0">
+            Sign up
           </Link>
         </div>
       )}
@@ -86,11 +82,11 @@ function Overview({ profile, history }: { profile: Profile; history: HistoryRow[
   }, [history]);
 
   return (
-    <section aria-labelledby="overview">
-      <h2 id="overview" className="sr-only">
-        Overview
+    <section aria-labelledby="overview" className="panel px-4 pb-5 pt-10 sm:px-5">
+      <h2 id="overview" className="plaque">
+        Your stats
       </h2>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <Tile label="Current streak">
           <span className="inline-flex items-center gap-2">
             {profile.streak > 0 && <FlameIcon className="size-8" />}
@@ -119,9 +115,9 @@ function Overview({ profile, history }: { profile: Profile; history: HistoryRow[
 
 function Tile({ label, children, small }: { label: string; children: React.ReactNode; small?: boolean }) {
   return (
-    <div className="card px-4 py-4 sm:px-5">
+    <div className="well px-4 py-3 sm:px-5">
       <dt className="label">{label}</dt>
-      <dd className={`tabular mt-2 font-semibold leading-none text-ink ${small ? "text-2xl" : "text-4xl"}`}>
+      <dd className={`font-display tabular mt-1.5 leading-none text-ink ${small ? "text-2xl" : "text-4xl"}`}>
         {children}
       </dd>
     </div>
@@ -147,25 +143,20 @@ function Rankings({ ranked }: { ranked: boolean }) {
   }, [ranked]);
 
   return (
-    <section aria-labelledby="rankings">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="rankings" className="font-display text-xl font-bold text-ink">
-          Rankings
-        </h2>
-        <Link href="/leaderboard" className="link text-sm">
-          Leaderboard
-        </Link>
-      </div>
+    <section aria-labelledby="rankings" className="panel px-4 pb-5 pt-10 sm:px-5">
+      <h2 id="rankings" className="plaque">
+        Rankings
+      </h2>
       {!ranked ? (
-        <p className="mt-3 text-sm text-ink-2">
+        <p className="text-center text-sm text-ink-2">
           Guests aren&apos;t ranked.{" "}
           <Link href="/account" className="link">
-            Create an account with a username
+            Sign up
           </Link>{" "}
-          to appear on the leaderboards.
+          to get on the leaderboards.
         </p>
       ) : (
-        <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2.5">
           <div>
             <dl>
               <Tile label="This week">{rows ? (rows.week ? `#${rows.week.rank}` : "–") : "…"}</Tile>
@@ -199,29 +190,23 @@ function Rankings({ ranked }: { ranked: boolean }) {
 function Freezes({ held, streak }: { held: number; streak: number }) {
   const next = 5 - (streak % 5);
   return (
-    <section aria-labelledby="freezes" className="card grid gap-5 p-5 sm:p-6 md:grid-cols-[12rem_1fr] md:gap-8">
-      <div>
-        <h2 id="freezes" className="font-display text-xl font-bold text-ink">
-          Streak freezes
-        </h2>
-        <p className="mt-1 text-sm font-semibold text-muted">
-          <span className="tabular font-bold text-ink">{held}</span> of {MAX_FREEZES} held
-        </p>
-      </div>
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-        <div className="flex gap-2" aria-hidden="true">
+    <section aria-labelledby="freezes" className="panel px-4 pb-5 pt-10 sm:px-6">
+      <h2 id="freezes" className="plaque">
+        Freezes {held}/{MAX_FREEZES}
+      </h2>
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+        <div className="flex gap-2.5" aria-hidden="true">
           {Array.from({ length: MAX_FREEZES }, (_, i) => (
             <FreezeSlot key={i} filled={i < held} />
           ))}
         </div>
         <div className="text-sm leading-relaxed text-ink-2">
           <p>
-            Earn a freeze every time your streak reaches a multiple of 5 days. You can hold up to {MAX_FREEZES}. If
-            you miss a day, a freeze is used and your streak continues.
+            Every 5 days of streak earns one, up to {MAX_FREEZES}. Miss a day and a freeze keeps the streak going.
           </p>
           {held < MAX_FREEZES && (
             <p className="mt-1.5 text-muted">
-              Next freeze in {next} {next === 1 ? "day" : "days"} of play.
+              Next one in {next} {next === 1 ? "day" : "days"}.
             </p>
           )}
         </div>
@@ -233,8 +218,10 @@ function Freezes({ held, streak }: { held: number; streak: number }) {
 function FreezeSlot({ filled }: { filled: boolean }) {
   return (
     <span
-      className={`grid size-12 place-items-center rounded-md border ${
-        filled ? "border-line bg-lvl-2 text-[#14152b]" : "border-line-2 bg-paper-2 text-line-2"
+      className={`grid size-14 place-items-center rounded-[12px] ${
+        filled
+          ? "border-[2.5px] border-ui bg-lvl-2 text-ui shadow-[inset_0_2px_0_rgb(255_255_255/0.45),0_3px_0_var(--ui)]"
+          : "well text-line-2"
       }`}
     >
       <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -288,14 +275,14 @@ function Calendar({ history }: { history: HistoryRow[] }) {
   const played = columns.flat().filter((c) => c.row).length;
 
   return (
-    <section aria-labelledby="calendar">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="calendar" className="font-display text-xl font-bold text-ink">
-          Last six months
-        </h2>
-        <p className="text-sm font-semibold text-muted"><span className="tabular font-bold text-ink">{played}</span> days played</p>
-      </div>
-      <div className="card mt-4 p-4 sm:p-5">
+    <section aria-labelledby="calendar" className="panel px-4 pb-5 pt-10 sm:px-5">
+      <h2 id="calendar" className="plaque">
+        Six months
+      </h2>
+      <p className="-mt-1 mb-3 text-center text-sm text-muted">
+        <span className="tabular font-bold text-ink">{played}</span> days played
+      </p>
+      <div>
         <div className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${WEEKS}, minmax(0, 1fr))` }}>
           {months.map((m) => (
             <span
@@ -322,7 +309,7 @@ function Calendar({ history }: { history: HistoryRow[] }) {
                   title={label}
                   aria-label={label}
                   className={`aspect-square rounded-[4px] hover:scale-125 ${
-                    c.row ? cellTone(c.row.solved) : "bg-paper-2"
+                    c.row ? cellTone(c.row.solved) : "bg-well"
                   } ${c.iso === today ? "ring-2 ring-ink ring-offset-1 ring-offset-card" : ""}`}
                 />
               );
@@ -331,7 +318,7 @@ function Calendar({ history }: { history: HistoryRow[] }) {
         </div>
         <div className="mt-4 flex items-center justify-end gap-1.5 text-xs text-muted" aria-hidden="true">
           <span className="mr-1">Fewer solved</span>
-          <span className="size-3 rounded-[3px] bg-paper-2" />
+          <span className="size-3 rounded-[3px] bg-well" />
           <span className="size-3 rounded-[3px] bg-good/25" />
           <span className="size-3 rounded-[3px] bg-good/45" />
           <span className="size-3 rounded-[3px] bg-good/70" />
@@ -351,14 +338,14 @@ function HistoryList({ history }: { history: HistoryRow[] }) {
   const [shown, setShown] = useState(PAGE);
   const rows = history.slice(0, shown);
   return (
-    <section aria-labelledby="history">
-      <h2 id="history" className="font-display text-xl font-bold text-ink">
+    <section aria-labelledby="history" className="panel px-4 pb-5 pt-10 sm:px-5">
+      <h2 id="history" className="plaque">
         History
       </h2>
-      <div className="card mt-4 overflow-hidden">
+      <div className="well overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-line bg-paper-2 text-left text-[0.8rem] font-semibold text-muted">
+            <tr className="label border-b-2 border-ui-inner text-left !text-[0.75rem]">
               <th scope="col" className="px-4 py-3 font-semibold">
                 Day
               </th>
@@ -378,7 +365,7 @@ function HistoryList({ history }: { history: HistoryRow[] }) {
               const p = penaltyParts(h);
               const pen = penaltyMs(p);
               return (
-                <tr key={h.day} className="h-14 transition-colors even:bg-paper/50 hover:bg-paper-2/70">
+                <tr key={h.day} className="h-14 border-b border-ui-inner last:border-0">
                   <td className="px-4 py-3">
                     <Link href={`/puzzles/${h.day}`} className="font-semibold text-ink hover:text-accent">
                       {formatShortDate(h.day)}
@@ -389,9 +376,9 @@ function HistoryList({ history }: { history: HistoryRow[] }) {
                     <Pips solved={h.solved} />
                   </td>
                   <td className="hidden px-2 py-3 text-xs text-muted sm:table-cell" title={explainPenalties(p)}>
-                    {pen ? `+${formatClock(pen)} · ${describePenalties(p)}` : "Clean"}
+                    {pen ? `+${formatClock(pen)} (${describePenalties(p)})` : "Clean"}
                   </td>
-                  <td className="tabular px-4 py-3 text-right font-bold text-ink">{formatClock(h.total_ms)}</td>
+                  <td className="font-display tabular px-4 py-3 text-right text-lg text-ink">{formatClock(h.total_ms)}</td>
                 </tr>
               );
             })}
@@ -401,7 +388,7 @@ function HistoryList({ history }: { history: HistoryRow[] }) {
           <button
             type="button"
             onClick={() => setShown((s) => s + PAGE * 2)}
-            className="block w-full border-t border-line py-3 text-sm font-bold text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
+            className="font-display block w-full border-t-2 border-ui-inner py-3 text-base tracking-wide text-ink-2 hover:text-ink"
           >
             Show more
           </button>
@@ -434,16 +421,12 @@ function Pips({ solved }: { solved: number }) {
 
 function NoGamesYet() {
   return (
-    <div className="card px-6 py-14 text-center">
-      <p className="font-display text-3xl font-bold tracking-tight text-ink">No games yet</p>
-      <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-ink-2">
-        Finish today&apos;s six puzzles to start your streak. Your stats and history will show up here.
-      </p>
-      <Link
-        href="/"
-        className="btn btn-primary mt-7"
-      >
-        Play today&apos;s puzzles
+    <div className="panel mx-auto max-w-md px-6 pb-8 pt-12 text-center">
+      <p className="plaque">Your stats</p>
+      <p className="font-display text-3xl text-ink">No games yet</p>
+      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-2">Finish a set and your numbers show up here.</p>
+      <Link href="/" className="btn btn-go mt-6 w-full">
+        Play
       </Link>
     </div>
   );
@@ -454,10 +437,10 @@ function StatsSkeleton() {
     <div aria-busy="true" aria-label="Loading stats" className="space-y-10">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="h-28 animate-pulse rounded-lg bg-paper-2" />
+          <div key={i} className="well h-28 animate-pulse" />
         ))}
       </div>
-      <div className="h-48 animate-pulse rounded-lg bg-paper-2" />
+      <div className="well h-48 animate-pulse" />
     </div>
   );
 }

@@ -165,9 +165,7 @@ function FollowButton<T extends Followable>({ row, onFollow }: { row: T; onFollo
       onClick={() => onFollow(row)}
       aria-pressed={on}
       aria-label={`${on ? "Unfollow" : "Follow"} ${row.username}`}
-      className={`ml-auto h-7 shrink-0 rounded-full border border-line px-2.5 text-xs font-bold transition-colors ${
-        on ? "bg-ink text-paper" : "bg-card text-ink hover:bg-paper-2"
-      }`}
+      className={`btn btn-sm ml-auto h-7 shrink-0 rounded-lg border-2 px-2.5 text-[0.7rem] ${on ? "btn-dark" : ""}`}
     >
       {on ? "Following" : "Follow"}
     </button>
@@ -309,13 +307,13 @@ function Player({
 
 function EmptyBoard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="card flex flex-col items-center px-6 py-10 text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-paper-2 text-muted" aria-hidden="true">
+    <div className="well flex flex-col items-center px-6 py-10 text-center">
+      <span className="grid size-14 place-items-center rounded-full border-[2.5px] border-ui bg-card text-ui shadow-[0_3px_0_var(--ui)]" aria-hidden="true">
         <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 21h7M9.5 18h5" />
         </svg>
       </span>
-      <p className="mt-4 font-semibold text-ink">No results yet</p>
+      <p className="font-display mt-4 text-xl text-ink">Empty</p>
       <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-ink-2">{children}</p>
     </div>
   );
