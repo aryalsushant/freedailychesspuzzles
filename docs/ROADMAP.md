@@ -54,10 +54,6 @@ Working list for the build. Tick items as PRs merge.
 - [ ] Owner: set up Resend for signup emails by following issue #87, then test the signup email round trip
 - [ ] Owner: decide where hello@freedailychesspuzzles.com forwards (issue #86)
 - [ ] Stats page: your rank on This week and All time, next to the daily history, from `get_period_leaderboard` (the `is_me` row)
-- [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
-- [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
-- [ ] Google Search Console: verify domain and submit sitemap, needs owner's Google account
-- [ ] Contact mailbox hello@freedailychesspuzzles.com (used on about/privacy/terms) must exist
 
 ## Later ideas
 - Piece sets (only cburnett today; needs a second set with a permissive licence)
