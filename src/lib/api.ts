@@ -86,9 +86,41 @@ export const api = {
       ...(country ? { p_country: country } : {}),
       ...(scope ? { p_scope: scope } : {}),
     }),
+  /** Owner-only numbers; throws with code 42501 for everyone else. */
+  adminOverview: (days = 60) => rpc<AdminOverview>("admin_overview", { p_days: days }),
   follow: (username: string) => rpc<null>("follow", { p_username: username }),
   unfollow: (username: string) => rpc<null>("unfollow", { p_username: username }),
   myFollowing: () => rpc<{ username: string; country: string | null }[]>("my_following"),
   streakLeaderboard: (limit = 100) => rpc<StreakRow[]>("get_streak_leaderboard", { p_limit: limit }),
   dayStats: (day?: string) => rpc<DayStats>("get_day_stats", day ? { p_day: day } : {}),
+};
+
+export type AdminDay = {
+  day: string;
+  started: number;
+  finished: number;
+  solved_all: number;
+  perfect: number;
+  guest_runs: number;
+  returning_players: number;
+  median_ms: number | null;
+  new_guests: number;
+  new_accounts: number;
+};
+
+export type AdminOverview = {
+  totals: {
+    guests: number;
+    accounts: number;
+    usernames: number;
+    players: number;
+    started: number;
+    finished: number;
+    perfect: number;
+    repeat_players: number;
+    follows: number;
+    first_run: string | null;
+  };
+  daily: AdminDay[];
+  weekly: { week: string; started: number; finished: number; players: number }[];
 };
