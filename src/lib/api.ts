@@ -57,8 +57,12 @@ export const api = {
   myHistory: (limit = 60) =>
     rpc<{ day: string; number: number; solved: number; total_ms: number; mistakes: number; hints: number }[]>(
       "my_history", { p_limit: limit }),
-  leaderboard: (day?: string, limit = 100) =>
-    rpc<LeaderboardRow[]>("get_leaderboard", { p_day: day ?? null, p_limit: limit }),
+  leaderboard: (day?: string, limit = 100, country?: string | null) =>
+    rpc<LeaderboardRow[]>("get_leaderboard", {
+      p_day: day ?? null,
+      p_limit: limit,
+      ...(country ? { p_country: country } : {}),
+    }),
   streakLeaderboard: (limit = 100) => rpc<StreakRow[]>("get_streak_leaderboard", { p_limit: limit }),
   dayStats: (day?: string) => rpc<DayStats>("get_day_stats", day ? { p_day: day } : {}),
 };
