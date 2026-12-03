@@ -31,8 +31,8 @@ export default function AboutPage() {
 
       <h2>Credits</h2>
       <p>
-        Pieces: the cburnett set by Colin M. L. Burnett (BSD licence). Fonts: Lilita One, Rubik, Gabarito, Martian
-        Mono, and Libre Franklin and Zilla Slab on share images (SIL Open Font License).
+        Pieces: the cburnett set by Colin M. L. Burnett (BSD licence). Fonts: Lilita One, Rubik, Gabarito and Martian
+        Mono (SIL Open Font License).
       </p>
 
       <h2>Privacy</h2>
