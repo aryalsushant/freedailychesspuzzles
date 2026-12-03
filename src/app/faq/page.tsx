@@ -55,6 +55,13 @@ const FAQ: { q: string; a: string[] }[] = [
     q: "How is the leaderboard ranked?",
     a: [
       "By the number of puzzles solved first, then by total time. Your time is the sum of the six puzzle clocks plus penalties: 10 seconds per wrong move, 15 seconds per hint and 60 seconds for revealing a solution, which also marks that puzzle unsolved.",
+      "The This week board (Saturday to Friday, UTC) adds up the week's sets the same way. The All time board uses your average per day.",
+    ],
+  },
+  {
+    q: "When does my clock start?",
+    a: [
+      "When you press Start solving. Until then the clock is stopped and today's positions stay hidden. Each puzzle is then timed from the moment it opens until you solve it, so time between puzzles doesn't count.",
     ],
   },
   {
