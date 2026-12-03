@@ -41,6 +41,7 @@ Working list for the build. Tick items as PRs merge.
 - [x] Results screen shows "Among people you follow" (PR #75)
 
 ## Next
+- [ ] E2E for today's results screen with mocked RPCs (Playwright `page.route`): share button, Fastest today and Among people you follow. The live results screen has no test today, because a real run would land in today's public stats
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
