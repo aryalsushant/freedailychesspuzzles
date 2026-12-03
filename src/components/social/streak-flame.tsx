@@ -1,29 +1,37 @@
 interface StreakFlameProps {
   /** Current streak in days. */
   n: number;
-  /** "chip" is a bordered pill for headers; "inline" sits in running text or tables. */
+  /** "chip" is an outlined pill for headers; "inline" sits in running text or tables. */
   variant?: "chip" | "inline";
   className?: string;
 }
 
+const FLAME =
+  "M12 22.25a7.25 7.25 0 0 0 7.25-7.25c0-4.6-3.55-8.65-6.4-11.8a.75.75 0 0 0-1.3.4c-.3 2.05-1.25 3.7-2.6 3.7-.75 0-1.3-.55-1.5-1.4a.75.75 0 0 0-1.25-.35C5.45 7.75 4.75 11.1 4.75 15A7.25 7.25 0 0 0 12 22.25Z";
+const CORE = "M12 20.25A3.1 3.1 0 0 1 8.9 17.1c0-2.05 1.6-3.7 3.1-5.15 1.5 1.45 3.1 3.1 3.1 5.15A3.1 3.1 0 0 1 12 20.25Z";
+
+/** Chunky fire glyph: a brand flame with a sun-yellow core. */
 export function FlameIcon({ className = "size-3.5", lit = true }: { className?: string; lit?: boolean }) {
   return (
-    <svg viewBox="0 0 16 16" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <path
-        d="M8.6 1.2c.3 2.1-.6 3.3-1.6 4.4C6 6.7 5 7.8 5 9.6a3 3 0 0 0 .6 1.8c-.9-.3-1.9-1.2-2.1-2.6C2.6 10 2.2 11 2.2 12A5.8 5.8 0 0 0 8 15.4a5.6 5.6 0 0 0 5.8-5.7c0-3.9-2.8-6.6-5.2-8.5Z"
-        fill={lit ? "var(--warn)" : "none"}
-        stroke={lit ? "none" : "currentColor"}
-        strokeWidth="1.2"
+        d={FLAME}
+        fill={lit ? "var(--brand)" : "none"}
+        stroke={lit ? "var(--edge)" : "currentColor"}
+        strokeWidth="1.75"
         strokeLinejoin="round"
       />
-      {lit && (
-        <path
-          d="M8.3 8.4c.2 1.1-.4 1.6-.9 2.2-.4.4-.7.9-.7 1.6A1.6 1.6 0 0 0 8.3 14a2.1 2.1 0 0 0 2-2.3c0-1.5-.9-2.5-2-3.3Z"
-          fill="var(--card)"
-          opacity="0.55"
-        />
-      )}
+      {lit && <path d={CORE} fill="var(--sun)" stroke="var(--edge)" strokeWidth="1.25" strokeLinejoin="round" />}
     </svg>
+  );
+}
+
+/** The flame on a sun disc, the streak badge used across the site. */
+function FlameDisc({ className }: { className: string }) {
+  return (
+    <span className={`grid shrink-0 place-items-center rounded-full border-2 border-edge bg-sun ${className}`} aria-hidden="true">
+      <FlameIcon className="size-[72%]" />
+    </span>
   );
 }
 
@@ -34,22 +42,23 @@ export function StreakFlame({ n, variant = "inline", className = "" }: StreakFla
   if (variant === "chip") {
     return (
       <span
-        className={`inline-flex h-8 items-center gap-1 rounded-full border border-line bg-card px-2.5 text-sm font-semibold text-ink tabular ${className}`}
+        className={`inline-flex h-10 items-center gap-1.5 rounded-full border-2 border-edge bg-card pl-1 pr-3 text-sm text-ink ${className}`}
         title={label}
       >
-        <FlameIcon className="size-[15px]" />
-        <span aria-hidden="true">{n}</span>
+        <FlameDisc className="size-7" />
+        <span aria-hidden="true" className="tabular font-mono font-bold">
+          {n}
+        </span>
         <span className="sr-only">{label}</span>
       </span>
     );
   }
   return (
-    <span
-      className={`inline-flex items-center gap-0.5 text-xs font-medium text-ink-2 tabular ${className}`}
-      title={label}
-    >
-      <FlameIcon className="size-3" />
-      <span aria-hidden="true">{n}</span>
+    <span className={`inline-flex items-center gap-1 text-xs text-ink-2 ${className}`} title={label}>
+      <FlameDisc className="size-5" />
+      <span aria-hidden="true" className="tabular font-mono font-bold">
+        {n}
+      </span>
       <span className="sr-only">{label}</span>
     </span>
   );
