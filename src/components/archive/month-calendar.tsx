@@ -53,7 +53,7 @@ export function MonthCalendar({
               <div
                 key={iso}
                 role="listitem"
-                className="flex aspect-square flex-col rounded-xl bg-paper-2/60 p-1.5 text-muted/70 sm:aspect-[5/4] sm:p-2"
+                className="flex aspect-square flex-col rounded-xl bg-paper-2/60 p-1.5 text-muted sm:aspect-[5/4] sm:p-2"
               >
                 <span className="tabular font-mono text-xs font-semibold sm:text-sm">{d}</span>
               </div>
