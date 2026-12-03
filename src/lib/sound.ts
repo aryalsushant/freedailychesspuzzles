@@ -40,6 +40,10 @@ export function subscribeMuted(cb: () => void) {
 function audio(): AudioContext | null {
   if (typeof window === "undefined") return null;
   if (!ctx) {
+    // Browsers keep audio silent until the first tap or key press, so a sound
+    // asked for during page load (the opponent's setup move) could not play
+    // anyway. Building the context then only blocks the main thread.
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
