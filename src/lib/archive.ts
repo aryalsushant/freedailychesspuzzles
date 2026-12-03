@@ -98,6 +98,7 @@ async function scanRecentDays(theme: string | null, slot: number | null, limit: 
   for (const page of pages) {
     if (page.status !== "ok") continue;
     for (const p of page.set.puzzles) {
+      if (!p.fen || !p.setup) continue; // today's positions stay hidden
       if (theme && !p.themes.includes(theme)) continue;
       if (slot && p.slot !== slot) continue;
       out.push({

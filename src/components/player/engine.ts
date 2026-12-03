@@ -63,10 +63,9 @@ export function practiceEngine(set: DailySet): PuzzleEngine {
     }
   };
   const save = (all: Record<number, PuzzleState>) => localStorage.setItem(key, JSON.stringify(all));
-  const line = (idx: number) => {
-    const p = set.puzzles[idx];
-    return [p.setup, ...(p.solution ?? [])];
-  };
+  // Practice is only for past sets, which always include positions.
+  const setupOf = (idx: number) => set.puzzles[idx].setup ?? "";
+  const line = (idx: number) => [setupOf(idx), ...(set.puzzles[idx].solution ?? [])];
   const update = (idx: number, fn: (s: PuzzleState) => PuzzleState) => {
     const all = load();
     const next = fn(all[idx]);
@@ -94,7 +93,7 @@ export function practiceEngine(set: DailySet): PuzzleEngine {
       const s: PuzzleState = {
         idx,
         ply: 1,
-        played: [set.puzzles[idx].setup],
+        played: [setupOf(idx)],
         mistakes: 0,
         hints: 0,
         revealed: false,

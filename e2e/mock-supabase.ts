@@ -17,6 +17,8 @@ export const row = (rank: number, username: string, ms: number, extra: object = 
 
 function finished(idx: number, now: string) {
   return {
+    // a fixed legal position, since today's real ones are only sent by open_puzzle
+    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", setup: "e2e4",
     idx, ply: 2, played: [], mistakes: idx === 2 ? 1 : 0, hints: 0, revealed: false, finished: true,
     openedAt: now, elapsedMs: 20_000 + idx * 5_000, penaltyMs: idx === 2 ? 10_000 : 0, solution: [], themes: [], serverNow: now,
   };

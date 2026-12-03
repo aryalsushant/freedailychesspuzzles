@@ -156,7 +156,7 @@ function Board({ fen, lastMove, size }: { fen: string; lastMove?: string; size: 
  */
 export async function renderSetCard(set: DailySet | null, opts: { headline: string; kicker?: string }) {
   const p = set?.puzzles[0];
-  const pos = p ? puzzlePosition(p.fen, p.setup) : null;
+  const pos = p?.fen && p.setup ? puzzlePosition(p.fen, p.setup) : null;
   const boardSize = 500;
   const chip = {
     display: "flex",
