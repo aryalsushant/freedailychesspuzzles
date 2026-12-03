@@ -90,40 +90,45 @@ export default async function MonthPage({ params }: { params: Promise<Params> })
       <div className="mt-6">
         <PageHeader eyebrow="Monthly archive" title={`${label} chess puzzles`}>
           <p>
-            <span className="tabular">{days.length}</span> daily {days.length === 1 ? "set" : "sets"}
+            <span className="tabular font-mono font-bold text-ink">{days.length}</span> daily {days.length === 1 ? "set" : "sets"}
             {first && last && (
               <>
                 {" "}
-                (<span className="tabular">#{first[1]}</span>
+                (<span className="tabular font-mono font-bold text-ink">#{first[1]}</span>
                 {first !== last && (
                   <>
-                    –<span className="tabular">#{last[1]}</span>
+                    –<span className="tabular font-mono font-bold text-ink">#{last[1]}</span>
                   </>
                 )}
                 )
               </>
             )}
-            , <span className="tabular">{days.length * PUZZLES_PER_DAY}</span> puzzles from beginner to master.
+            , <span className="tabular font-mono font-bold text-ink">{days.length * PUZZLES_PER_DAY}</span> puzzles from beginner to master.
             Pick a day to replay it and read the solutions.
           </p>
         </PageHeader>
       </div>
 
-      <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_20rem]">
+      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_20rem] lg:gap-10">
         <MonthCalendar month={m} today={today} linkHeading={false} />
 
-        <section aria-labelledby="days-heading">
-          <h2 id="days-heading" className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+        <section aria-labelledby="days-heading" className="card self-start p-4">
+          <h2 id="days-heading" className="px-1 font-display text-xl font-extrabold text-ink">
             Sets this month
           </h2>
-          <ol className="mt-3 divide-y divide-line border-y border-line">
+          <ol className="mt-3 space-y-1">
             {newest.map(([iso, n]) => (
               <li key={iso}>
-                <Link href={dayHref(iso)} className="group flex items-baseline gap-3 py-2.5 text-sm">
-                  <span className="tabular w-12 shrink-0 text-muted">#{n}</span>
-                  <span className="text-ink-2 group-hover:text-ink">{formatLongDate(iso)}</span>
+                <Link
+                  href={dayHref(iso)}
+                  className="group flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm transition-colors hover:bg-paper-2"
+                >
+                  <span className="tabular w-14 shrink-0 rounded-full border-2 border-edge bg-sun py-0.5 text-center font-mono text-xs font-bold text-[#14152b]">
+                    #{n}
+                  </span>
+                  <span className="font-semibold text-ink-2 group-hover:text-ink">{formatLongDate(iso)}</span>
                   {iso === today && (
-                    <span className="ml-auto text-xs font-semibold uppercase tracking-[0.1em] text-accent">Today</span>
+                    <span className="ml-auto rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">Today</span>
                   )}
                 </Link>
               </li>
@@ -132,9 +137,9 @@ export default async function MonthPage({ params }: { params: Promise<Params> })
         </section>
       </div>
 
-      <nav aria-label="Months" className="mt-14 flex items-center justify-between gap-4 border-t border-line pt-6 text-sm">
+      <nav aria-label="Months" className="mt-12 flex items-center justify-between gap-4">
         {hasPrev ? (
-          <Link href={monthHref(prev)} rel="prev" className="text-ink-2 hover:text-ink">
+          <Link href={monthHref(prev)} rel="prev" className="btn btn-sm btn-secondary">
             <span aria-hidden="true">← </span>
             {monthLabel(prev)}
           </Link>
@@ -142,7 +147,7 @@ export default async function MonthPage({ params }: { params: Promise<Params> })
           <span />
         )}
         {hasNext ? (
-          <Link href={monthHref(next)} rel="next" className="text-ink-2 hover:text-ink">
+          <Link href={monthHref(next)} rel="next" className="btn btn-sm btn-secondary">
             {monthLabel(next)}
             <span aria-hidden="true"> →</span>
           </Link>

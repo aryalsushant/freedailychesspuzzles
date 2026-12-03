@@ -26,19 +26,19 @@ export function MonthCalendar({
   const label = monthLabel(month);
 
   return (
-    <section aria-label={label}>
-      <H className="font-display text-2xl tracking-[-0.01em] text-ink">
+    <section aria-label={label} className="card p-3 sm:p-5">
+      <H className="px-1 font-display text-2xl font-extrabold tracking-tight text-ink">
         {linkHeading ? (
-          <Link href={monthHref(month)} className="underline-offset-4 hover:underline">
+          <Link href={monthHref(month)} className="underline-offset-4 hover:text-accent hover:underline">
             {label}
           </Link>
         ) : (
           label
         )}
       </H>
-      <div className="mt-4 grid grid-cols-7 gap-1 sm:gap-1.5" role="list">
+      <div className="mt-4 grid grid-cols-7 gap-1.5 sm:gap-2" role="list">
         {WEEKDAYS.map((w) => (
-          <div key={w} aria-hidden="true" className="pb-1 text-center text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted">
+          <div key={w} aria-hidden="true" className="label pb-0.5 text-center">
             <span className="sm:hidden">{w[0]}</span>
             <span className="hidden sm:inline">{w}</span>
           </div>
@@ -53,9 +53,9 @@ export function MonthCalendar({
               <div
                 key={iso}
                 role="listitem"
-                className="flex aspect-square flex-col rounded-md border border-dashed border-line/70 p-1.5 text-muted/60 sm:aspect-[5/4] sm:p-2"
+                className="flex aspect-square flex-col rounded-xl bg-paper-2/60 p-1.5 text-muted/70 sm:aspect-[5/4] sm:p-2"
               >
-                <span className="tabular text-sm">{d}</span>
+                <span className="tabular font-mono text-xs font-semibold sm:text-sm">{d}</span>
               </div>
             );
           }
@@ -66,16 +66,14 @@ export function MonthCalendar({
               role="listitem"
               href={dayHref(iso)}
               aria-label={`${formatLongDate(iso)}, set #${n}${isToday ? ", today" : ""}`}
-              className={`group flex aspect-square flex-col justify-between rounded-md border p-1.5 transition-colors sm:aspect-[5/4] sm:p-2 ${
-                isToday
-                  ? "border-accent bg-accent text-accent-ink"
-                  : "border-line bg-card text-ink hover:border-ink-2"
+              className={`group flex aspect-square flex-col justify-between rounded-xl border-2 border-edge p-1.5 shadow-[0_3px_0_var(--edge)] transition-transform hover:-translate-y-0.5 sm:aspect-[5/4] sm:p-2 ${
+                isToday ? "bg-brand text-white" : "bg-card text-ink hover:bg-paper-2"
               }`}
             >
-              <span className="font-display tabular text-base leading-none sm:text-lg">{d}</span>
+              <span className="tabular font-mono text-sm font-bold leading-none sm:text-lg">{d}</span>
               <span
-                className={`tabular hidden text-[0.7rem] leading-none sm:block ${
-                  isToday ? "text-accent-ink/80" : "text-muted group-hover:text-ink-2"
+                className={`tabular hidden font-mono text-[0.68rem] font-semibold leading-none sm:block ${
+                  isToday ? "text-white/90" : "text-muted group-hover:text-ink-2"
                 }`}
               >
                 {isToday ? "Today" : `#${n}`}
