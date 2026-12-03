@@ -118,3 +118,13 @@ describe("practice engine", () => {
     expect(restored[0].ply).toBe(3);
   });
 });
+
+describe("live engine rollover guard", () => {
+  it("refuses moves once the UTC day has changed", async () => {
+    const { liveEngine, ROLLOVER_MESSAGE } = await import("@/components/player/engine");
+    const e = liveEngine("2000-01-01");
+    await expect(e.move(0, "e2e4", false)).rejects.toThrow(ROLLOVER_MESSAGE);
+    await expect(e.hint(0, 1)).rejects.toThrow(ROLLOVER_MESSAGE);
+    await expect(e.reveal(0)).rejects.toThrow(ROLLOVER_MESSAGE);
+  });
+});
