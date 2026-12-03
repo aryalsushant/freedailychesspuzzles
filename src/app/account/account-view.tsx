@@ -7,6 +7,7 @@ import { supabaseBrowser } from "@/lib/supabase/browser";
 import { countryFlag, countryOptions } from "@/lib/countries";
 import { Field, FormMessage, SelectField, SubmitButton } from "@/components/ui/form";
 import { StreakFlame } from "@/components/social/streak-flame";
+import { Following } from "./following";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
@@ -586,6 +587,10 @@ function SignedIn() {
 
       <Section title="Profile" description="Shown next to your times on the leaderboard.">
         <ProfileForm initialUsername={profile.username ?? ""} initialCountry={profile.country ?? ""} />
+      </Section>
+
+      <Section title="Following" description="Pick Following on any daily leaderboard to rank against just these players.">
+        <Following />
       </Section>
 
       <Section title="Sign-in" description="How you get back into your account on any device.">
