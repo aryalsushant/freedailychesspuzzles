@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { addDays, formatClock, formatShortDate, todayUTC } from "@/lib/date";
 import { penaltyMs, penaltyParts, describePenalties, explainPenalties } from "@/lib/scoring";
-import { PUZZLES_PER_DAY, SITE } from "@/lib/site";
+import { PUZZLES_PER_DAY, SITE, SLOTS } from "@/lib/site";
 import { FlameIcon } from "@/components/social/streak-flame";
 import type { Profile } from "@/lib/types";
 
@@ -44,14 +44,14 @@ export function StatsView() {
   return (
     <div className="space-y-12">
       {isAnonymous && (
-        <div className="flex flex-col gap-3 rounded-xl border border-line bg-card px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="card flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm leading-relaxed text-ink-2">
             <strong className="text-ink">You&apos;re playing as a guest.</strong> These stats live on this
             device only. Create a free account to keep them everywhere.
           </p>
           <Link
             href="/account"
-            className="inline-flex h-9 shrink-0 items-center justify-center rounded-lg bg-ink px-4 text-sm font-semibold text-paper hover:bg-ink/88"
+            className="btn btn-sm btn-accent shrink-0"
           >
             Create account
           </Link>
@@ -89,10 +89,10 @@ function Overview({ profile, history }: { profile: Profile; history: HistoryRow[
       <h2 id="overview" className="sr-only">
         Overview
       </h2>
-      <dl className="grid grid-cols-2 border-l border-t border-line sm:grid-cols-4">
-        <Tile label="Current streak">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Tile label="Current streak" tint>
           <span className="inline-flex items-center gap-2">
-            {profile.streak > 0 && <FlameIcon className="size-6" />}
+            {profile.streak > 0 && <FlameIcon className="size-8" />}
             {profile.streak}
           </span>
         </Tile>
@@ -116,11 +116,11 @@ function Overview({ profile, history }: { profile: Profile; history: HistoryRow[
   );
 }
 
-function Tile({ label, children, small }: { label: string; children: React.ReactNode; small?: boolean }) {
+function Tile({ label, children, small, tint }: { label: string; children: React.ReactNode; small?: boolean; tint?: boolean }) {
   return (
-    <div className="border-b border-r border-line px-4 py-5 sm:px-5">
-      <dt className="text-xs font-medium uppercase tracking-[0.12em] text-muted">{label}</dt>
-      <dd className={`mt-2 font-display leading-none text-ink tabular ${small ? "text-2xl" : "text-4xl sm:text-[2.75rem]"}`}>
+    <div className={`card px-4 py-4 sm:px-5 ${tint ? "bg-sun text-[#14152b]" : ""}`}>
+      <dt className={`label ${tint ? "!text-[#14152b]/75" : ""}`}>{label}</dt>
+      <dd className={`tabular mt-2 font-mono font-bold leading-none ${tint ? "" : "text-ink"} ${small ? "text-2xl" : "text-4xl sm:text-[2.6rem]"}`}>
         {children}
       </dd>
     </div>
@@ -132,13 +132,13 @@ function Tile({ label, children, small }: { label: string; children: React.React
 function Freezes({ held, streak }: { held: number; streak: number }) {
   const next = 5 - (streak % 5);
   return (
-    <section aria-labelledby="freezes" className="grid gap-6 md:grid-cols-[13rem_1fr] md:gap-10">
+    <section aria-labelledby="freezes" className="card grid gap-5 p-5 sm:p-6 md:grid-cols-[12rem_1fr] md:gap-8">
       <div>
-        <h2 id="freezes" className="font-display text-xl text-ink">
+        <h2 id="freezes" className="font-display text-xl font-extrabold text-ink">
           Streak freezes
         </h2>
-        <p className="mt-1 text-sm text-muted">
-          {held} of {MAX_FREEZES} held
+        <p className="mt-1 text-sm font-semibold text-muted">
+          <span className="tabular font-mono font-bold text-ink">{held}</span> of {MAX_FREEZES} held
         </p>
       </div>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
@@ -166,11 +166,11 @@ function Freezes({ held, streak }: { held: number; streak: number }) {
 function FreezeSlot({ filled }: { filled: boolean }) {
   return (
     <span
-      className={`grid size-12 place-items-center rounded-xl border ${
-        filled ? "border-accent/40 bg-accent/10 text-accent" : "border-dashed border-line-2 text-line-2"
+      className={`grid size-12 place-items-center rounded-xl border-2 ${
+        filled ? "border-edge bg-lvl-2 text-[#14152b] shadow-[0_3px_0_var(--edge)]" : "border-line-2 bg-paper-2 text-line-2"
       }`}
     >
-      <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+      <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
         <path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5" />
         <path d="m9.5 4 2.5 2 2.5-2M9.5 20l2.5-2 2.5 2M4.2 10.4l3.1-.6-1-3M19.8 13.6l-3.1.6 1 3M4.2 13.6l3.1.6-1 3M19.8 10.4l-3.1-.6 1-3" />
       </svg>
@@ -185,10 +185,10 @@ function weekdayMon0(iso: string) {
 }
 
 function cellTone(solved: number) {
-  if (solved >= 6) return "bg-accent";
-  if (solved >= 5) return "bg-accent/75";
-  if (solved >= 3) return "bg-accent/50";
-  return "bg-accent/28";
+  if (solved >= 6) return "bg-brand";
+  if (solved >= 5) return "bg-lvl-4";
+  if (solved >= 3) return "bg-lvl-3";
+  return "bg-lvl-3/45";
 }
 
 function Calendar({ history }: { history: HistoryRow[] }) {
@@ -223,12 +223,12 @@ function Calendar({ history }: { history: HistoryRow[] }) {
   return (
     <section aria-labelledby="calendar">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="calendar" className="font-display text-xl text-ink">
+        <h2 id="calendar" className="font-display text-xl font-extrabold text-ink">
           Last six months
         </h2>
-        <p className="text-sm text-muted tabular">{played} days played</p>
+        <p className="text-sm font-semibold text-muted"><span className="tabular font-mono font-bold text-ink">{played}</span> days played</p>
       </div>
-      <div className="mt-4 rounded-xl border border-line bg-card p-4 sm:p-5">
+      <div className="card mt-4 p-4 sm:p-5">
         <div className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${WEEKS}, minmax(0, 1fr))` }}>
           {months.map((m) => (
             <span
@@ -254,9 +254,9 @@ function Calendar({ history }: { history: HistoryRow[] }) {
                   style={style}
                   title={label}
                   aria-label={label}
-                  className={`aspect-square rounded-[3px] transition-transform hover:scale-125 ${
+                  className={`aspect-square rounded-[4px] transition-transform hover:scale-125 ${
                     c.row ? cellTone(c.row.solved) : "bg-paper-2"
-                  } ${c.iso === today ? "ring-1 ring-ink ring-offset-1 ring-offset-card" : ""}`}
+                  } ${c.iso === today ? "ring-2 ring-ink ring-offset-1 ring-offset-card" : ""}`}
                 />
               );
             }),
@@ -265,10 +265,10 @@ function Calendar({ history }: { history: HistoryRow[] }) {
         <div className="mt-4 flex items-center justify-end gap-1.5 text-xs text-muted" aria-hidden="true">
           <span className="mr-1">Fewer solved</span>
           <span className="size-3 rounded-[3px] bg-paper-2" />
-          <span className="size-3 rounded-[3px] bg-accent/28" />
-          <span className="size-3 rounded-[3px] bg-accent/50" />
-          <span className="size-3 rounded-[3px] bg-accent/75" />
-          <span className="size-3 rounded-[3px] bg-accent" />
+          <span className="size-3 rounded-[3px] bg-lvl-3/45" />
+          <span className="size-3 rounded-[3px] bg-lvl-3" />
+          <span className="size-3 rounded-[3px] bg-lvl-4" />
+          <span className="size-3 rounded-[3px] bg-brand" />
           <span className="ml-1">6/6</span>
         </div>
       </div>
@@ -285,38 +285,38 @@ function HistoryList({ history }: { history: HistoryRow[] }) {
   const rows = history.slice(0, shown);
   return (
     <section aria-labelledby="history">
-      <h2 id="history" className="font-display text-xl text-ink">
+      <h2 id="history" className="font-display text-xl font-extrabold text-ink">
         History
       </h2>
-      <div className="mt-4 overflow-hidden rounded-xl border border-line bg-card">
+      <div className="card mt-4 overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-line text-left text-xs uppercase tracking-[0.1em] text-muted">
-              <th scope="col" className="px-4 py-3 font-medium">
+            <tr className="border-b-2 border-edge bg-paper-2 text-left text-[0.8rem] font-semibold text-muted">
+              <th scope="col" className="px-4 py-3 font-semibold">
                 Day
               </th>
-              <th scope="col" className="px-2 py-3 font-medium">
+              <th scope="col" className="px-2 py-3 font-semibold">
                 Result
               </th>
               <th scope="col" className="hidden px-2 py-3 font-medium sm:table-cell">
                 Penalties
               </th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">
+              <th scope="col" className="px-4 py-3 text-right font-semibold">
                 Time
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody>
             {rows.map((h) => {
               const p = penaltyParts(h);
               const pen = penaltyMs(p);
               return (
-                <tr key={h.day} className="transition-colors hover:bg-paper-2/60">
+                <tr key={h.day} className="h-14 transition-colors even:bg-paper/50 hover:bg-paper-2/70">
                   <td className="px-4 py-3">
-                    <Link href={`/puzzles/${h.day}`} className="font-medium text-ink hover:text-accent">
+                    <Link href={`/puzzles/${h.day}`} className="font-semibold text-ink hover:text-accent">
                       {formatShortDate(h.day)}
                     </Link>
-                    <span className="ml-2 text-xs text-muted tabular">#{h.number}</span>
+                    <span className="tabular ml-2 font-mono text-xs font-bold text-muted">#{h.number}</span>
                   </td>
                   <td className="px-2 py-3">
                     <Pips solved={h.solved} />
@@ -324,7 +324,7 @@ function HistoryList({ history }: { history: HistoryRow[] }) {
                   <td className="hidden px-2 py-3 text-xs text-muted sm:table-cell" title={explainPenalties(p)}>
                     {pen ? `+${formatClock(pen)} · ${describePenalties(p)}` : "Clean"}
                   </td>
-                  <td className="px-4 py-3 text-right font-semibold text-ink tabular">{formatClock(h.total_ms)}</td>
+                  <td className="tabular px-4 py-3 text-right font-mono font-bold text-ink">{formatClock(h.total_ms)}</td>
                 </tr>
               );
             })}
@@ -334,7 +334,7 @@ function HistoryList({ history }: { history: HistoryRow[] }) {
           <button
             type="button"
             onClick={() => setShown((s) => s + PAGE * 2)}
-            className="block w-full border-t border-line py-3 text-sm font-semibold text-ink-2 hover:bg-paper-2 hover:text-ink"
+            className="block w-full border-t-2 border-edge py-3 text-sm font-bold text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
           >
             Show more
           </button>
@@ -349,10 +349,14 @@ function Pips({ solved }: { solved: number }) {
     <span className="inline-flex items-center gap-2" aria-label={`${solved} of ${PUZZLES_PER_DAY} solved`}>
       <span className="flex gap-[3px]" aria-hidden="true">
         {Array.from({ length: PUZZLES_PER_DAY }, (_, i) => (
-          <span key={i} className={`h-3 w-1.5 rounded-sm ${i < solved ? "bg-accent" : "bg-line-2"}`} />
+          <span
+            key={i}
+            className={`h-3.5 w-2 rounded-[3px] ${i < solved ? "border-[1.5px] border-edge" : "bg-line-2"}`}
+            style={i < solved ? { background: SLOTS[i].color } : undefined}
+          />
         ))}
       </span>
-      <span className="text-xs font-medium text-ink-2 tabular" aria-hidden="true">
+      <span className="tabular font-mono text-xs font-bold text-ink-2" aria-hidden="true">
         {solved}/{PUZZLES_PER_DAY}
       </span>
     </span>
@@ -363,14 +367,14 @@ function Pips({ solved }: { solved: number }) {
 
 function NoGamesYet() {
   return (
-    <div className="rounded-2xl border border-line bg-card px-6 py-14 text-center shadow-card">
-      <p className="font-display text-3xl text-ink">No games yet</p>
+    <div className="card px-6 py-14 text-center">
+      <p className="font-display text-3xl font-black tracking-tight text-ink">No games yet</p>
       <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-ink-2">
         Finish today&apos;s six puzzles to start your streak. Your stats and history will show up here.
       </p>
       <Link
         href="/"
-        className="mt-7 inline-flex h-11 items-center rounded-lg bg-ink px-5 text-sm font-semibold text-paper hover:bg-ink/88"
+        className="btn btn-primary mt-7"
       >
         Play today&apos;s puzzles
       </Link>
@@ -381,12 +385,12 @@ function NoGamesYet() {
 function StatsSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading stats" className="space-y-10">
-      <div className="grid grid-cols-2 gap-px sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="h-28 animate-pulse bg-paper-2" />
+          <div key={i} className="h-28 animate-pulse rounded-[1.25rem] bg-paper-2" />
         ))}
       </div>
-      <div className="h-48 animate-pulse rounded-xl bg-paper-2" />
+      <div className="h-48 animate-pulse rounded-[1.25rem] bg-paper-2" />
     </div>
   );
 }
