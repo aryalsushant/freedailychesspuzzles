@@ -140,3 +140,16 @@ export function hubForTheme(key: string): ThemeHub | undefined {
 export function hubBySlug(slug: string): ThemeHub | undefined {
   return THEME_HUBS.find((h) => h.slug === slug);
 }
+
+/** URL slug for a theme key: mateIn2 -> "mate-in-2", xRayAttack -> "x-ray-attack". */
+export function slugForTheme(key: string): string {
+  return key
+    .replace(/([a-z])([A-Z0-9])/g, "$1-$2")
+    .replace(/([0-9])([A-Za-z])/g, "$1-$2")
+    .toLowerCase();
+}
+
+/** Motif theme key for a slug, if it is a known, non-meta Lichess theme. */
+export function themeForSlug(slug: string): string | undefined {
+  return Object.keys(THEME_LABELS).find((k) => !META.has(k) && slugForTheme(k) === slug);
+}
