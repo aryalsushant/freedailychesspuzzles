@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Breadcrumbs } from "./breadcrumbs";
-import { PageHeader } from "./archive/page-header";
 
 /** Where support, feedback and privacy requests go. */
 export const CONTACT_EMAIL = "hello@freedailychesspuzzles.com";
@@ -9,7 +8,6 @@ export const CONTACT_EMAIL = "hello@freedailychesspuzzles.com";
 export function ContentPage({
   path,
   crumb,
-  eyebrow,
   title,
   dek,
   toc,
@@ -26,36 +24,22 @@ export function ContentPage({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <Breadcrumbs
         items={[
           { name: "Home", href: "/" },
           { name: crumb, href: path },
         ]}
       />
-      <div className="mt-6">
-        <PageHeader eyebrow={eyebrow} title={title}>
-          {dek}
-        </PageHeader>
-        {updated && (
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-paper-2 px-3 py-1 text-sm font-semibold text-ink-2">
-            Last updated {updated}
-          </p>
-        )}
-      </div>
-
-      <div className={`mt-10 grid gap-8 ${toc ? "lg:grid-cols-[14rem_minmax(0,46rem)] lg:gap-10" : ""}`}>
+      <div className={`mt-10 grid gap-8 ${toc ? "lg:grid-cols-[15rem_minmax(0,46rem)] lg:gap-10" : ""}`}>
         {toc && (
-          <nav aria-label="On this page" className="hidden lg:block">
-            <div className="card sticky top-24 p-3">
-              <p className="label px-2 pb-1 pt-1">On this page</p>
-              <ol className="space-y-0.5 text-sm">
+          <nav aria-label="Contents" className="hidden lg:block">
+            <div className="panel sticky top-28 px-3 pb-4 pt-9">
+              <p className="plaque !text-base">Contents</p>
+              <ol className="space-y-2.5">
                 {toc.map((t) => (
                   <li key={t.id}>
-                    <a
-                      href={`#${t.id}`}
-                      className="block rounded-md px-2.5 py-1.5 font-semibold text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
-                    >
+                    <a href={`#${t.id}`} className="btn btn-sm w-full justify-start px-3 text-[0.8rem]">
                       {t.label}
                     </a>
                   </li>
@@ -64,9 +48,16 @@ export function ContentPage({
             </div>
           </nav>
         )}
-        <div className="card prose-paper max-w-[46rem] px-5 py-3 text-[1.05rem] sm:px-10 sm:py-6 [&_h2]:scroll-mt-24 [&>h2:first-child]:!mt-3">
-          {children}
-        </div>
+        <article className="panel max-w-[46rem] px-5 pb-6 pt-12 sm:px-10">
+          <h1 className="plaque !text-xl sm:!text-2xl">{title}</h1>
+          {(dek || updated) && (
+            <div className="mb-2 text-center">
+              {dek && <div className="text-[1.05rem] leading-relaxed text-ink-2 text-pretty">{dek}</div>}
+              {updated && <p className="chip mt-3">Updated {updated}</p>}
+            </div>
+          )}
+          <div className="prose-paper text-[1.05rem] [&_h2]:scroll-mt-28 [&>h2:first-child]:!mt-3">{children}</div>
+        </article>
       </div>
     </div>
   );

@@ -16,7 +16,7 @@ export default function TermsPage() {
       eyebrow="Policies"
       title="Terms of use"
       updated="December 3, 2026"
-      dek={<p>Short and in plain language. By using the site you agree to these terms.</p>}
+      dek={<p>By using the site you agree to these terms.</p>}
     >
       <h2>The service</h2>
       <p>
@@ -41,20 +41,18 @@ export default function TermsPage() {
 
       <h2>Fair play</h2>
       <p>
-        The leaderboard only means something if everyone solves the puzzles themselves. While solving today&rsquo;s
-        set, please don&rsquo;t use chess engines, analysis boards, other people or any tool that finds moves for you,
-        and don&rsquo;t try to get around the clock, the move checks or other limits of the game.
+        While solving today&rsquo;s set, don&rsquo;t use chess engines, analysis boards, other people or any tool that
+        finds moves for you, and don&rsquo;t try to get around the clock, the move checks or other limits of the game.
       </p>
       <p>
         We may remove results, hide accounts from leaderboards or close accounts that we reasonably believe are
-        cheating or abusing the service. Practice in the archive is yours to use however you like.
+        cheating or abusing the service. In the archive you can use whatever help you like.
       </p>
 
       <h2>Acceptable use</h2>
       <p>
         Don&rsquo;t attack, overload or scrape the service in ways that degrade it for others, and don&rsquo;t use it
-        for anything unlawful. Reasonable personal use, such as sharing your results or linking to a puzzle, is very
-        welcome.
+        for anything unlawful. Sharing your results and linking to puzzles is fine.
       </p>
 
       <h2>Content and licences</h2>
@@ -75,8 +73,7 @@ export default function TermsPage() {
 
       <h2>No warranty</h2>
       <p>
-        We work hard to keep the site running and the puzzles correct, but the service is provided &ldquo;as
-        is&rdquo;, without warranties of any kind. There may be downtime, bugs or puzzles we later fix. To the extent
+        The service is provided &ldquo;as is&rdquo;, without warranties of any kind. There may be downtime, bugs or puzzles we later fix. To the extent
         the law allows, we aren&rsquo;t liable for indirect or consequential losses arising from your use of the site,
         and our total liability is limited to the amount you paid us, which is zero.
       </p>

@@ -19,10 +19,10 @@ export function PageHeader({
       {eyebrow && typeof eyebrow !== "string" && (
         <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted">{eyebrow}</div>
       )}
-      <h1 className="font-display text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem] text-balance">
+      <h1 className="font-display text-[2.4rem] leading-tight text-ink [text-shadow:0_3px_0_var(--ui-inner)] sm:text-[3rem] text-balance">
         {title}
       </h1>
-      {children && <div className="mt-3 text-[1.05rem] leading-relaxed text-ink-2 text-pretty">{children}</div>}
+      {children && <div className="mt-2 text-base leading-relaxed text-ink-2 text-pretty">{children}</div>}
     </header>
   );
 }
