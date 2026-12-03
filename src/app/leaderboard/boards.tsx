@@ -57,37 +57,74 @@ export function DailyBoard({
   empty?: React.ReactNode;
 }) {
   const rows = useRows(initialRows, () => api.leaderboard(day), live);
-  const { profile } = useAuth();
-  const [country, setCountry] = useState("");
-  const [countryRows, setCountryRows] = useState<LeaderboardRow[] | null>(null);
+  const { profile, isAnonymous } = useAuth();
+  const canFollow = !isAnonymous && Boolean(profile?.username);
+  // "" is everyone, FOLLOWING is the viewer plus the players they follow,
+  // anything else is a country code.
+  const [filter, setFilter] = useState("");
+  const [filteredRows, setFilteredRows] = useState<LeaderboardRow[] | null>(null);
+  // Follow toggles show at once; the server copy catches up on the next fetch.
+  const [follows, setFollows] = useState<Record<string, boolean>>({});
+  const [followError, setFollowError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!country) return;
+    if (!filter) return;
     let alive = true;
-    api.leaderboard(day, 100, country).then(
-      (r) => alive && setCountryRows(r),
-      () => alive && setCountryRows([]),
+    const load =
+      filter === FOLLOWING ? api.leaderboard(day, 100, null, "following") : api.leaderboard(day, 100, filter);
+    load.then(
+      (r) => alive && setFilteredRows(r),
+      () => alive && setFilteredRows([]),
     );
     return () => {
       alive = false;
     };
-  }, [country, day]);
+  }, [filter, day]);
 
-  const shown = country ? countryRows : rows;
+  const toggleFollow = async (row: LeaderboardRow) => {
+    const next = !(follows[row.username] ?? row.following);
+    setFollowError(null);
+    setFollows((f) => ({ ...f, [row.username]: next }));
+    try {
+      await (next ? api.follow(row.username) : api.unfollow(row.username));
+    } catch (e) {
+      setFollows((f) => ({ ...f, [row.username]: !next }));
+      setFollowError(e instanceof Error ? e.message : "Couldn't update who you follow.");
+    }
+  };
+
+  const base = filter ? filteredRows : rows;
+  const shown = base?.map((r) => (r.username in follows ? { ...r, following: follows[r.username] } : r)) ?? null;
+  const country = filter && filter !== FOLLOWING ? filter : "";
   return (
     <div className="space-y-3">
-      <CountryFilter value={country} mine={profile?.country ?? null} onChange={(c) => {
-        setCountryRows(null);
-        setCountry(c);
-      }} />
+      <BoardFilter
+        value={filter}
+        mine={profile?.country ?? null}
+        canFollow={canFollow}
+        onChange={(v) => {
+          setFilteredRows(null);
+          setFilter(v);
+        }}
+      />
+      {followError && (
+        <p role="alert" className="text-sm font-semibold text-bad">
+          {followError}
+        </p>
+      )}
       {shown == null ? (
         <div className="card h-40 animate-pulse" aria-busy="true" />
       ) : (
         <LeaderboardTable
           rows={shown}
-          caption={`Leaderboard for ${formatLongDate(day)}${country ? `, ${countryName(country)}` : ""}`}
+          onFollow={canFollow ? toggleFollow : undefined}
+          caption={`Leaderboard for ${formatLongDate(day)}${
+            filter === FOLLOWING ? ", players you follow" : country ? `, ${countryName(country)}` : ""
+          }`}
           empty={
-            country ? (
+            filter === FOLLOWING ? (
+              <>Nobody you follow has finished this set yet. Tap Follow on anyone in the Everyone board to add them here.</>
+            ) : country ? (
               <>Nobody from {countryName(country)} has finished this set yet.</>
             ) : (
               empty ?? <>Nobody with an account has finished this set yet.</>
@@ -99,8 +136,20 @@ export function DailyBoard({
   );
 }
 
-/** All players, the viewer's own country in one tap, or any other country. */
-function CountryFilter({ value, mine, onChange }: { value: string; mine: string | null; onChange: (code: string) => void }) {
+const FOLLOWING = "@following";
+
+/** Everyone, the players you follow, your own country in one tap, or any other country. */
+function BoardFilter({
+  value,
+  mine,
+  canFollow,
+  onChange,
+}: {
+  value: string;
+  mine: string | null;
+  canFollow: boolean;
+  onChange: (value: string) => void;
+}) {
   const options = useMemo(() => countryOptions(), []);
   const pill = (on: boolean) =>
     `inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors ${
@@ -111,6 +160,11 @@ function CountryFilter({ value, mine, onChange }: { value: string; mine: string 
       <button type="button" className={pill(value === "")} aria-pressed={value === ""} onClick={() => onChange("")}>
         Everyone
       </button>
+      {canFollow && (
+        <button type="button" className={pill(value === FOLLOWING)} aria-pressed={value === FOLLOWING} onClick={() => onChange(FOLLOWING)}>
+          Following
+        </button>
+      )}
       {mine && (
         <button type="button" className={pill(value === mine)} aria-pressed={value === mine} onClick={() => onChange(mine)}>
           <span aria-hidden="true">{countryFlag(mine)}</span> {countryName(mine)}
@@ -121,7 +175,7 @@ function CountryFilter({ value, mine, onChange }: { value: string; mine: string 
       </label>
       <select
         id="country-filter"
-        value={value && value !== mine ? value : ""}
+        value={value && value !== mine && value !== FOLLOWING ? value : ""}
         onChange={(e) => onChange(e.target.value)}
         className="h-9 rounded-full border-2 border-edge bg-card px-3 text-sm font-semibold text-ink"
       >

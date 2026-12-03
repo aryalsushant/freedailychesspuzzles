@@ -16,6 +16,8 @@ interface LeaderboardTableProps {
   /** Shown when there are no rows. */
   empty?: React.ReactNode;
   className?: string;
+  /** When set, other players' rows get a Follow / Following toggle. */
+  onFollow?: (row: LeaderboardRow) => void;
 }
 
 // Sticky cells need an opaque background; this matches bg-accent/10 over the card.
@@ -43,6 +45,7 @@ export function LeaderboardTable({
   caption = "Daily leaderboard",
   empty,
   className = "",
+  onFollow,
 }: LeaderboardTableProps) {
   if (!rows.length) return <EmptyBoard>{empty ?? "No finishers yet."}</EmptyBoard>;
   const { top, pinned } = split(rows, limit);
@@ -75,7 +78,7 @@ export function LeaderboardTable({
         </thead>
         <tbody>
           {top.map((r) => (
-            <DailyRow key={`${r.rank}-${r.username}`} row={r} compact={compact} h={h} />
+            <DailyRow key={`${r.rank}-${r.username}`} row={r} compact={compact} h={h} onFollow={onFollow} />
           ))}
         </tbody>
         {pinned && (
@@ -91,7 +94,19 @@ export function LeaderboardTable({
   );
 }
 
-function DailyRow({ row, compact, h, sticky }: { row: LeaderboardRow; compact: boolean; h: string; sticky?: boolean }) {
+function DailyRow({
+  row,
+  compact,
+  h,
+  sticky,
+  onFollow,
+}: {
+  row: LeaderboardRow;
+  compact: boolean;
+  h: string;
+  sticky?: boolean;
+  onFollow?: (row: LeaderboardRow) => void;
+}) {
   const parts = penaltyParts(row);
   const pen = penaltyMs(parts);
   const desc = describePenalties(parts);
@@ -104,7 +119,10 @@ function DailyRow({ row, compact, h, sticky }: { row: LeaderboardRow; compact: b
         <Rank n={row.rank} />
       </td>
       <td className={`${cell} min-w-0 px-2`}>
-        <Player username={row.username} country={row.country} streak={row.streak} me={me} />
+        <span className="flex min-w-0 items-center gap-2">
+          <Player username={row.username} country={row.country} streak={row.streak} me={me} />
+          {onFollow && !me && <FollowButton row={row} onFollow={onFollow} />}
+        </span>
         {!compact && desc && (
           <p className="mt-0.5 pl-7 text-xs text-muted sm:hidden" title={explainPenalties(parts)}>
             {desc}
@@ -132,6 +150,23 @@ function DailyRow({ row, compact, h, sticky }: { row: LeaderboardRow; compact: b
         {formatClock(row.total_ms)}
       </td>
     </tr>
+  );
+}
+
+function FollowButton({ row, onFollow }: { row: LeaderboardRow; onFollow: (row: LeaderboardRow) => void }) {
+  const on = Boolean(row.following);
+  return (
+    <button
+      type="button"
+      onClick={() => onFollow(row)}
+      aria-pressed={on}
+      aria-label={`${on ? "Unfollow" : "Follow"} ${row.username}`}
+      className={`ml-auto h-7 shrink-0 rounded-full border-2 border-edge px-2.5 text-xs font-bold transition-colors ${
+        on ? "bg-ink text-paper" : "bg-card text-ink hover:bg-paper-2"
+      }`}
+    >
+      {on ? "Following" : "Follow"}
+    </button>
   );
 }
 

@@ -36,9 +36,9 @@ Working list for the build. Tick items as PRs merge.
 - [x] Shared date formatters; leaderboard is 100 on mobile once caches are warm (PR #65)
 - [x] Leaderboard end-to-end tests: tabs, country filter, permalink and 404 (PR #67)
 - [x] CI e2e runs in the Playwright image: job about 2 min, no browser or apt install; a unit test keeps the image tag in step (PR #69)
+- [x] Friends leaderboard: follow players from any daily board, plus a Following filter (PR #71)
 
 ## Next
-- [ ] Friends leaderboard. Plan: a `follows (follower, followee)` table with RLS limited to the follower's own rows; `follow(username)` and `unfollow(username)` RPCs (accounts only, not guests); `get_leaderboard(p_scope => 'following')` ranks you plus the people you follow; a "Following" pill next to Everyone and your country; a follow button on leaderboard rows
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
