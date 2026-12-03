@@ -31,9 +31,11 @@ Working list for the build. Tick items as PRs merge.
 - [x] Country leaderboards; fixed country-name table removes a hydration mismatch (PR #57)
 - [x] Leaderboard boards stream behind a static shell (PR #59)
 - [x] One fewer serial auth request and one fewer profile request per visit (PR #60)
+- [x] Home page mobile performance 82-95 to 100: the audio graph is no longer built during page load (PR #62)
+- [x] Archive calendar contrast in dark mode (PR #63)
 
 ## Next
-- [ ] Performance: production home is 82 to 95 (FCP and LCP 1.1 s, CLS 0). The only weak metric is TBT, from one 690 ms task (React rendering on Lighthouse's 4x-throttled CPU) when today's puzzle opens. Next step: profile that render with a production trace before changing anything.
+- [ ] Leaderboard TBT is 200 ms on mobile (score 97). Profile it the same way as the home page: build with `productionBrowserSourceMaps`, take a 4x-throttled CPU profile and map it to source
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
