@@ -8,7 +8,6 @@ export const contentType = "image/png";
 export default async function Image() {
   const page = await getDayPage(await currentDay());
   return renderSetCard(page.status === "ok" ? page.set : null, {
-    kicker: "Free · Every day at 00:00 UTC",
-    headline: "Six new chess puzzles every day",
+    headline: "Daily Chess Puzzles",
   });
 }

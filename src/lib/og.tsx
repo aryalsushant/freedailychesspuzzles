@@ -10,15 +10,19 @@ import type { DailySet } from "./types";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-/** The "game night" palette, light theme. Keep in sync with globals.css. */
+/** Share-image palette, light theme. Keep in sync with globals.css. */
 export const OG = {
-  paper: "#eef1f8",
-  card: "#ffffff",
-  ink: "#14152b",
-  ink2: "#393d5e",
-  muted: "#5a5f7a",
+  paper: "#ffffff",
+  line: "#d3d6da",
+  ink: "#121213",
+  ink2: "#3a3a3c",
+  muted: "#646468",
+  good: "#538d4e",
+  warn: "#c9b458",
+  grey: "#878a8c",
   brand: "#ff5a1f",
-  sun: "#ffc83d",
+  // the board, logo and footer keep the original look
+  edge: "#14152b",
   frame: "#14152b",
   frameCoord: "#9aa6dc",
   light: "#e6eaf6",
@@ -29,21 +33,21 @@ export const OG = {
   levels: ["#3ddc97", "#4cc9f0", "#ffc83d", "#ff8a3d", "#ff4d8d", "#2347ff"],
 };
 
-type Weight = 700 | 800 | 900;
-let fonts: Promise<{ name: string; data: Buffer; weight: Weight; style: "normal" }[]> | null = null;
+type Font = { name: string; data: Buffer; weight: 400 | 600 | 700 | 800; style: "normal" };
+let fonts: Promise<Font[]> | null = null;
 
+/** Libre Franklin for text, Zilla Slab for titles, Gabarito for the wordmark, as on the site. */
 function loadFonts() {
   if (!fonts) {
     const dir = join(process.cwd(), "assets/fonts");
-    const weights: [string, Weight][] = [
-      ["Gabarito-Bold.ttf", 700],
-      ["Gabarito-ExtraBold.ttf", 800],
-      ["Gabarito-Black.ttf", 900],
+    const files: [string, string, Font["weight"]][] = [
+      ["LibreFranklin-Regular.woff", "Libre Franklin", 400],
+      ["LibreFranklin-SemiBold.woff", "Libre Franklin", 600],
+      ["ZillaSlab-Bold.woff", "Zilla Slab", 700],
+      ["Gabarito-ExtraBold.ttf", "Gabarito", 800],
     ];
-    fonts = Promise.all(weights.map(([file]) => readFile(join(dir, file))))
-      .then((data) =>
-        data.map((d, i) => ({ name: "Gabarito", data: d, weight: weights[i][1], style: "normal" as const })),
-      )
+    fonts = Promise.all(files.map(([file]) => readFile(join(dir, file))))
+      .then((data) => data.map((d, i) => ({ name: files[i][1], data: d, weight: files[i][2], style: "normal" as const })))
       .catch(() => []);
   }
   return fonts;
@@ -59,7 +63,7 @@ const pieceSrc = (code: string) => svgSrc(PIECE_SVG[code]);
 
 /** The logo mark (see components/logo.tsx) as an SVG string. */
 export function logoMarkSvg(size: number) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${size}" height="${size}"><rect x="2" y="4" width="34" height="34" rx="9" fill="${OG.ink}"/><rect x="2" y="2" width="34" height="34" rx="9" fill="${OG.brand}" stroke="${OG.ink}" stroke-width="2.5"/><rect x="9" y="9" width="9" height="9" rx="2" fill="#fff"/><rect x="20" y="20" width="9" height="9" rx="2" fill="#fff"/><rect x="20" y="9" width="9" height="9" rx="2" fill="${OG.ink}" opacity="0.9"/><rect x="9" y="20" width="9" height="9" rx="2" fill="${OG.ink}" opacity="0.9"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${size}" height="${size}"><rect x="2" y="4" width="34" height="34" rx="9" fill="${OG.edge}"/><rect x="2" y="2" width="34" height="34" rx="9" fill="${OG.brand}" stroke="${OG.edge}" stroke-width="2.5"/><rect x="9" y="9" width="9" height="9" rx="2" fill="#fff"/><rect x="20" y="20" width="9" height="9" rx="2" fill="#fff"/><rect x="20" y="9" width="9" height="9" rx="2" fill="${OG.edge}" opacity="0.9"/><rect x="9" y="20" width="9" height="9" rx="2" fill="${OG.edge}" opacity="0.9"/></svg>`;
 }
 
 /** A position in the ink tray, coordinates on the frame, like the site's board. */
@@ -82,7 +86,7 @@ function Board({ fen, lastMove, size }: { fen: string; lastMove?: string; size: 
   const hl = new Set(lastMove ? [lastMove.slice(0, 2), lastMove.slice(2, 4)] : []);
   const rows = Array.from({ length: 8 }, (_, i) => (flip ? 7 - i : i)); // index into grid (0 = rank 8)
   const cols = Array.from({ length: 8 }, (_, i) => (flip ? 7 - i : i));
-  const coord = { display: "flex", alignItems: "center", justifyContent: "center", color: OG.frameCoord, fontSize: 15, fontWeight: 800 } as const;
+  const coord = { display: "flex", alignItems: "center", justifyContent: "center", color: OG.frameCoord, fontSize: 15, fontWeight: 600 } as const;
 
   return (
     <div
@@ -94,8 +98,8 @@ function Board({ fen, lastMove, size }: { fen: string; lastMove?: string; size: 
         padding: pad,
         borderRadius: 30,
         background: OG.frame,
-        border: `3px solid ${OG.ink}`,
-        boxShadow: `10px 10px 0 ${OG.ink}`,
+        border: `3px solid ${OG.edge}`,
+        boxShadow: `10px 10px 0 ${OG.edge}`,
       }}
     >
       <div
@@ -150,108 +154,76 @@ function Board({ fen, lastMove, size }: { fen: string; lastMove?: string; size: 
   );
 }
 
+function Wordmark() {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={svgSrc(logoMarkSvg(44))} width={44} height={44} alt="" />
+      <div style={{ display: "flex", fontFamily: "Gabarito", fontSize: 30, fontWeight: 800, letterSpacing: -1 }}>
+        <span>freedaily</span>
+        <span style={{ color: OG.brand }}>chess</span>
+        <span>puzzles</span>
+      </div>
+    </div>
+  );
+}
+
+const frame = {
+  display: "flex",
+  width: "100%",
+  height: "100%",
+  background: OG.paper,
+  color: OG.ink,
+  fontFamily: "Libre Franklin",
+  padding: "56px 64px",
+  gap: 56,
+  alignItems: "center",
+} as const;
+
 /**
- * The share card: headline and date on the left, the set's first puzzle on the
- * right (position after the setup move, never the solution).
+ * The share card: title and date on the left, the set's first puzzle on the
+ * right (position after the setup move, never the solution). Today's
+ * positions are hidden until played, so today's card shows a stock opening.
  */
 export async function renderSetCard(set: DailySet | null, opts: { headline: string; kicker?: string }) {
   const p = set?.puzzles[0];
   const pos = p?.fen && p.setup ? puzzlePosition(p.fen, p.setup) : null;
-  const boardSize = 500;
-  const chip = {
-    display: "flex",
-    alignItems: "center",
-    height: 44,
-    padding: "0 18px",
-    borderRadius: 22,
-    border: `3px solid ${OG.ink}`,
-    fontSize: 22,
-    fontWeight: 800,
-  } as const;
 
   return new ImageResponse(
     (
-      <div
-        style={{
-          display: "flex",
-          width: "100%",
-          height: "100%",
-          background: OG.paper,
-          color: OG.ink,
-          fontFamily: "Gabarito",
-          padding: "56px 64px 56px 60px",
-          gap: 56,
-          alignItems: "center",
-        }}
-      >
+      <div style={frame}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, height: "100%", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={svgSrc(logoMarkSvg(48))} width={48} height={48} alt="" />
-            <div style={{ display: "flex", fontSize: 32, fontWeight: 800, letterSpacing: -1 }}>
-              <span>freedaily</span>
-              <span style={{ color: OG.brand }}>chess</span>
-              <span>puzzles</span>
-            </div>
-          </div>
+          <Wordmark />
 
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              {set && <div style={{ ...chip, background: OG.sun }}>No. {set.number}</div>}
-              {opts.kicker && <div style={{ ...chip, background: OG.card }}>{opts.kicker}</div>}
-            </div>
-            <div
-              style={{
-                display: "flex",
-                marginTop: 22,
-                fontSize: 72,
-                fontWeight: 900,
-                lineHeight: 0.95,
-                letterSpacing: -2.5,
-              }}
-            >
+            {(set || opts.kicker) && (
+              <div style={{ display: "flex", fontSize: 26, fontWeight: 600, color: OG.muted }}>
+                {[set && `No. ${set.number}`, opts.kicker].filter(Boolean).join(" · ")}
+              </div>
+            )}
+            <div style={{ display: "flex", marginTop: 14, fontFamily: "Zilla Slab", fontSize: 72, fontWeight: 700, lineHeight: 1 }}>
               {opts.headline}
             </div>
             {set && (
-              <div style={{ display: "flex", marginTop: 20, fontSize: 28, fontWeight: 700, color: OG.ink2 }}>
-                {formatLongDate(set.day)}
-              </div>
+              <div style={{ display: "flex", marginTop: 18, fontSize: 30, color: OG.ink2 }}>{formatLongDate(set.day)}</div>
             )}
           </div>
 
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div style={{ display: "flex", gap: 6 }}>
-              {OG.levels.map((c, i) => (
-                <div
-                  key={c}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: 34,
-                    height: 34,
-                    borderRadius: 9,
-                    border: `3px solid ${OG.ink}`,
-                    background: c,
-                    color: i === 5 ? "#fff" : OG.ink,
-                    fontSize: 17,
-                    fontWeight: 900,
-                    boxShadow: `0 3px 0 ${OG.ink}`,
-                  }}
-                >
-                  {String(i + 1)}
-                </div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", gap: 10 }}>
+              {OG.levels.map((c) => (
+                <div key={c} style={{ display: "flex", width: 16, height: 16, borderRadius: 8, background: c }} />
               ))}
             </div>
-            <div style={{ display: "flex", fontSize: 21, fontWeight: 800, color: OG.ink2 }}>{SITE.domain}</div>
+            <div style={{ display: "flex", fontSize: 22, fontWeight: 600, color: OG.muted }}>{SITE.domain}</div>
           </div>
         </div>
 
-        {pos ? (
-          <Board fen={pos.fen} lastMove={pos.lastMove} size={boardSize} />
-        ) : (
-          <Board fen="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3" size={boardSize} />
-        )}
+        <Board
+          fen={pos?.fen ?? "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"}
+          lastMove={pos?.lastMove}
+          size={500}
+        />
       </div>
     ),
     { ...OG_SIZE, fonts: await loadFonts() },
@@ -264,22 +236,19 @@ const ICON = {
   dash: '<path d="M7 12h10" />',
 };
 const iconSvg = (path: string, color: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
 
-const ogChip = {
-  display: "flex",
-  alignItems: "center",
-  height: 44,
-  padding: "0 18px",
-  borderRadius: 22,
-  border: `3px solid ${OG.ink}`,
-  fontSize: 22,
-  fontWeight: 800,
+/** Tile colours, as in the player: green solved, yellow with help, grey shown, blank not played. */
+const TILE = {
+  clean: { bg: OG.good, fg: "#ffffff", icon: ICON.check },
+  assisted: { bg: OG.warn, fg: "#ffffff", icon: ICON.check },
+  failed: { bg: OG.grey, fg: "#ffffff", icon: ICON.cross },
+  open: { bg: OG.paper, fg: OG.grey, icon: ICON.dash },
 } as const;
 
 /**
  * The card behind a shared result link: score, time and the six outcome
- * tiles in the level colours. Spoiler-free, like the text grid.
+ * tiles. Spoiler-free, like the text grid.
  */
 export async function renderResultCard(r: {
   number: number;
@@ -289,95 +258,56 @@ export async function renderResultCard(r: {
   streak: number | null;
 }) {
   const solved = r.outcomes.filter((o) => o === "clean" || o === "assisted").length;
-  const flawless = r.outcomes.every((o) => o === "clean");
   const s = r.seconds;
   const mm = String(Math.floor(s / 60) % 60).padStart(s >= 3600 ? 2 : 1, "0");
   const time = `${s >= 3600 ? `${Math.floor(s / 3600)}:` : ""}${mm}:${String(s % 60).padStart(2, "0")}`;
-  const tile = 150;
+  const tile = 132;
 
   return new ImageResponse(
     (
-      <div
-        style={{
-          display: "flex",
-          width: "100%",
-          height: "100%",
-          background: OG.paper,
-          color: OG.ink,
-          fontFamily: "Gabarito",
-          padding: "56px 64px",
-          gap: 56,
-          alignItems: "center",
-        }}
-      >
+      <div style={frame}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, height: "100%", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={svgSrc(logoMarkSvg(48))} width={48} height={48} alt="" />
-            <div style={{ display: "flex", fontSize: 32, fontWeight: 800, letterSpacing: -1 }}>
-              <span>freedaily</span>
-              <span style={{ color: OG.brand }}>chess</span>
-              <span>puzzles</span>
-            </div>
-          </div>
+          <Wordmark />
 
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", gap: 12 }}>
-              <div style={{ ...ogChip, background: OG.sun }}>No. {r.number}</div>
-              {r.streak ? <div style={{ ...ogChip, background: OG.card }}>{r.streak}-day streak</div> : null}
+            <div style={{ display: "flex", fontSize: 26, fontWeight: 600, color: OG.muted }}>
+              No. {r.number} · {formatLongDate(r.day)}
             </div>
-            <div style={{ display: "flex", marginTop: 22, fontSize: 96, fontWeight: 900, lineHeight: 0.9, letterSpacing: -3 }}>
-              {flawless ? "Flawless" : `${solved} / 6 solved`}
+            <div style={{ display: "flex", marginTop: 14, fontFamily: "Zilla Slab", fontSize: 88, fontWeight: 700, lineHeight: 1 }}>
+              {`${solved} of 6 solved`}
             </div>
-            <div style={{ display: "flex", marginTop: 18, fontSize: 64, fontWeight: 800, color: OG.ink2, letterSpacing: -1 }}>
-              {time}
-            </div>
-            <div style={{ display: "flex", marginTop: 14, fontSize: 26, fontWeight: 700, color: OG.muted }}>
-              {formatLongDate(r.day)}
+            <div style={{ display: "flex", alignItems: "baseline", gap: 28, marginTop: 18 }}>
+              <div style={{ display: "flex", fontSize: 60, fontWeight: 600 }}>{time}</div>
+              {r.streak ? (
+                <div style={{ display: "flex", fontSize: 28, color: OG.ink2 }}>{`Streak: ${r.streak} days`}</div>
+              ) : null}
             </div>
           </div>
 
-          <div style={{ display: "flex", fontSize: 24, fontWeight: 800, color: OG.ink2 }}>Can you beat it? {SITE.domain}</div>
+          <div style={{ display: "flex", fontSize: 22, fontWeight: 600, color: OG.muted }}>{SITE.domain}</div>
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", width: tile * 2 + 24, gap: 24 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", width: tile * 2 + 16, gap: 16 }}>
           {r.outcomes.map((o, i) => {
-            const bg = o === "failed" ? "#e5364b" : o === "open" ? OG.card : OG.levels[i];
-            const fg = o === "failed" || (i === 5 && o !== "open") ? "#ffffff" : OG.ink;
-            const icon = o === "failed" ? ICON.cross : o === "open" ? ICON.dash : ICON.check;
+            const t = TILE[o];
             return (
               <div
                 key={i}
                 style={{
                   display: "flex",
-                  position: "relative",
+                  flexDirection: "column",
                   alignItems: "center",
                   justifyContent: "center",
                   width: tile,
-                  height: Math.round(tile * 0.62),
-                  borderRadius: 22,
-                  border: `4px solid ${OG.ink}`,
-                  background: bg,
-                  boxShadow: `0 6px 0 ${OG.ink}`,
+                  height: tile,
+                  borderRadius: 10,
+                  background: t.bg,
+                  border: o === "open" ? `3px solid ${OG.line}` : "none",
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={svgSrc(iconSvg(icon, fg))} width={52} height={52} alt="" />
-                {o === "assisted" ? (
-                  <div
-                    style={{
-                      display: "flex",
-                      position: "absolute",
-                      top: -12,
-                      right: -12,
-                      width: 30,
-                      height: 30,
-                      borderRadius: 15,
-                      border: `4px solid ${OG.ink}`,
-                      background: OG.sun,
-                    }}
-                  />
-                ) : null}
+                <img src={svgSrc(iconSvg(t.icon, t.fg))} width={56} height={56} alt="" />
+                <div style={{ display: "flex", marginTop: 6, width: 40, height: 6, borderRadius: 3, background: OG.levels[i] }} />
               </div>
             );
           })}
