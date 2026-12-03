@@ -28,8 +28,10 @@ Working list for the build. Tick items as PRs merge.
 - [x] Step through a finished puzzle's line, with arrow keys (PR #51)
 - [x] Result cards: shared links go to /s/<code> with a per-result preview image (PR #53)
 - [x] Board colour schemes: periwinkle, sea, rose, slate (PR #55)
+- [x] Country leaderboards; fixed country-name table removes a hydration mismatch (PR #57)
 
 ## Next
+- [ ] Dev warning on /leaderboard: the 60-second board cache counts as dynamic during prerender ("URL data outside Suspense"). Wrap the boards in Suspense with a skeleton, or set `instant = false`
 - [ ] Performance, if needed: the remaining cost is hydrating the board and chess.js on a throttled mobile CPU. Options are rendering the first position as static SVG until the first interaction, or moving legal-move generation off the main thread. Measure on production (home is 86) before choosing.
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
