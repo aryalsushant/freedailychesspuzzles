@@ -13,15 +13,20 @@ Working list for the build. Tick items as PRs merge.
 - [x] Unit tests (26) and CI on every PR (#12 #13, PR #31)
 - [x] Deployed to Vercel, freedailychesspuzzles.com live with HTTPS, Supabase site URL set
 
-## In progress
-- [ ] Restyle every remaining page to the new identity (archive, leaderboard, account, stats, content, footer, OG images)
+- [x] Every page restyled to the new identity, OG images and icons too (PRs #32 #36 #38 #40 #42)
+- [x] Midnight rollover guard and banner; stale sessions for deleted users recover (PR #34)
+- [x] Type-your-move input for keyboard and screen-reader players (PR #35)
+- [x] Security: alternative mates verified server-side (PR #37); today's schedule row hidden (PR #39)
+- [x] Playwright e2e in CI, desktop and mobile (PR #41)
 
 ## Next
-- [ ] Playwright e2e: solve today's set in practice mode
-- [ ] Polish: keyboard move input, midnight rollover while playing, Lighthouse pass
-- [ ] Review pass: code review of every area, security review of RPCs
+- [ ] Lighthouse pass on home and a day page (performance, accessibility)
+- [ ] Code review pass over social components and account flows
+- [ ] Profiles table: hide rows without a username from the public API
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
-- [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited)
+- [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
+- [ ] Google Search Console: verify domain and submit sitemap, needs owner's Google account
+- [ ] Contact mailbox hello@freedailychesspuzzles.com (used on about/privacy/terms) must exist
 
 ## Later ideas
 - Move-by-move review of finished puzzles
