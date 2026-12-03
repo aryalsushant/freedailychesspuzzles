@@ -126,4 +126,6 @@ export type AdminOverview = {
   };
   daily: AdminDay[];
   weekly: { week: string; started: number; finished: number; players: number }[];
+  /** Per puzzle (0-5) over the same window. Missing from older servers. */
+  puzzles?: { idx: number; opened: number; solved: number; revealed: number; hinted: number; missed: number; median_ms: number | null }[];
 };

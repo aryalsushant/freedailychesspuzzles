@@ -112,6 +112,7 @@ export async function mockSupabase(page: Page, unmocked: string[], opts: MockOpt
           totals: { guests: 127, accounts: 3, usernames: 2, players: 98, started: 98, finished: 49, perfect: 4, repeat_players: 6, follows: 1, first_run: daily[1].day },
           daily,
           weekly: [{ week: daily[0].day, started: 98, finished: 49, players: 92 }],
+          puzzles: [98, 80, 66, 58, 51, 49].map((opened, idx) => ({ idx, opened, solved: opened - 3, revealed: 2, hinted: 5, missed: 20, median_ms: 20_000 + idx * 10_000 })),
         });
       }
       default:

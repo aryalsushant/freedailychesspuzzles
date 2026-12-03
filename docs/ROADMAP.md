@@ -57,6 +57,7 @@ Working list for the build. Tick items as PRs merge.
 ## Next
 - [x] Private site numbers page at /admin (players, finishes, sign-ups by day/week/all time; owner list in `public.admins`)
 - [x] Guest sessions start on Play, not page load; live-data e2e specs can no longer write to production
+- [x] /admin shows where players stop within the set (per-puzzle opens, solves, hints, median time)
 - [ ] Page views: turn on Vercel Web Analytics (owner), then add the script and update the privacy page
 - [ ] Owner: set up Resend for signup emails by following issue #87, then test the signup email round trip
 - [ ] Owner: decide where hello@freedailychesspuzzles.com forwards (issue #86)

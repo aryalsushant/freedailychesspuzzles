@@ -4,6 +4,7 @@ import Link from "next/link";
 import { api, type AdminDay, type AdminOverview } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatClock } from "@/lib/date";
+import { SLOTS } from "@/lib/site";
 
 type Load = { state: "loading" } | { state: "denied" } | { state: "error"; message: string } | { state: "ok"; data: AdminOverview };
 
@@ -118,6 +119,8 @@ function Overview({ data }: { data: AdminOverview }) {
         </div>
       </section>
 
+      {data.puzzles && data.puzzles.length > 0 && <DropOff rows={data.puzzles} />}
+
       <section className="panel px-4 pb-5 pt-10 sm:px-5">
         <h2 className="plaque">By day</h2>
         <div className="well max-h-[28rem] overflow-auto">
@@ -194,5 +197,60 @@ function Box({ label, v }: { label: string; v: number }) {
       <div className="label text-[0.7rem]">{label}</div>
       <div className="font-display tabular text-3xl text-ink">{v.toLocaleString("en-US")}</div>
     </div>
+  );
+}
+
+function DropOff({ rows }: { rows: NonNullable<AdminOverview["puzzles"]> }) {
+  const first = Math.max(1, rows[0]?.opened ?? 1);
+  return (
+    <section className="panel px-4 pb-5 pt-10 sm:px-5">
+      <h2 className="plaque">Where players stop</h2>
+      <ol className="space-y-2">
+        {rows.map((r) => {
+          const pct = Math.round((r.opened / first) * 100);
+          return (
+            <li key={r.idx} className="flex items-center gap-2.5 text-sm">
+              <span className="font-display w-4 text-lg text-ink">{r.idx + 1}</span>
+              <span className="meter h-6 flex-1">
+                <span className="meter-fill" style={{ width: `${Math.max(pct, 3)}%`, ["--fill" as string]: "var(--good)" }} />
+                <span className="font-display tabular absolute inset-y-0 right-2.5 flex items-center text-sm text-white [text-shadow:0_1.5px_0_rgb(0_0_0/0.4)]">
+                  {r.opened} ({pct}%)
+                </span>
+              </span>
+              <span className="hidden w-24 text-xs text-muted sm:block">{SLOTS[r.idx]?.label}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="well mt-4 overflow-x-auto">
+        <table className="w-full min-w-[30rem] text-sm">
+          <thead>
+            <tr className="label text-left text-[0.7rem]">
+              <th className="px-3 py-2">Puzzle</th>
+              <th className="px-2 py-2 text-right">Opened</th>
+              <th className="px-2 py-2 text-right">Solved</th>
+              <th className="px-2 py-2 text-right">Shown</th>
+              <th className="px-2 py-2 text-right">Hint</th>
+              <th className="px-2 py-2 text-right">Mistake</th>
+              <th className="px-3 py-2 text-right">Median</th>
+            </tr>
+          </thead>
+          <tbody className="tabular">
+            {rows.map((r) => (
+              <tr key={r.idx} className="border-t-2 border-ui-inner">
+                <td className="px-3 py-2 font-semibold text-ink">{r.idx + 1}</td>
+                <Num v={r.opened} />
+                <Num v={r.solved} />
+                <Num v={r.revealed} />
+                <Num v={r.hinted} />
+                <Num v={r.missed} />
+                <td className="px-3 py-2 text-right text-ink-2">{r.median_ms == null ? "–" : formatClock(r.median_ms)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-xs text-muted">Last 90 days. Bars are players who reached each puzzle, against puzzle 1.</p>
+    </section>
   );
 }
