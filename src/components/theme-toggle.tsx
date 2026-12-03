@@ -21,7 +21,7 @@ export function ThemeToggle() {
         document.documentElement.dataset.theme = next;
         localStorage.setItem("theme", next);
       }}
-      className="grid size-10 place-items-center rounded-full border-2 border-edge bg-card text-ink transition-transform hover:-translate-y-px"
+      className="grid size-10 place-items-center rounded-full border border-line bg-card text-ink transition-transform"
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
     >

@@ -118,9 +118,9 @@ function Overview({ profile, history }: { profile: Profile; history: HistoryRow[
 
 function Tile({ label, children, small, tint }: { label: string; children: React.ReactNode; small?: boolean; tint?: boolean }) {
   return (
-    <div className={`card px-4 py-4 sm:px-5 ${tint ? "bg-sun text-[#14152b]" : ""}`}>
+    <div className={`card px-4 py-4 sm:px-5 ${tint ? "bg-paper-2 text-ink" : ""}`}>
       <dt className={`label ${tint ? "!text-[#14152b]/75" : ""}`}>{label}</dt>
-      <dd className={`tabular mt-2 font-mono font-bold leading-none ${tint ? "" : "text-ink"} ${small ? "text-2xl" : "text-4xl sm:text-[2.6rem]"}`}>
+      <dd className={`tabular mt-2 font-bold leading-none ${tint ? "" : "text-ink"} ${small ? "text-2xl" : "text-4xl sm:text-[2.6rem]"}`}>
         {children}
       </dd>
     </div>
@@ -134,11 +134,11 @@ function Freezes({ held, streak }: { held: number; streak: number }) {
   return (
     <section aria-labelledby="freezes" className="card grid gap-5 p-5 sm:p-6 md:grid-cols-[12rem_1fr] md:gap-8">
       <div>
-        <h2 id="freezes" className="font-display text-xl font-extrabold text-ink">
+        <h2 id="freezes" className="font-display text-xl font-bold text-ink">
           Streak freezes
         </h2>
         <p className="mt-1 text-sm font-semibold text-muted">
-          <span className="tabular font-mono font-bold text-ink">{held}</span> of {MAX_FREEZES} held
+          <span className="tabular font-bold text-ink">{held}</span> of {MAX_FREEZES} held
         </p>
       </div>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
@@ -166,8 +166,8 @@ function Freezes({ held, streak }: { held: number; streak: number }) {
 function FreezeSlot({ filled }: { filled: boolean }) {
   return (
     <span
-      className={`grid size-12 place-items-center rounded-xl border-2 ${
-        filled ? "border-edge bg-lvl-2 text-[#14152b] shadow-[0_3px_0_var(--edge)]" : "border-line-2 bg-paper-2 text-line-2"
+      className={`grid size-12 place-items-center rounded-md border ${
+        filled ? "border-line bg-lvl-2 text-[#14152b]" : "border-line-2 bg-paper-2 text-line-2"
       }`}
     >
       <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -223,10 +223,10 @@ function Calendar({ history }: { history: HistoryRow[] }) {
   return (
     <section aria-labelledby="calendar">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="calendar" className="font-display text-xl font-extrabold text-ink">
+        <h2 id="calendar" className="font-display text-xl font-bold text-ink">
           Last six months
         </h2>
-        <p className="text-sm font-semibold text-muted"><span className="tabular font-mono font-bold text-ink">{played}</span> days played</p>
+        <p className="text-sm font-semibold text-muted"><span className="tabular font-bold text-ink">{played}</span> days played</p>
       </div>
       <div className="card mt-4 p-4 sm:p-5">
         <div className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${WEEKS}, minmax(0, 1fr))` }}>
@@ -285,13 +285,13 @@ function HistoryList({ history }: { history: HistoryRow[] }) {
   const rows = history.slice(0, shown);
   return (
     <section aria-labelledby="history">
-      <h2 id="history" className="font-display text-xl font-extrabold text-ink">
+      <h2 id="history" className="font-display text-xl font-bold text-ink">
         History
       </h2>
       <div className="card mt-4 overflow-hidden">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b-2 border-edge bg-paper-2 text-left text-[0.8rem] font-semibold text-muted">
+            <tr className="border-b border-line bg-paper-2 text-left text-[0.8rem] font-semibold text-muted">
               <th scope="col" className="px-4 py-3 font-semibold">
                 Day
               </th>
@@ -316,7 +316,7 @@ function HistoryList({ history }: { history: HistoryRow[] }) {
                     <Link href={`/puzzles/${h.day}`} className="font-semibold text-ink hover:text-accent">
                       {formatShortDate(h.day)}
                     </Link>
-                    <span className="tabular ml-2 font-mono text-xs font-bold text-muted">#{h.number}</span>
+                    <span className="tabular ml-2 text-xs font-bold text-muted">#{h.number}</span>
                   </td>
                   <td className="px-2 py-3">
                     <Pips solved={h.solved} />
@@ -324,7 +324,7 @@ function HistoryList({ history }: { history: HistoryRow[] }) {
                   <td className="hidden px-2 py-3 text-xs text-muted sm:table-cell" title={explainPenalties(p)}>
                     {pen ? `+${formatClock(pen)} · ${describePenalties(p)}` : "Clean"}
                   </td>
-                  <td className="tabular px-4 py-3 text-right font-mono font-bold text-ink">{formatClock(h.total_ms)}</td>
+                  <td className="tabular px-4 py-3 text-right font-bold text-ink">{formatClock(h.total_ms)}</td>
                 </tr>
               );
             })}
@@ -334,7 +334,7 @@ function HistoryList({ history }: { history: HistoryRow[] }) {
           <button
             type="button"
             onClick={() => setShown((s) => s + PAGE * 2)}
-            className="block w-full border-t-2 border-edge py-3 text-sm font-bold text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
+            className="block w-full border-t border-line py-3 text-sm font-bold text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
           >
             Show more
           </button>
@@ -351,12 +351,12 @@ function Pips({ solved }: { solved: number }) {
         {Array.from({ length: PUZZLES_PER_DAY }, (_, i) => (
           <span
             key={i}
-            className={`h-3.5 w-2 rounded-[3px] ${i < solved ? "border-[1.5px] border-edge" : "bg-line-2"}`}
+            className={`h-3.5 w-2 rounded-[3px] ${i < solved ? "border-[1.5px] border-line" : "bg-line-2"}`}
             style={i < solved ? { background: SLOTS[i].color } : undefined}
           />
         ))}
       </span>
-      <span className="tabular font-mono text-xs font-bold text-ink-2" aria-hidden="true">
+      <span className="tabular text-xs font-bold text-ink-2" aria-hidden="true">
         {solved}/{PUZZLES_PER_DAY}
       </span>
     </span>
@@ -368,7 +368,7 @@ function Pips({ solved }: { solved: number }) {
 function NoGamesYet() {
   return (
     <div className="card px-6 py-14 text-center">
-      <p className="font-display text-3xl font-black tracking-tight text-ink">No games yet</p>
+      <p className="font-display text-3xl font-bold tracking-tight text-ink">No games yet</p>
       <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-ink-2">
         Finish today&apos;s six puzzles to start your streak. Your stats and history will show up here.
       </p>
@@ -387,10 +387,10 @@ function StatsSkeleton() {
     <div aria-busy="true" aria-label="Loading stats" className="space-y-10">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="h-28 animate-pulse rounded-[1.25rem] bg-paper-2" />
+          <div key={i} className="h-28 animate-pulse rounded-lg bg-paper-2" />
         ))}
       </div>
-      <div className="h-48 animate-pulse rounded-[1.25rem] bg-paper-2" />
+      <div className="h-48 animate-pulse rounded-lg bg-paper-2" />
     </div>
   );
 }

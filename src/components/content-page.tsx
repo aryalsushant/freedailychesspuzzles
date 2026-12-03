@@ -54,7 +54,7 @@ export function ContentPage({
                   <li key={t.id}>
                     <a
                       href={`#${t.id}`}
-                      className="block rounded-xl px-2.5 py-1.5 font-semibold text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
+                      className="block rounded-md px-2.5 py-1.5 font-semibold text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
                     >
                       {t.label}
                     </a>

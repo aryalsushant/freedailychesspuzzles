@@ -10,7 +10,7 @@ export default async function Home() {
     return (
       <div className="mx-auto max-w-xl px-4 py-20">
         <div className="card p-8 text-center">
-          <h1 className="font-display text-4xl font-black leading-tight text-ink">Today&apos;s puzzles are on their way.</h1>
+          <h1 className="font-display text-4xl font-bold leading-tight text-ink">Today&apos;s puzzles are on their way.</h1>
           <p className="mt-3 text-ink-2">We couldn&apos;t load the set. Refresh in a moment, or play a past one.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/" prefetch={false} className="btn btn-primary">
@@ -32,10 +32,10 @@ export default async function Home() {
         heading={
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="chip bg-sun text-[#14152b]">No. {set.number}</span>
+              <span className="chip">No. {set.number}</span>
               <span className="text-sm font-semibold text-muted">{formatLongDate(set.day)}</span>
             </div>
-            <h1 className="mt-3 font-display text-[2.3rem] font-black leading-[0.95] tracking-tight text-ink">
+            <h1 className="mt-3 font-display text-[2.3rem] font-bold leading-[0.95] tracking-tight text-ink">
               Today&apos;s chess puzzles
             </h1>
             <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-2">

@@ -51,10 +51,10 @@ export default function ThemesPage() {
               <div>
                 <span
                   aria-hidden="true"
-                  className="mb-3 block h-2.5 w-12 rounded-full border-2 border-edge"
+                  className="mb-3 block h-2.5 w-12 rounded-full border border-line"
                   style={{ background: g.color }}
                 />
-                <h2 id={`g-${g.name}`} className="font-display text-3xl font-black leading-none tracking-tight text-ink">
+                <h2 id={`g-${g.name}`} className="font-display text-3xl font-bold leading-none tracking-tight text-ink">
                   {g.name}
                 </h2>
                 <p className="mt-2 text-sm text-muted">{g.dek}</p>
@@ -64,17 +64,17 @@ export default function ThemesPage() {
                   <li key={h.slug}>
                     <Link
                       href={`/themes/${h.slug}`}
-                      className="card group flex h-full items-start justify-between gap-4 p-4 transition-transform hover:-translate-y-0.5"
+                      className="card group flex h-full items-start justify-between gap-4 p-4 transition-transform"
                     >
                       <span>
-                        <span className="block font-display text-lg font-extrabold leading-tight text-ink group-hover:text-accent">
+                        <span className="block font-display text-lg font-bold leading-tight text-ink group-hover:text-accent">
                           {h.name}
                         </span>
                         <span className="mt-1 block text-sm leading-snug text-muted">{h.summary}</span>
                       </span>
                       <span
                         aria-hidden="true"
-                        className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-edge text-sm font-bold text-[#14152b] transition-transform group-hover:translate-x-0.5"
+                        className="grid size-8 shrink-0 place-items-center rounded-full border border-line text-sm font-bold text-[#14152b] transition-transform group-hover:translate-x-0.5"
                         style={{ background: g.color }}
                       >
                         →

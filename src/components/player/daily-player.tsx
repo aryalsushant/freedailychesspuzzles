@@ -531,11 +531,11 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
 /** Covers today's board until the player starts, so nobody studies a position off the clock. */
 function StartCover({ waiting, number, onStart }: { waiting: boolean; number: number; onStart: () => void }) {
   return (
-    <div className="absolute inset-0 z-20 grid place-items-center rounded-[1.25rem] border-[3px] border-edge bg-paper-2 p-6 text-center shadow-[var(--shadow-board)]">
+    <div className="absolute inset-0 z-20 grid place-items-center rounded-lg border border-line bg-paper-2 p-6 text-center">
       {waiting ? (
         <div className="max-w-xs animate-rise">
           <div className="label">No. {number}</div>
-          <p className="mt-2 font-display text-3xl font-black leading-tight tracking-tight text-ink">Six puzzles. One clock.</p>
+          <p className="mt-2 font-display text-3xl font-bold leading-tight tracking-tight text-ink">Six puzzles. One clock.</p>
           <p className="mt-3 text-sm leading-relaxed text-ink-2">
             Your time starts when you press Start and counts each puzzle from the moment it opens.
           </p>
@@ -544,7 +544,7 @@ function StartCover({ waiting, number, onStart }: { waiting: boolean; number: nu
           </button>
         </div>
       ) : (
-        <div className="size-10 animate-pulse rounded-full border-2 border-edge bg-card" aria-label="Loading" />
+        <div className="size-10 animate-pulse rounded-full border border-line bg-card" aria-label="Loading" />
       )}
     </div>
   );

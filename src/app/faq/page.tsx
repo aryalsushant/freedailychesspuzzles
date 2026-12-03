@@ -130,7 +130,7 @@ export default function FaqPage() {
             <h2 id={`q${i}`} className="!mt-0 !mb-2 flex items-start gap-3 !text-[1.3rem]">
               <span
                 aria-hidden="true"
-                className="tabular mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border-2 border-edge font-mono text-xs font-bold text-[#14152b]"
+                className="tabular mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-line text-xs font-bold text-[#14152b]"
                 style={{ background: `var(--lvl-${(i % 5) + 1})` }}
               >
                 {i + 1}

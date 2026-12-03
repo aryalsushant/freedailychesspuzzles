@@ -18,7 +18,7 @@ export function AccountButton() {
       {isAnonymous ? (
         <Link
           href="/account"
-          className="inline-flex h-10 items-center rounded-full border-2 border-edge bg-card px-4 text-sm font-bold text-ink transition-transform hover:-translate-y-px"
+          className="inline-flex h-10 items-center rounded-full border border-line bg-card px-4 text-sm font-bold text-ink transition-transform"
         >
           Sign in
         </Link>
@@ -67,7 +67,7 @@ function AccountMenu({ username }: { username: string | null }) {
 
   const initial = (username ?? "?").slice(0, 1).toUpperCase();
   const base =
-    "block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold outline-none transition-colors hover:bg-paper-2 focus-visible:bg-paper-2";
+    "block w-full rounded-md px-3 py-2 text-left text-sm font-semibold outline-none transition-colors hover:bg-paper-2 focus-visible:bg-paper-2";
   const item = `${base} text-ink-2 hover:text-ink focus-visible:text-ink`;
 
   return (
@@ -78,11 +78,11 @@ function AccountMenu({ username }: { username: string | null }) {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-10 max-w-[11rem] items-center gap-2 rounded-full border-2 border-edge bg-card pl-1 pr-2.5 text-sm font-bold text-ink transition-transform hover:-translate-y-px"
+        className="inline-flex h-10 max-w-[11rem] items-center gap-2 rounded-full border border-line bg-card pl-1 pr-2.5 text-sm font-bold text-ink transition-transform"
       >
         <span
           aria-hidden="true"
-          className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-edge bg-sun font-display text-[0.8rem] font-black text-[#14152b]"
+          className="grid size-7 shrink-0 place-items-center rounded-full bg-paper-2 text-ink font-display text-[0.8rem] font-bold text-[#14152b]"
         >
           {initial}
         </span>
@@ -100,8 +100,8 @@ function AccountMenu({ username }: { username: string | null }) {
           onKeyDown={onMenuKey}
           className="card absolute right-0 top-[calc(100%+8px)] z-40 w-56 animate-rise overflow-hidden p-1.5"
         >
-          <div className="mb-1 rounded-xl bg-paper-2 px-3 py-2">
-            <p className="truncate font-display font-extrabold text-ink">{username ?? "No username yet"}</p>
+          <div className="mb-1 rounded-md bg-paper-2 px-3 py-2">
+            <p className="truncate font-display font-bold text-ink">{username ?? "No username yet"}</p>
             {!username && <p className="text-xs text-muted">Pick one to join the leaderboard</p>}
           </div>
           <div className="space-y-0.5">

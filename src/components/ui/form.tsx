@@ -2,8 +2,8 @@
 import { useId } from "react";
 
 const control =
-  "block h-12 w-full rounded-xl border-2 bg-card px-3.5 text-[0.95rem] font-medium text-ink placeholder:text-muted/70 transition-[border-color,box-shadow] " +
-  "focus:border-accent focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_22%,transparent)] focus:outline-none focus-visible:outline-none " +
+  "block h-12 w-full rounded-md border bg-card px-3.5 text-[0.95rem] font-medium text-ink placeholder:text-muted/70 transition-[border-color,box-shadow] " +
+  "focus:border-accent focus: focus:outline-none focus-visible:outline-none " +
   "disabled:opacity-60";
 
 interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -31,7 +31,7 @@ export function Field({ label, hint, error, aside, className = "", ...input }: F
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`${control} ${error ? "border-bad" : "border-edge"}`}
+        className={`${control} ${error ? "border-bad" : "border-line"}`}
         {...input}
       />
       {error ? (
@@ -63,14 +63,14 @@ export function SelectField({ label, hint, className = "", children, ...select }
         <select
           id={id}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          className={`${control} appearance-none border-edge pr-9`}
+          className={`${control} appearance-none border-line pr-9`}
           {...select}
         >
           {children}
         </select>
         <svg
           viewBox="0 0 12 12"
-          className="pointer-events-none absolute right-3.5 top-1/2 size-3 -translate-y-1/2 text-ink"
+          className="pointer-events-none absolute right-3.5 top-1/2 size-3 -/2 text-ink"
           aria-hidden="true"
         >
           <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -125,7 +125,7 @@ export function FormMessage({ tone, children }: { tone: "error" | "success" | "i
         ? "border-good bg-good/12 text-ink"
         : "border-line-2 bg-paper-2 text-ink-2";
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`rounded-xl border-2 px-3.5 py-2.5 text-sm leading-relaxed ${styles}`}>
+    <div role={tone === "error" ? "alert" : "status"} className={`rounded-md border px-3.5 py-2.5 text-sm leading-relaxed ${styles}`}>
       {children}
     </div>
   );

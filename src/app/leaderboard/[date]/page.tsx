@@ -72,15 +72,15 @@ export default async function DayLeaderboardPage({ params }: Props) {
       <header className="mt-6 flex flex-wrap items-end justify-between gap-6">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="chip tabular bg-sun font-mono font-bold text-[#14152b]">No. {setNumber(date)}</span>
+            <span className="chip tabular">No. {setNumber(date)}</span>
             {isToday && (
-              <span className="chip border-edge bg-brand text-brand-ink">
+              <span className="chip border-line bg-brand text-brand-ink">
                 <span className="size-2 animate-pulse rounded-full bg-white" aria-hidden="true" />
                 Live
               </span>
             )}
           </div>
-          <h1 className="mt-3 font-display text-[2.3rem] font-black leading-[0.98] tracking-tight text-ink sm:text-[3.25rem]">
+          <h1 className="mt-3 font-display text-[2.3rem] font-bold leading-[0.98] tracking-tight text-ink sm:text-[3.25rem]">
             Leaderboard
             <span className="block text-ink-2">{titleDate(date)}</span>
           </h1>
@@ -128,7 +128,7 @@ function DayLink({ href, label, dir }: { href: string | null; label: string; dir
   const cls = "btn btn-sm btn-secondary w-10 px-0";
   if (!href) {
     return (
-      <span className={`${cls} cursor-not-allowed opacity-40 shadow-[0_2px_0_var(--edge)]`} aria-disabled="true" title={label}>
+      <span className={`${cls} cursor-not-allowed opacity-40`} aria-disabled="true" title={label}>
         {icon}
         <span className="sr-only">{label}</span>
       </span>

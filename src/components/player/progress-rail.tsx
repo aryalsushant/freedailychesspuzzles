@@ -44,19 +44,19 @@ export function ProgressRail({
               disabled={locked}
               aria-current={active ? "step" : undefined}
               aria-label={`Puzzle ${i + 1}, ${slot.label}, ${locked ? "locked until you finish the one before" : STATUS[o]}`}
-              className={`group relative flex h-12 w-full items-center justify-center rounded-xl border-2 border-edge transition-transform duration-100 ${
+              className={`group relative flex h-12 w-full items-center justify-center rounded-md border border-line transition-transform duration-100 ${
                 active
-                  ? "-translate-y-0.5 shadow-[0_4px_0_var(--edge)]"
+                  ? "-"
                   : locked
-                    ? "cursor-not-allowed opacity-55 shadow-none"
-                    : "shadow-[0_2px_0_var(--edge)] hover:-translate-y-px"
+                    ? "cursor-not-allowed opacity-55"
+                    : ""
               } ${o === "failed" ? "hatch" : ""}`}
               style={{
                 backgroundColor: done && o !== "failed" ? slot.color : active ? "var(--card)" : "var(--paper-2)",
               }}
             >
               <span
-                className={`font-display text-lg font-extrabold leading-none ${
+                className={`font-display text-lg font-bold leading-none ${
                   done && o !== "failed" ? (p.slot === 6 ? "text-on-lvl-6" : "text-[#14152b]") : "text-ink"
                 }`}
               >
@@ -74,7 +74,7 @@ export function ProgressRail({
                 )}
               </span>
               {o === "assisted" && (
-                <span className="absolute -right-1.5 -top-1.5 size-3.5 rounded-full border-2 border-edge bg-warn" aria-hidden="true" />
+                <span className="absolute -right-1.5 -top-1.5 size-3.5 rounded-full border border-line bg-warn" aria-hidden="true" />
               )}
               {active && !done && (
                 <span className="absolute inset-x-2 bottom-1 h-1 rounded-full" style={{ background: slot.color }} aria-hidden="true" />

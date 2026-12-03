@@ -61,15 +61,15 @@ export function PuzzlePanel(p: Props) {
   return (
     <div className="flex flex-col gap-4">
       <div className="card overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b-2 border-edge px-4 py-3" style={{ background: slot.color }}>
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3" style={{ background: slot.color }}>
           <div className={puzzle.slot === 6 ? "text-on-lvl-6" : "text-[#14152b]"}>
             <div className="text-[0.8rem] font-bold">
               Puzzle {puzzle.idx + 1} of 6{p.mode === "practice" && " · Practice"}
             </div>
-            <h2 className="font-display text-[1.7rem] font-extrabold leading-tight">{p.slotLabel}</h2>
+            <h2 className="font-display text-[1.7rem] font-bold leading-tight">{p.slotLabel}</h2>
           </div>
           <span
-            className="tabular rounded-full border-2 border-edge bg-card px-2.5 py-1 font-mono text-xs font-bold text-ink"
+            className="tabular rounded-full border border-line bg-card px-2.5 py-1 text-xs font-bold text-ink"
             title="Puzzle rating"
           >
             {puzzle.rating}
@@ -78,7 +78,7 @@ export function PuzzlePanel(p: Props) {
 
         <div className="flex items-center gap-3 px-4 py-3.5">
           <span
-            className={`size-8 shrink-0 rounded-full border-2 border-edge ${solverColor === "white" ? "bg-white" : "bg-[#14152b]"}`}
+            className={`size-8 shrink-0 rounded-full border border-line ${solverColor === "white" ? "bg-white" : "bg-[#14152b]"}`}
             aria-hidden="true"
           />
           <div className="min-w-0">
@@ -93,11 +93,11 @@ export function PuzzlePanel(p: Props) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 border-t-2 border-edge">
-          <div className="border-r-2 border-edge px-4 py-3">
+        <div className="grid grid-cols-2 border-t border-line">
+          <div className="border-r border-line px-4 py-3">
             <div className="label">This puzzle</div>
             {puzzleMs != null ? (
-              <span className="tabular font-mono text-2xl font-bold text-ink">{formatClock(puzzleMs)}</span>
+              <span className="tabular text-2xl font-bold text-ink">{formatClock(puzzleMs)}</span>
             ) : (
               <Clock
                 baseMs={0}
@@ -140,7 +140,7 @@ export function PuzzlePanel(p: Props) {
               .filter((t) => !META_THEMES.has(t))
               .slice(0, 6)
               .map((t) => (
-                <Link key={t} href={`/themes/${themeSlug(t)}`} className="chip hover:-translate-y-px">
+                <Link key={t} href={`/themes/${themeSlug(t)}`} className="chip">
                   {themeLabel(t)}
                 </Link>
               ))}
@@ -187,7 +187,7 @@ function ReviewBar({ ply, san, onStep }: { ply: number; san: string[]; onStep: (
         <Chevron flip />
       </button>
       <div className="min-w-0 flex-1 text-center" aria-live="polite">
-        <div className="tabular font-mono text-base font-bold text-ink">
+        <div className="tabular text-base font-bold text-ink">
           {current ? (
             <>
               <span className="text-muted">{moveNo(ply)}</span> {current}
@@ -219,18 +219,18 @@ function Chevron({ double, flip }: { double?: boolean; flip?: boolean }) {
 }
 
 function Kbd({ children }: { children: React.ReactNode }) {
-  return <kbd className="rounded-md border-2 border-edge bg-card px-1.5 font-mono text-[0.7rem] font-bold text-ink">{children}</kbd>;
+  return <kbd className="rounded-md border border-line bg-card px-1.5 text-[0.7rem] font-bold text-ink">{children}</kbd>;
 }
 
 const toast =
-  "flex min-h-[3.5rem] items-center gap-3 rounded-2xl border-2 border-edge px-4 py-3 text-[0.95rem] shadow-[0_3px_0_var(--edge)]";
+  "flex min-h-[3.5rem] items-center gap-3 rounded-lg border border-line px-4 py-3 text-[0.95rem]";
 
 function Feedback({ message, onRetry }: { message: Message; onRetry: () => void }) {
   switch (message.kind) {
     case "loading":
       return (
         <div className={`${toast} bg-card text-muted`} aria-live="polite">
-          <span className="size-4 animate-spin rounded-full border-2 border-line-2 border-t-ink" />
+          <span className="size-4 animate-spin rounded-full border border-line-2 border-t-ink" />
           Setting up the board…
         </div>
       );
@@ -264,7 +264,7 @@ function Feedback({ message, onRetry }: { message: Message; onRetry: () => void 
         <div className={`${toast} animate-rise bg-lvl-5 text-[#14152b]`} aria-live="assertive">
           <Icon kind="bad" />
           <span className="font-bold">Not quite. Try again.</span>
-          <span className="tabular ml-auto font-mono text-sm font-bold">+{PENALTY.mistake / 1000}s</span>
+          <span className="tabular ml-auto text-sm font-bold">+{PENALTY.mistake / 1000}s</span>
         </div>
       );
     case "hint":
@@ -272,7 +272,7 @@ function Feedback({ message, onRetry }: { message: Message; onRetry: () => void 
         <div className={`${toast} animate-rise bg-lvl-2 text-[#14152b]`} aria-live="polite">
           <Icon kind="hint" />
           <span className="font-bold">{message.level === 1 ? "Move the highlighted piece." : "Play the arrow."}</span>
-          <span className="tabular ml-auto font-mono text-sm font-bold">+{PENALTY.hint / 1000}s</span>
+          <span className="tabular ml-auto text-sm font-bold">+{PENALTY.hint / 1000}s</span>
         </div>
       );
     case "solved": {
@@ -282,7 +282,7 @@ function Feedback({ message, onRetry }: { message: Message; onRetry: () => void 
         <div className={`${toast} animate-rise bg-lvl-1 text-[#14152b]`} aria-live="polite">
           <Icon kind="good" />
           <span className="font-bold">{clean ? "Solved. Flawless." : "Solved!"}</span>
-          <span className="tabular ml-auto font-mono text-sm font-bold">
+          <span className="tabular ml-auto text-sm font-bold">
             {formatClock(s.elapsedMs)}
             {s.penaltyMs > 0 && ` +${Math.round(s.penaltyMs / 1000)}s`}
           </span>
@@ -323,7 +323,7 @@ function Icon({ kind }: { kind: "good" | "bad" | "hint" | "eye" }) {
     ),
   };
   return (
-    <span className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-edge bg-card text-ink">
+    <span className="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-card text-ink">
       <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {paths[kind]}
       </svg>
@@ -359,7 +359,7 @@ function Actions(p: Props & { finished: boolean }) {
     <div className="grid grid-cols-2 gap-3">
       <button type="button" onClick={p.onHint} disabled={!playable || p.hintLevel === 2} className="btn btn-secondary">
         {p.hintLevel === 0 ? "Hint" : p.hintLevel === 1 ? "Show move" : "Hint used"}
-        <span className="tabular font-mono text-xs text-muted">+{PENALTY.hint / 1000}s</span>
+        <span className="tabular text-xs text-muted">+{PENALTY.hint / 1000}s</span>
       </button>
       <button
         type="button"
@@ -373,7 +373,7 @@ function Actions(p: Props & { finished: boolean }) {
         className={`btn ${confirming ? "bg-bad text-bad-ink" : "btn-secondary"}`}
       >
         {confirming ? "Give up?" : "Solution"}
-        <span className={`tabular font-mono text-xs ${confirming ? "text-bad-ink" : "text-muted"}`}>
+        <span className={`tabular text-xs ${confirming ? "text-bad-ink" : "text-muted"}`}>
           +{PENALTY.reveal / 1000}s
         </span>
       </button>

@@ -29,7 +29,7 @@ export function FlameIcon({ className = "size-3.5", lit = true }: { className?: 
 /** The flame on a sun disc, the streak badge used across the site. */
 function FlameDisc({ className }: { className: string }) {
   return (
-    <span className={`grid shrink-0 place-items-center rounded-full border-2 border-edge bg-sun ${className}`} aria-hidden="true">
+    <span className={`grid shrink-0 place-items-center rounded-full bg-paper-2 text-ink ${className}`} aria-hidden="true">
       <FlameIcon className="size-[72%]" />
     </span>
   );
@@ -42,11 +42,11 @@ export function StreakFlame({ n, variant = "inline", className = "" }: StreakFla
   if (variant === "chip") {
     return (
       <span
-        className={`inline-flex h-10 items-center gap-1.5 rounded-full border-2 border-edge bg-card pl-1 pr-3 text-sm text-ink ${className}`}
+        className={`inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-card pl-1 pr-3 text-sm text-ink ${className}`}
         title={label}
       >
         <FlameDisc className="size-7" />
-        <span aria-hidden="true" className="tabular font-mono font-bold">
+        <span aria-hidden="true" className="tabular font-bold">
           {n}
         </span>
         <span className="sr-only">{label}</span>
@@ -56,7 +56,7 @@ export function StreakFlame({ n, variant = "inline", className = "" }: StreakFla
   return (
     <span className={`inline-flex items-center gap-1 text-xs text-ink-2 ${className}`} title={label}>
       <FlameDisc className="size-5" />
-      <span aria-hidden="true" className="tabular font-mono font-bold">
+      <span aria-hidden="true" className="tabular font-bold">
         {n}
       </span>
       <span className="sr-only">{label}</span>

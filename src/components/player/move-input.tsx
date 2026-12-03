@@ -38,7 +38,7 @@ export function MoveInput({ disabled, onSubmit }: { disabled: boolean; onSubmit:
           placeholder="e.g. Nf3 or g1f3"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "move-input-error" : undefined}
-          className="h-10 min-w-0 flex-1 rounded-xl border-2 border-edge bg-card px-3 font-mono text-sm font-semibold text-ink placeholder:font-sans placeholder:font-normal placeholder:text-muted focus:outline-none focus-visible:ring-0 focus-visible:[box-shadow:0_0_0_3px_var(--focus)] disabled:opacity-45"
+          className="h-10 min-w-0 flex-1 rounded-md border border-line bg-card px-3 text-sm font-semibold text-ink placeholder:font-sans placeholder:font-normal placeholder:text-muted focus:outline-none focus-visible:ring-0 focus-visible:[box-shadow:0_0_0_3px_var(--focus)] disabled:opacity-45"
         />
         <button type="submit" disabled={disabled || !value.trim()} className="btn btn-sm btn-ink">
           Play

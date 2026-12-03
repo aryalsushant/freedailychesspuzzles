@@ -13,7 +13,7 @@ export default function StatsPage() {
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
       <header className="mb-10">
         <span className="chip">Statistics</span>
-        <h1 className="mt-3 font-display text-[2.4rem] font-black leading-none tracking-tight text-ink sm:text-[3.25rem]">
+        <h1 className="mt-3 font-display text-[2.4rem] font-bold leading-none tracking-tight text-ink sm:text-[3.25rem]">
           Your stats
         </h1>
       </header>

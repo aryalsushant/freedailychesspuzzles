@@ -38,13 +38,13 @@ export default async function SharedResultPage({ params }: { params: Promise<Par
     <div className="mx-auto max-w-xl px-4 py-12 sm:py-16">
       <div className="card p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="chip bg-sun text-[#14152b]">No. {r.number}</span>
+          <span className="chip">No. {r.number}</span>
           <span className="text-sm font-semibold text-muted">{formatLongDate(day)}</span>
         </div>
-        <h1 className="mt-4 font-display text-[2.6rem] font-black leading-none tracking-tight text-ink">
+        <h1 className="mt-4 font-display text-[2.6rem] font-bold leading-none tracking-tight text-ink">
           {flawless ? "A flawless run" : `${solved} of 6 solved`}
         </h1>
-        <p className="tabular mt-3 font-mono text-3xl font-bold text-ink-2">{formatClock(r.seconds * 1000)}</p>
+        <p className="tabular mt-3 text-3xl font-bold text-ink-2">{formatClock(r.seconds * 1000)}</p>
         {r.streak && <p className="mt-1 text-sm font-semibold text-muted">On a {r.streak}-day streak</p>}
 
         <ol className="mt-6 grid grid-cols-6 gap-2" aria-label="Results by puzzle">
@@ -55,14 +55,14 @@ export default async function SharedResultPage({ params }: { params: Promise<Par
               <li
                 key={i}
                 aria-label={`${slot.label}: ${label}`}
-                className={`relative grid aspect-square place-items-center rounded-xl border-2 border-edge font-display text-lg font-extrabold shadow-[0_3px_0_var(--edge)] ${
+                className={`relative grid aspect-square place-items-center rounded-md border border-line font-display text-lg font-bold ${
                   o === "failed" ? "hatch" : ""
                 } ${i === 5 && o !== "failed" && o !== "open" ? "text-on-lvl-6" : "text-[#14152b]"}`}
                 style={{ backgroundColor: o === "failed" || o === "open" ? "var(--paper-2)" : slot.color }}
               >
                 {i + 1}
                 {o === "assisted" && (
-                  <span className="absolute -right-1.5 -top-1.5 size-3.5 rounded-full border-2 border-edge bg-warn" />
+                  <span className="absolute -right-1.5 -top-1.5 size-3.5 rounded-full border border-line bg-warn" />
                 )}
               </li>
             );

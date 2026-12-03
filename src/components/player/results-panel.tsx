@@ -105,14 +105,14 @@ export function ResultsPanel({
               {mode === "practice" && " · Practice"}
             </div>
             <div
-              className="mt-2 inline-block animate-stamp rounded-xl border-[3px] border-edge bg-sun px-3 py-1 font-display text-[2rem] font-black uppercase leading-none tracking-tight text-[#14152b] shadow-[3px_3px_0_var(--edge)]"
+              className="mt-2 inline-block rounded-md border border-line bg-sun px-3 py-1 font-display text-[2rem] font-bold uppercase leading-none tracking-tight text-[#14152b]"
             >
               {stamp}
             </div>
             <p className="mt-3 text-sm font-semibold text-ink-2">{line}</p>
           </div>
           {profile && profile.streak > 0 && mode === "live" && (
-            <div className="animate-squash">
+            <div className="">
               <StreakFlame n={profile.streak} />
             </div>
           )}
@@ -121,12 +121,12 @@ export function ResultsPanel({
         <div className="mt-5 flex items-end justify-between gap-3">
           <div>
             <div className="label">Total time</div>
-            <div className="tabular font-mono text-[2.6rem] font-bold leading-none tracking-tight text-ink">{formatClock(total)}</div>
+            <div className="tabular text-[2.6rem] font-bold leading-none tracking-tight text-ink">{formatClock(total)}</div>
           </div>
           {standing?.rank && mode === "live" && (
             <div className="text-right">
               <div className="label">Rank today</div>
-              <div className="tabular font-display text-3xl font-extrabold text-ink">
+              <div className="tabular font-display text-3xl font-bold text-ink">
                 #{standing.rank}
                 <span className="text-base font-semibold text-muted"> / {standing.of}</span>
               </div>
@@ -144,20 +144,20 @@ export function ResultsPanel({
                   type="button"
                   onClick={() => onReview(i)}
                   title={`Review puzzle ${i + 1}`}
-                  className={`relative grid aspect-square w-full place-items-center rounded-xl border-2 border-edge shadow-[0_3px_0_var(--edge)] transition-transform hover:-translate-y-0.5 ${o === "failed" ? "hatch" : ""}`}
+                  className={`relative grid aspect-square w-full place-items-center rounded-md border border-line transition-transform ${o === "failed" ? "hatch" : ""}`}
                   style={{
                     backgroundColor: o === "failed" ? "var(--paper-2)" : slot.color,
                     animation: `pop 380ms ${i * 80}ms cubic-bezier(0.2,1.4,0.4,1) both`,
                   }}
                 >
-                  <span className={`font-display text-lg font-extrabold ${slot.slot === 6 && o !== "failed" ? "text-on-lvl-6" : "text-[#14152b]"}`}>
+                  <span className={`font-display text-lg font-bold ${slot.slot === 6 && o !== "failed" ? "text-on-lvl-6" : "text-[#14152b]"}`}>
                     {i + 1}
                   </span>
                   {o === "assisted" && (
-                    <span className="absolute -right-1.5 -top-1.5 size-3.5 rounded-full border-2 border-edge bg-warn" />
+                    <span className="absolute -right-1.5 -top-1.5 size-3.5 rounded-full border border-line bg-warn" />
                   )}
                 </button>
-                <div className="tabular mt-1.5 text-center font-mono text-[0.7rem] font-semibold text-muted">
+                <div className="tabular mt-1.5 text-center text-[0.7rem] font-semibold text-muted">
                   {s?.finished ? formatClock((s.elapsedMs ?? 0) + s.penaltyMs) : "–"}
                 </div>
               </li>
@@ -165,7 +165,7 @@ export function ResultsPanel({
           })}
         </ol>
 
-        <dl className="mt-4 grid grid-cols-3 gap-2 border-t-2 border-edge pt-4 text-center">
+        <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4 text-center">
           <Stat label="Mistakes" value={list.reduce((a, s) => a + (s?.mistakes ?? 0), 0)} />
           <Stat label="Hints" value={list.reduce((a, s) => a + (s?.hints ?? 0), 0)} />
           <Stat label="Revealed" value={list.filter((s) => s?.revealed).length} />
@@ -195,7 +195,7 @@ export function ResultsPanel({
       {mode === "live" && friends && friends.some((r) => !r.is_me) && (
         <div className="card p-4">
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="font-display text-lg font-extrabold text-ink">Among people you follow</h3>
+            <h3 className="font-display text-lg font-bold text-ink">Among people you follow</h3>
             <Link href="/account" className="link text-sm">
               Manage
             </Link>
@@ -207,7 +207,7 @@ export function ResultsPanel({
       {mode === "live" && top && top.length > 0 && (
         <div className="card p-4">
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="font-display text-lg font-extrabold text-ink">Fastest today</h3>
+            <h3 className="font-display text-lg font-bold text-ink">Fastest today</h3>
             <Link href="/leaderboard" className="link text-sm">
               Full board
             </Link>
@@ -235,7 +235,7 @@ function Stat({ label, value }: { label: string; value: number | string }) {
   return (
     <div>
       <dt className="label">{label}</dt>
-      <dd className="tabular font-display text-2xl font-extrabold text-ink">{value}</dd>
+      <dd className="tabular font-display text-2xl font-bold text-ink">{value}</dd>
     </div>
   );
 }
@@ -246,7 +246,7 @@ function NextSet() {
   return (
     <div className="card flex items-center justify-between px-4 py-3">
       <span className="font-semibold text-ink-2">Next set in</span>
-      <span className="tabular font-mono text-xl font-bold text-ink">{formatClock(ms)}</span>
+      <span className="tabular text-xl font-bold text-ink">{formatClock(ms)}</span>
     </div>
   );
 }
@@ -260,8 +260,8 @@ function GuestCta() {
   }, []);
   if (!anon) return null;
   return (
-    <div className="card border-accent p-5" style={{ boxShadow: "4px 4px 0 var(--accent)" }}>
-      <h3 className="font-display text-xl font-extrabold text-ink">Keep your streak alive</h3>
+    <div className="card p-5">
+      <h3 className="font-display text-xl font-bold text-ink">Keep your streak alive</h3>
       <p className="mt-1 text-sm leading-relaxed text-ink-2">
         You&apos;re playing as a guest. Make a free account to save today&apos;s result, keep your streak on any device and
         get on the leaderboard.
@@ -296,7 +296,7 @@ function Burst() {
       {CHIPS.map((c, i) => (
         <span
           key={i}
-          className="absolute rounded-[3px] border-2 border-edge"
+          className="absolute rounded-[3px] border border-line"
           style={
             {
               left: `${c.left}%`,

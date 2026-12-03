@@ -62,7 +62,7 @@ function Guest() {
     <div className="grid gap-12 md:grid-cols-[1fr_minmax(0,26rem)] md:gap-16">
       <section className="md:pt-4">
         <span className="chip">Free account</span>
-        <h1 className="mt-3 font-display text-[2.5rem] font-black leading-[0.98] tracking-tight text-ink sm:text-[3.4rem]">
+        <h1 className="mt-3 font-display text-[2.5rem] font-bold leading-[0.98] tracking-tight text-ink sm:text-[3.4rem]">
           Keep your streak.
           <br />
           <span className="text-brand">Claim your rank.</span>
@@ -105,16 +105,16 @@ const BENEFIT_COLORS = ["var(--lvl-1)", "var(--lvl-3)", "var(--lvl-2)"];
 
 function Benefit({ n, title, body }: { n: number; title: string; body: string }) {
   return (
-    <li className="flex gap-4 rounded-2xl border-2 border-edge bg-card p-4">
+    <li className="flex gap-4 rounded-lg border border-line bg-card p-4">
       <span
         aria-hidden="true"
-        className="tabular grid size-9 shrink-0 place-items-center rounded-full border-2 border-edge font-mono text-sm font-bold text-[#14152b]"
+        className="tabular grid size-9 shrink-0 place-items-center rounded-full border border-line text-sm font-bold text-[#14152b]"
         style={{ background: BENEFIT_COLORS[n - 1] }}
       >
         {n}
       </span>
       <div>
-        <p className="font-display text-lg font-extrabold leading-tight text-ink">{title}</p>
+        <p className="font-display text-lg font-bold leading-tight text-ink">{title}</p>
         <p className="mt-0.5 text-sm leading-relaxed text-muted">{body}</p>
       </div>
     </li>
@@ -127,7 +127,7 @@ function Tabs({ mode, onChange }: { mode: "create" | "signin"; onChange: (m: Mod
     { id: "signin", label: "Sign in" },
   ] as const;
   return (
-    <div role="tablist" aria-label="Account options" className="grid grid-cols-2 gap-1 rounded-full border-2 border-edge bg-paper-2 p-1">
+    <div role="tablist" aria-label="Account options" className="grid grid-cols-2 gap-1 rounded-full border border-line bg-paper-2 p-1">
       {tabs.map((t) => {
         const on = t.id === mode;
         return (
@@ -331,7 +331,7 @@ function MagicLinkForm({ onPassword }: { onPassword: () => void }) {
     return (
       <div className="space-y-4">
         <MailGlyph />
-        <h2 className="font-display text-2xl font-extrabold text-ink">Check your inbox</h2>
+        <h2 className="font-display text-2xl font-bold text-ink">Check your inbox</h2>
         <p className="text-sm leading-relaxed text-ink-2">
           We sent a sign-in link to <strong className="text-ink">{sentTo}</strong>. Open it on this device
           to sign in. It expires in an hour.
@@ -396,7 +396,7 @@ function ForgotForm({ onBack }: { onBack: () => void }) {
         </svg>
         Back to sign in
       </button>
-      <h2 className="mt-4 font-display text-2xl font-extrabold text-ink">Reset your password</h2>
+      <h2 className="mt-4 font-display text-2xl font-bold text-ink">Reset your password</h2>
       {sent ? (
         <p role="status" className="mt-3 text-sm leading-relaxed text-ink-2">
           If an account uses <strong className="text-ink">{email.trim()}</strong>, a reset link is on its way.
@@ -449,7 +449,7 @@ function CheckInbox({ email }: { email: string }) {
   return (
     <div className="space-y-4" role="status">
       <MailGlyph />
-      <h2 className="font-display text-2xl font-extrabold text-ink">Confirm your email</h2>
+      <h2 className="font-display text-2xl font-bold text-ink">Confirm your email</h2>
       <p className="text-sm leading-relaxed text-ink-2">
         We sent a confirmation link to <strong className="text-ink">{email}</strong>. Open it to finish
         creating your account. Keep playing in the meantime; your progress is saved.
@@ -465,7 +465,7 @@ function CheckInbox({ email }: { email: string }) {
 
 function MailGlyph() {
   return (
-    <span className="grid size-12 place-items-center rounded-full border-2 border-edge bg-sun text-[#14152b] shadow-[0_3px_0_var(--edge)]" aria-hidden="true">
+    <span className="grid size-12 place-items-center rounded-full bg-paper-2 text-ink text-[#14152b]" aria-hidden="true">
       <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2">
         <rect x="3" y="5" width="18" height="14" rx="2" />
         <path d="m4 7 8 6 8-6" strokeLinejoin="round" />
@@ -508,7 +508,7 @@ function NewPasswordCard() {
   return (
     <div className="mx-auto max-w-md">
       <section className="card p-6 sm:p-8">
-        <h1 className="font-display text-3xl font-black tracking-tight text-ink">Choose a new password</h1>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Choose a new password</h1>
         {done ? (
           <div className="mt-4 space-y-4">
             <FormMessage tone="success">Your password has been updated. You&apos;re signed in.</FormMessage>
@@ -560,7 +560,7 @@ function SignedIn() {
       <header className="flex flex-wrap items-end justify-between gap-5">
         <div>
           <span className="chip">Your account</span>
-          <h1 className="mt-3 font-display text-[2.4rem] font-black leading-none tracking-tight text-ink sm:text-[3.25rem]">
+          <h1 className="mt-3 font-display text-[2.4rem] font-bold leading-none tracking-tight text-ink sm:text-[3.25rem]">
             {profile.username ?? "Welcome"}
             {profile.country && (
               <span className="ml-3 align-middle text-3xl" role="img" aria-label={profile.country}>
@@ -594,7 +594,7 @@ function SignedIn() {
       </Section>
 
       <Section title="Sign-in" description="How you get back into your account on any device.">
-        <dl className="divide-y-2 divide-edge overflow-hidden rounded-xl border-2 border-edge bg-card">
+        <dl className="divide-y-2 divide-edge overflow-hidden rounded-md border border-line bg-card">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5">
             <dt className="label">Email</dt>
             <dd className="text-sm font-semibold text-ink">{profile.email ?? user?.email ?? "—"}</dd>
@@ -651,7 +651,7 @@ function QuickStat({ label, value }: { label: string; value: React.ReactNode }) 
   return (
     <div className="card min-w-[4.75rem] px-3.5 py-2.5">
       <dt className="label">{label}</dt>
-      <dd className="tabular mt-1 font-mono text-xl font-bold leading-none text-ink">{value}</dd>
+      <dd className="tabular mt-1 text-xl font-bold leading-none text-ink">{value}</dd>
     </div>
   );
 }
@@ -660,7 +660,7 @@ function Section({ title, description, children }: { title: string; description:
   return (
     <section className="card mt-5 grid gap-4 p-5 sm:p-6 md:grid-cols-[12rem_1fr] md:gap-8">
       <div>
-        <h2 className="font-display text-xl font-extrabold text-ink">{title}</h2>
+        <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted">{description}</p>
       </div>
       <div className="min-w-0 space-y-4">{children}</div>
@@ -778,7 +778,7 @@ function ChangePassword({ first }: { first: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4 rounded-xl border-2 border-edge bg-paper p-4">
+    <form onSubmit={submit} noValidate className="space-y-4 rounded-md border border-line bg-paper p-4">
       {first && (
         <p className="text-sm text-ink-2">
           Optional. Add a password to sign in without waiting for an email link.
@@ -814,7 +814,7 @@ function AccountSkeleton() {
         <div className="h-12 w-3/4 animate-pulse rounded bg-paper-2" />
         <div className="h-4 w-2/3 animate-pulse rounded bg-paper-2" />
       </div>
-      <div className="h-[26rem] animate-pulse rounded-2xl bg-paper-2" />
+      <div className="h-[26rem] animate-pulse rounded-lg bg-paper-2" />
     </div>
   );
 }

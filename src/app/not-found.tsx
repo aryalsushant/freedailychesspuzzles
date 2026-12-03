@@ -12,10 +12,10 @@ export default function NotFound() {
     <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-20 md:grid-cols-[1fr_22rem] md:gap-14">
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="chip tabular bg-sun font-mono font-bold text-[#14152b]">404</span>
+          <span className="chip tabular">404</span>
           <span className="text-sm font-semibold text-muted">Page not found</span>
         </div>
-        <h1 className="mt-3 font-display text-[2.6rem] font-black leading-[0.95] tracking-tight text-ink text-balance sm:text-[3.6rem]">
+        <h1 className="mt-3 font-display text-[2.6rem] font-bold leading-[0.95] tracking-tight text-ink text-balance sm:text-[3.6rem]">
           This square is empty.
         </h1>
         <p className="mt-4 max-w-md text-[1.05rem] leading-relaxed text-ink-2">
@@ -38,7 +38,7 @@ export default function NotFound() {
           lastMove="e3f5"
           accent="var(--brand)"
           label="A lone knight that has just jumped away from its square"
-          className="shadow-board"
+          className=""
         />
       </div>
     </div>

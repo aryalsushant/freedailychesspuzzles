@@ -27,7 +27,7 @@ export function MonthCalendar({
 
   return (
     <section aria-label={label} className="card p-3 sm:p-5">
-      <H className="px-1 font-display text-2xl font-extrabold tracking-tight text-ink">
+      <H className="px-1 font-display text-2xl font-bold tracking-tight text-ink">
         {linkHeading ? (
           <Link href={monthHref(month)} className="underline-offset-4 hover:text-accent hover:underline">
             {label}
@@ -53,9 +53,9 @@ export function MonthCalendar({
               <div
                 key={iso}
                 role="listitem"
-                className="flex aspect-square flex-col rounded-xl bg-paper-2/60 p-1.5 text-muted sm:aspect-[5/4] sm:p-2"
+                className="flex aspect-square flex-col rounded-md bg-paper-2/60 p-1.5 text-muted sm:aspect-[5/4] sm:p-2"
               >
-                <span className="tabular font-mono text-xs font-semibold sm:text-sm">{d}</span>
+                <span className="tabular text-xs font-semibold sm:text-sm">{d}</span>
               </div>
             );
           }
@@ -66,13 +66,13 @@ export function MonthCalendar({
               role="listitem"
               href={dayHref(iso)}
               aria-label={`${formatLongDate(iso)}, set #${n}${isToday ? ", today" : ""}`}
-              className={`group flex aspect-square flex-col justify-between rounded-xl border-2 border-edge p-1.5 shadow-[0_3px_0_var(--edge)] transition-transform hover:-translate-y-0.5 sm:aspect-[5/4] sm:p-2 ${
+              className={`group flex aspect-square flex-col justify-between rounded-md border border-line p-1.5 transition-transform sm:aspect-[5/4] sm:p-2 ${
                 isToday ? "bg-brand text-brand-ink" : "bg-card text-ink hover:bg-paper-2"
               }`}
             >
-              <span className="tabular font-mono text-sm font-bold leading-none sm:text-lg">{d}</span>
+              <span className="tabular text-sm font-bold leading-none sm:text-lg">{d}</span>
               <span
-                className={`tabular hidden font-mono text-[0.68rem] font-semibold leading-none sm:block ${
+                className={`tabular hidden text-[0.68rem] font-semibold leading-none sm:block ${
                   isToday ? "text-brand-ink" : "text-muted group-hover:text-ink-2"
                 }`}
               >

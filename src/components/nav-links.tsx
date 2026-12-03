@@ -58,7 +58,7 @@ export function MobileNav() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? "Close menu" : "Open menu"}
-        className="grid size-10 place-items-center rounded-full border-2 border-edge bg-card text-ink"
+        className="grid size-10 place-items-center rounded-full border border-line bg-card text-ink"
       >
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden="true">
           {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -73,7 +73,7 @@ export function MobileNav() {
             <Link
               key={l.href}
               href={l.href}
-              className={`rounded-xl px-4 py-3 text-base font-semibold ${
+              className={`rounded-md px-4 py-3 text-base font-semibold ${
                 isActive(path, l.href) ? "bg-ink text-paper" : "text-ink hover:bg-paper-2"
               }`}
             >

@@ -14,7 +14,7 @@ export function DayStatsStrip({ stats }: { stats: DayStats }) {
       {items.map((i) => (
         <div key={i.label} className="card px-4 py-3">
           <dt className="label">{i.label}</dt>
-          <dd className="tabular mt-1 font-mono text-xl font-bold leading-none text-ink">{i.value}</dd>
+          <dd className="tabular mt-1 text-xl font-bold leading-none text-ink">{i.value}</dd>
         </div>
       ))}
     </dl>
@@ -30,7 +30,7 @@ export function ScoringNotes() {
   ];
   return (
     <section aria-labelledby="scoring" className="card p-5">
-      <h2 id="scoring" className="font-display text-xl font-extrabold text-ink">
+      <h2 id="scoring" className="font-display text-xl font-bold text-ink">
         How ranking works
       </h2>
       <ol className="mt-3 space-y-2.5 text-sm leading-relaxed text-ink-2">
@@ -42,10 +42,10 @@ export function ScoringNotes() {
       </ol>
       <dl className="mt-3 space-y-2 text-sm">
         {penalties.map(([label, ms, color]) => (
-          <div key={label} className="flex items-center justify-between rounded-xl bg-paper-2 px-3 py-2">
+          <div key={label} className="flex items-center justify-between rounded-md bg-paper-2 px-3 py-2">
             <dt className="font-semibold text-ink-2">{label}</dt>
             <dd
-              className="tabular rounded-full border-2 border-edge px-2 font-mono text-xs font-bold leading-5 text-[#14152b]"
+              className="tabular rounded-full border border-line px-2 text-xs font-bold leading-5 text-[#14152b]"
               style={{ background: color }}
             >
               {s(ms)}

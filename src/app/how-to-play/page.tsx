@@ -26,7 +26,7 @@ const s = (ms: number) => `${ms / 1000} seconds`;
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="rounded-md border-2 border-edge bg-card px-1.5 py-0.5 font-mono text-[0.8em] font-bold text-ink shadow-[0_2px_0_var(--edge)]">
+    <kbd className="rounded-md border border-line bg-card px-1.5 py-0.5 text-[0.8em] font-bold text-ink">
       {children}
     </kbd>
   );
@@ -58,7 +58,7 @@ export default function HowToPlayPage() {
           <li key={slot.slot} className="!my-0 flex items-center gap-3">
             <span
               aria-hidden="true"
-              className={`tabular grid size-8 shrink-0 place-items-center rounded-lg border-2 border-edge font-display text-sm font-extrabold shadow-[0_2px_0_var(--edge)] ${
+              className={`tabular grid size-8 shrink-0 place-items-center rounded-lg border border-line font-display text-sm font-bold ${
                 slot.slot === 6 ? "text-on-lvl-6" : "text-[#14152b]"
               }`}
               style={{ background: slot.color }}
@@ -131,9 +131,9 @@ export default function HowToPlayPage() {
         stops when you solve it, so the time you spend between puzzles doesn&rsquo;t count. Your result for the day is
         the total of all six clocks plus any penalties.
       </p>
-      <div className="my-6 overflow-hidden rounded-2xl border-2 border-edge shadow-[3px_3px_0_var(--edge)]">
+      <div className="my-6 overflow-hidden rounded-lg border border-line">
         <table className="w-full text-left text-sm">
-          <thead className="border-b-2 border-edge bg-paper-2 text-[0.8rem] text-muted">
+          <thead className="border-b border-line bg-paper-2 text-[0.8rem] text-muted">
             <tr>
               <th scope="col" className="px-4 py-2.5 font-semibold">
                 What happened
@@ -146,16 +146,16 @@ export default function HowToPlayPage() {
           <tbody className="bg-card font-semibold text-ink-2 [&>tr:nth-child(even)]:bg-paper/50">
             <tr>
               <td className="px-4 py-3">Wrong move</td>
-              <td className="tabular px-4 py-3 text-right font-mono font-bold text-ink">+{s(PENALTY.mistake)}</td>
+              <td className="tabular px-4 py-3 text-right font-bold text-ink">+{s(PENALTY.mistake)}</td>
             </tr>
             <tr>
               <td className="px-4 py-3">Each hint</td>
-              <td className="tabular px-4 py-3 text-right font-mono font-bold text-ink">+{s(PENALTY.hint)}</td>
+              <td className="tabular px-4 py-3 text-right font-bold text-ink">+{s(PENALTY.hint)}</td>
             </tr>
             <tr>
               <td className="px-4 py-3">Reveal the solution</td>
               <td className="px-4 py-3 text-right text-ink-2">
-                <span className="tabular font-mono font-bold text-ink">+{s(PENALTY.reveal)}</span>, and the puzzle counts as unsolved
+                <span className="tabular font-bold text-ink">+{s(PENALTY.reveal)}</span>, and the puzzle counts as unsolved
               </td>
             </tr>
           </tbody>
