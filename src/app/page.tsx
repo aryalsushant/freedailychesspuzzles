@@ -2,7 +2,7 @@ import Link from "next/link";
 import { TodayPlayer } from "@/components/player/today-player";
 import { HomeJsonLd } from "@/components/json-ld";
 import { fetchDaily } from "@/lib/supabase/server";
-import { addDays, formatLongDate } from "@/lib/date";
+import { addDays, formatShortDate } from "@/lib/date";
 
 export default async function Home() {
   const set = await fetchDaily();
@@ -34,7 +34,7 @@ export default async function Home() {
             <h1 className="text-[0.95rem] font-semibold text-ink">
               Daily Chess Puzzles{" "}
               <span className="font-normal text-muted">
-                No. {set.number} · {formatLongDate(set.day)}
+                No. {set.number} · {formatShortDate(set.day)}
               </span>
             </h1>
             <Link href={`/puzzles/${addDays(set.day, -1)}`} className="link text-sm">

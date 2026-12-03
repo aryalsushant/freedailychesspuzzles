@@ -31,7 +31,6 @@ export function PuzzleCard({
       : [];
   const opening = revealDetails ? openingName(puzzle.openingTags) : null;
   const n = puzzle.idx + 1;
-  const onColour = slot.slot === 6 ? "text-on-lvl-6" : "text-[#14152b]";
 
   return (
     <article
@@ -39,15 +38,14 @@ export function PuzzleCard({
       aria-labelledby={`puzzle-${n}-title`}
       className="card flex scroll-mt-24 flex-col overflow-hidden"
     >
-      <div
-        className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5"
-        style={{ background: slot.color }}
-      >
-        <h3 id={`puzzle-${n}-title`} className={`flex items-baseline gap-2 ${onColour}`}>
-          <span className="text-[0.8rem] font-bold">Puzzle {n}</span>
-          <span className="font-display text-xl font-bold leading-tight">{slot.label}</span>
+      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 sm:px-5">
+        <h3 id={`puzzle-${n}-title`} className="flex items-center gap-2 text-ink">
+          <span className="size-2.5 rounded-full" style={{ background: slot.color }} aria-hidden="true" />
+          <span className="font-semibold">
+            {n}. {slot.label}
+          </span>
         </h3>
-        <span className="tabular rounded-full border border-line bg-card px-2.5 py-0.5 text-xs font-bold text-ink">
+        <span className="tabular text-sm text-muted">
           <span className="sr-only">Rating </span>
           {puzzle.rating}
         </span>

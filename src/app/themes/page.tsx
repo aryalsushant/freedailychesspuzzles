@@ -49,11 +49,6 @@ export default function ThemesPage() {
           return (
             <section key={g.name} aria-labelledby={`g-${g.name}`} className="grid gap-5 md:grid-cols-[14rem_1fr] md:gap-8">
               <div>
-                <span
-                  aria-hidden="true"
-                  className="mb-3 block h-2.5 w-12 rounded-full border border-line"
-                  style={{ background: g.color }}
-                />
                 <h2 id={`g-${g.name}`} className="font-display text-3xl font-bold leading-none tracking-tight text-ink">
                   {g.name}
                 </h2>

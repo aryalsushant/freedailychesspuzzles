@@ -308,12 +308,12 @@ function Player({
 function EmptyBoard({ children }: { children: React.ReactNode }) {
   return (
     <div className="card flex flex-col items-center px-6 py-10 text-center">
-      <span className="grid size-14 place-items-center rounded-full bg-paper-2 text-ink text-[#14152b]" aria-hidden="true">
+      <span className="grid size-14 place-items-center rounded-full bg-paper-2 text-muted" aria-hidden="true">
         <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8.5 21h7M9.5 18h5" />
         </svg>
       </span>
-      <p className="mt-4 font-display text-xl font-bold text-ink">The board is wide open</p>
+      <p className="mt-4 font-semibold text-ink">No results yet</p>
       <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-ink-2">{children}</p>
     </div>
   );

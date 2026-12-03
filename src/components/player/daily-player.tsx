@@ -571,7 +571,7 @@ function Splash({ number, day, loading, onPlay }: { number: number; day: string;
         <Link href="/how-to-play" className="btn btn-secondary flex-1">
           How to play
         </Link>
-        <button type="button" onClick={onPlay} disabled={loading} className="btn btn-primary flex-1" autoFocus>
+        <button type="button" onClick={onPlay} disabled={loading} className="btn btn-primary flex-1">
           {loading ? "Loading" : "Play"}
         </button>
       </div>

@@ -97,8 +97,8 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
           <p>
             {past ? (
               <>
-                Six puzzles from beginner to master. Replay them below for practice (archive runs don&rsquo;t
-                touch your streak), then open each solution to check your lines.
+                Six puzzles from beginner to master. Play them as practice (this doesn&rsquo;t affect your
+                streak), or open the solutions below.
               </>
             ) : (
               <>

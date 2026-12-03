@@ -337,11 +337,7 @@ export function LeaderboardTabs(props: {
               live
               empty={
                 <>
-                  No one has finished today&apos;s set yet.{" "}
-                  <Link href="/" className="link">
-                    Be the first
-                  </Link>
-                  .
+                  No one has finished today&apos;s set yet.
                 </>
               }
             />
@@ -428,16 +424,12 @@ export function ViewerCallout() {
   const needsName = user && !isAnonymous && profile && !profile.username;
   return (
     <div className="card overflow-hidden">
-      <div className="border-b border-line bg-lvl-2 px-5 py-3 text-[#14152b]">
-        <p className="font-display text-lg font-bold leading-snug">
-          {needsName ? "Pick a username to get ranked" : "Your time isn't on the board yet"}
-        </p>
-      </div>
       <div className="p-5">
-        <p className="text-sm leading-relaxed text-ink-2">
+        <p className="font-semibold text-ink">{needsName ? "Choose a username" : "Playing as a guest"}</p>
+        <p className="mt-1 text-sm leading-relaxed text-ink-2">
           {needsName
-            ? "You have an account, but players appear on the leaderboard under a username."
-            : "Guests play every puzzle, but only accounts are ranked. Create one free and today's run comes with you."}
+            ? "Players appear on the leaderboard under a username."
+            : "Guests aren't ranked. Create an account to appear here; today's result carries over."}
         </p>
         <Link href="/account" className="btn btn-sm btn-accent mt-4">
           {needsName ? "Choose username" : "Create account"}

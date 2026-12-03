@@ -35,10 +35,8 @@ export function ThemePuzzleGrid({ puzzles }: { puzzles: ThemePuzzle[] }) {
                 </span>
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5 px-0.5 pb-0.5 text-xs font-semibold text-ink-2">
-                <span
-                  className="rounded-full border border-line px-1.5 py-px text-[0.7rem] font-bold"
-                  style={{ background: slot?.color, color: slot?.slot === 6 ? "#fff" : "#14152b" }}
-                >
+                <span className="inline-flex items-center gap-1">
+                  <span className="size-2 rounded-full" style={{ background: slot?.color }} aria-hidden="true" />
                   {slot?.label}
                 </span>
                 <span className="tabular font-bold text-ink">
