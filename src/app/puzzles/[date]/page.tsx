@@ -88,7 +88,8 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
         <PageHeader
           eyebrow={
             <>
-              Set #{set.number} · {past ? "Practice" : "Today"}
+              <span className="chip tabular bg-sun font-mono font-bold text-[#14152b]">No. {set.number}</span>
+              <span className="text-sm font-semibold text-muted">{past ? "Practice replay" : "Today’s live set"}</span>
             </>
           }
           title={`Chess Puzzles for ${formatLongDate(set.day)}`}
@@ -117,14 +118,11 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
       {stats && stats.players > 0 && <DayStatsStrip stats={stats} date={set.day} />}
 
       <section aria-labelledby="puzzles-heading" className="mt-16">
-        <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3">
-          <h2 id="puzzles-heading" className="font-display text-2xl text-ink sm:text-3xl">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <h2 id="puzzles-heading" className="font-display text-3xl font-black leading-none tracking-tight text-ink sm:text-4xl">
             The six puzzles
           </h2>
-          <Link
-            href={`/leaderboard/${set.day}`}
-            className="shrink-0 text-sm text-accent underline-offset-4 hover:underline"
-          >
+          <Link href={`/leaderboard/${set.day}`} className="link shrink-0 text-sm">
             Leaderboard for this day
           </Link>
         </div>
@@ -140,15 +138,12 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
         </div>
       </section>
 
-      <nav
-        aria-label="More sets"
-        className="mt-14 grid grid-cols-2 gap-4 border-t border-line pt-6 text-sm sm:grid-cols-3"
-      >
+      <nav aria-label="More sets" className="mt-14 grid grid-cols-2 items-center gap-4 sm:grid-cols-3">
         <div>
           {hasPrev && (
-            <Link href={dayHref(prev)} rel="prev" className="group block">
-              <span className="block text-xs uppercase tracking-[0.12em] text-muted">Previous</span>
-              <span className="text-ink-2 group-hover:text-ink">
+            <Link href={dayHref(prev)} rel="prev" className="card group block px-4 py-3 transition-transform hover:-translate-y-0.5">
+              <span className="label block">Previous</span>
+              <span className="font-display font-bold text-ink">
                 <span aria-hidden="true">← </span>
                 {formatShortDate(prev)}
               </span>
@@ -156,17 +151,15 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
           )}
         </div>
         <div className="order-last col-span-2 text-center sm:order-none sm:col-span-1">
-          <Link href={monthHref(month)} className="text-ink-2 underline-offset-4 hover:text-ink hover:underline">
+          <Link href={monthHref(month)} className="link text-sm">
             All {monthLabel(month)} sets
           </Link>
         </div>
         <div className="text-right">
           {hasNext && (
-            <Link href={dayHref(next)} rel="next" className="group block">
-              <span className="block text-xs uppercase tracking-[0.12em] text-muted">
-                {next === today ? "Today" : "Next"}
-              </span>
-              <span className="text-ink-2 group-hover:text-ink">
+            <Link href={dayHref(next)} rel="next" className="card group block px-4 py-3 transition-transform hover:-translate-y-0.5">
+              <span className="label block">{next === today ? "Today" : "Next"}</span>
+              <span className="font-display font-bold text-ink">
                 {formatShortDate(next)}
                 <span aria-hidden="true"> →</span>
               </span>
@@ -189,10 +182,9 @@ function DayNav({
   next: string | null;
   today: string;
 }) {
-  const btn =
-    "inline-flex h-9 items-center rounded-md border border-line bg-card px-3 text-sm text-ink-2 transition-colors hover:border-ink-2 hover:text-ink";
+  const btn = "btn btn-sm btn-secondary";
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2">
+    <div className="flex shrink-0 flex-wrap items-center gap-2.5">
       {prev ? (
         <Link href={dayHref(prev)} className={btn} aria-label={`Previous set, ${formatLongDate(prev)}`}>
           ← Prev
@@ -204,10 +196,7 @@ function DayNav({
         </Link>
       ) : null}
       {date !== today && (
-        <Link
-          href="/"
-          className="inline-flex h-9 items-center rounded-md bg-ink px-3.5 text-sm font-medium text-paper transition-opacity hover:opacity-90"
-        >
+        <Link href="/" className="btn btn-sm btn-primary">
           Play today&rsquo;s set
         </Link>
       )}
@@ -226,18 +215,18 @@ function DayStatsStrip({ stats, date }: { stats: DayStats; date: string }) {
   return (
     <section aria-labelledby="stats-heading" className="mt-12">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id="stats-heading" className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+        <h2 id="stats-heading" className="font-display text-xl font-extrabold text-ink">
           How everyone did
         </h2>
-        <Link href={`/leaderboard/${date}`} className="text-sm text-accent underline-offset-4 hover:underline">
+        <Link href={`/leaderboard/${date}`} className="link text-sm">
           Full leaderboard
         </Link>
       </div>
-      <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-5">
-        {items.map(([k, v]) => (
-          <div key={k} className="bg-card px-4 py-3.5">
-            <dt className="text-xs text-muted">{k}</dt>
-            <dd className="tabular mt-1 font-display text-2xl text-ink">{v}</dd>
+      <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {items.map(([k, v], i) => (
+          <div key={k} className={`card px-4 py-3.5 ${i === items.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}>
+            <dt className="label">{k}</dt>
+            <dd className="tabular mt-1 font-mono text-2xl font-bold text-ink">{v}</dd>
           </div>
         ))}
       </dl>
