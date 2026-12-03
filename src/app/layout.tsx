@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteJsonLd } from "@/components/json-ld";
 import { SITE } from "@/lib/site";
 import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <SiteJsonLd />
         <AuthProvider>
           <SiteHeader />
           <main className="flex-1">{children}</main>

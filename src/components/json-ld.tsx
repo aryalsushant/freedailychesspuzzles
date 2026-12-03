@@ -34,6 +34,67 @@ export function breadcrumbJsonLd(items: Crumb[]): Json {
   };
 }
 
+const ORG_ID = `${SITE.url}/#organization`;
+const SITE_ID = `${SITE.url}/#website`;
+
+/** WebSite + Organization, rendered once in the root layout. */
+export function SiteJsonLd() {
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": ORG_ID,
+            name: SITE.name,
+            url: SITE.url,
+            logo: { "@type": "ImageObject", url: `${SITE.url}/apple-icon`, width: 180, height: 180 },
+          },
+          {
+            "@type": "WebSite",
+            "@id": SITE_ID,
+            name: SITE.name,
+            alternateName: SITE.domain,
+            url: SITE.url,
+            description: SITE.description,
+            inLanguage: "en",
+            publisher: { "@id": ORG_ID },
+          },
+        ],
+      }}
+    />
+  );
+}
+
+/** The daily game itself. Render on the home page. */
+export function HomeJsonLd() {
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "@id": `${SITE.url}/#game`,
+        name: SITE.name,
+        url: SITE.url,
+        description: SITE.description,
+        applicationCategory: "GameApplication",
+        operatingSystem: "Any",
+        browserRequirements: "Requires JavaScript",
+        gamePlatform: "Web browser",
+        genre: ["Puzzle", "Chess"],
+        playMode: "SinglePlayer",
+        isAccessibleForFree: true,
+        inLanguage: "en",
+        image: `${SITE.url}/opengraph-image`,
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
+        publisher: { "@id": ORG_ID },
+        isPartOf: { "@id": SITE_ID },
+      }}
+    />
+  );
+}
+
 export function itemListJsonLd(name: string, items: Crumb[]): Json {
   return {
     "@context": "https://schema.org",
