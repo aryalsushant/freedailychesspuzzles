@@ -23,25 +23,23 @@ export function ThemePuzzleGrid({ puzzles }: { puzzles: ThemePuzzle[] }) {
           <li key={`${p.day}-${p.idx}`}>
             <Link
               href={themePuzzleHref(p)}
-              className="card group flex h-full flex-col p-2 transition-transform hover:-translate-y-0.5 sm:p-2.5"
+              className="card group flex h-full flex-col p-2 sm:p-2.5"
             >
               <StaticBoard fen={pos.fen} lastMove={pos.lastMove} coords={false} accent={slot?.color} />
               <div className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
                 <span className="truncate text-sm font-bold text-ink group-hover:text-accent">
                   {formatShortDate(p.day)}
                 </span>
-                <span className="tabular shrink-0 font-mono text-xs font-bold text-muted">
+                <span className="tabular shrink-0 text-xs font-bold text-muted">
                   <span className="sr-only">Set </span>#{p.number}
                 </span>
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5 px-0.5 pb-0.5 text-xs font-semibold text-ink-2">
-                <span
-                  className="rounded-full border-2 border-edge px-1.5 py-px text-[0.7rem] font-bold"
-                  style={{ background: slot?.color, color: slot?.slot === 6 ? "#fff" : "#14152b" }}
-                >
+                <span className="inline-flex items-center gap-1">
+                  <span className="size-2 rounded-full" style={{ background: slot?.color }} aria-hidden="true" />
                   {slot?.label}
                 </span>
-                <span className="tabular font-mono font-bold text-ink">
+                <span className="tabular font-bold text-ink">
                   <span className="sr-only">Rating </span>
                   {p.rating}
                 </span>

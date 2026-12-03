@@ -239,7 +239,7 @@ function BoardFilter({
         id="country-filter"
         value={value && value !== mine && value !== FOLLOWING ? value : ""}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 rounded-full border-2 border-edge bg-card px-3 text-sm font-semibold text-ink"
+        className="h-9 rounded-full border border-line bg-card px-3 text-sm font-semibold text-ink"
       >
         <option value="">Pick a country…</option>
         {options.map((o) => (
@@ -297,7 +297,7 @@ export function LeaderboardTabs(props: {
       <div
         role="tablist"
         aria-label="Leaderboards"
-        className="inline-flex gap-1 rounded-full border-2 border-edge bg-card p-1 shadow-[0_3px_0_var(--edge)]"
+        className="inline-flex gap-1 rounded-full border border-line bg-card p-1"
       >
         {tabs.map((t, i) => {
           const on = t.id === tab;
@@ -337,11 +337,7 @@ export function LeaderboardTabs(props: {
               live
               empty={
                 <>
-                  No one has finished today&apos;s set yet.{" "}
-                  <Link href="/" className="link">
-                    Be the first
-                  </Link>
-                  .
+                  No one has finished today&apos;s set yet.
                 </>
               }
             />
@@ -398,7 +394,7 @@ function DayPanel({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-2">
-          <span className="chip tabular bg-sun font-mono font-bold text-[#14152b]">No. {setNumber(day)}</span>
+          <span className="chip tabular">No. {setNumber(day)}</span>
           {formatLongDate(day)}
         </p>
         <div className="flex gap-4 text-sm">
@@ -428,16 +424,12 @@ export function ViewerCallout() {
   const needsName = user && !isAnonymous && profile && !profile.username;
   return (
     <div className="card overflow-hidden">
-      <div className="border-b-2 border-edge bg-lvl-2 px-5 py-3 text-[#14152b]">
-        <p className="font-display text-lg font-extrabold leading-snug">
-          {needsName ? "Pick a username to get ranked" : "Your time isn't on the board yet"}
-        </p>
-      </div>
       <div className="p-5">
-        <p className="text-sm leading-relaxed text-ink-2">
+        <p className="font-semibold text-ink">{needsName ? "Choose a username" : "Playing as a guest"}</p>
+        <p className="mt-1 text-sm leading-relaxed text-ink-2">
           {needsName
-            ? "You have an account, but players appear on the leaderboard under a username."
-            : "Guests play every puzzle, but only accounts are ranked. Create one free and today's run comes with you."}
+            ? "Players appear on the leaderboard under a username."
+            : "Guests aren't ranked. Create an account to appear here; today's result carries over."}
         </p>
         <Link href="/account" className="btn btn-sm btn-accent mt-4">
           {needsName ? "Choose username" : "Create account"}

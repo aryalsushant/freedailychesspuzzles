@@ -110,7 +110,7 @@ export function Following() {
       {loadError ? (
         <FormMessage tone="error">{loadError}</FormMessage>
       ) : list == null ? (
-        <div className="h-14 animate-pulse rounded-xl border-2 border-edge bg-paper-2" aria-busy="true" />
+        <div className="h-14 animate-pulse rounded-md border border-line bg-paper-2" aria-busy="true" />
       ) : list.length === 0 ? (
         <p className="text-sm leading-relaxed text-ink-2">
           You don&apos;t follow anyone yet. Follow players here or from any{" "}
@@ -120,7 +120,7 @@ export function Following() {
           , then pick <strong className="text-ink">Following</strong> to rank against just them.
         </p>
       ) : (
-        <ul className="divide-y-2 divide-edge overflow-hidden rounded-xl border-2 border-edge bg-card" aria-label="Players you follow">
+        <ul className="divide-y-2 divide-edge overflow-hidden rounded-md border border-line bg-card" aria-label="Players you follow">
           {list.map((f) => (
             <li key={f.username} className="flex items-center gap-3 px-4 py-2.5">
               <span className="w-5 shrink-0 text-base leading-none" role={f.country ? "img" : undefined} aria-label={f.country ? countryName(f.country) : undefined}>

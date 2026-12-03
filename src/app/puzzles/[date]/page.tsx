@@ -88,7 +88,7 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
         <PageHeader
           eyebrow={
             <>
-              <span className="chip tabular bg-sun font-mono font-bold text-[#14152b]">No. {set.number}</span>
+              <span className="chip tabular">No. {set.number}</span>
               <span className="text-sm font-semibold text-muted">{past ? "Practice replay" : "Today’s live set"}</span>
             </>
           }
@@ -97,8 +97,8 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
           <p>
             {past ? (
               <>
-                Six puzzles from beginner to master. Replay them below for practice (archive runs don&rsquo;t
-                touch your streak), then open each solution to check your lines.
+                Six puzzles from beginner to master. Play them as practice (this doesn&rsquo;t affect your
+                streak), or open the solutions below.
               </>
             ) : (
               <>
@@ -119,7 +119,7 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
 
       <section aria-labelledby="puzzles-heading" className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-          <h2 id="puzzles-heading" className="font-display text-3xl font-black leading-none tracking-tight text-ink sm:text-4xl">
+          <h2 id="puzzles-heading" className="font-display text-3xl font-bold leading-none tracking-tight text-ink sm:text-4xl">
             The six puzzles
           </h2>
           <Link href={`/leaderboard/${set.day}`} className="link shrink-0 text-sm">
@@ -141,7 +141,7 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
       <nav aria-label="More sets" className="mt-14 grid grid-cols-2 items-center gap-4 sm:grid-cols-3">
         <div>
           {hasPrev && (
-            <Link href={dayHref(prev)} rel="prev" className="card group block px-4 py-3 transition-transform hover:-translate-y-0.5">
+            <Link href={dayHref(prev)} rel="prev" className="card group block px-4 py-3">
               <span className="label block">Previous</span>
               <span className="font-display font-bold text-ink">
                 <span aria-hidden="true">← </span>
@@ -157,7 +157,7 @@ export default async function DayPage({ params }: { params: Promise<Params> }) {
         </div>
         <div className="text-right">
           {hasNext && (
-            <Link href={dayHref(next)} rel="next" className="card group block px-4 py-3 transition-transform hover:-translate-y-0.5">
+            <Link href={dayHref(next)} rel="next" className="card group block px-4 py-3">
               <span className="label block">{next === today ? "Today" : "Next"}</span>
               <span className="font-display font-bold text-ink">
                 {formatShortDate(next)}
@@ -215,7 +215,7 @@ function DayStatsStrip({ stats, date }: { stats: DayStats; date: string }) {
   return (
     <section aria-labelledby="stats-heading" className="mt-12">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id="stats-heading" className="font-display text-xl font-extrabold text-ink">
+        <h2 id="stats-heading" className="font-display text-xl font-bold text-ink">
           How everyone did
         </h2>
         <Link href={`/leaderboard/${date}`} className="link text-sm">
@@ -226,7 +226,7 @@ function DayStatsStrip({ stats, date }: { stats: DayStats; date: string }) {
         {items.map(([k, v], i) => (
           <div key={k} className={`card px-4 py-3.5 ${i === items.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}>
             <dt className="label">{k}</dt>
-            <dd className="tabular mt-1 font-mono text-2xl font-bold text-ink">{v}</dd>
+            <dd className="tabular mt-1 text-2xl font-bold text-ink">{v}</dd>
           </div>
         ))}
       </dl>

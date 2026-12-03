@@ -108,14 +108,14 @@ export default async function ThemePage({ params }: { params: Promise<Params> })
           <aside aria-labelledby="look-for" className="card self-start overflow-hidden">
             <h2
               id="look-for"
-              className="border-b-2 border-edge bg-sun px-5 py-3 font-display text-xl font-extrabold text-[#14152b]"
+              className="border-b border-line bg-paper-2 px-5 py-3 font-display text-xl font-bold text-[#14152b]"
             >
               What to look for
             </h2>
             <ol className="space-y-3 p-5">
               {t.guide.lookFor.map((item, i) => (
                 <li key={i} className="flex gap-3 text-sm leading-relaxed text-ink-2">
-                  <span className="tabular grid size-7 shrink-0 place-items-center rounded-full border-2 border-edge bg-card font-mono text-xs font-bold text-ink">
+                  <span className="tabular grid size-7 shrink-0 place-items-center rounded-full border border-line bg-card text-xs font-bold text-ink">
                     {i + 1}
                   </span>
                   <span className="pt-0.5">{item}</span>
@@ -128,7 +128,7 @@ export default async function ThemePage({ params }: { params: Promise<Params> })
 
       <section aria-labelledby="recent" className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-          <h2 id="recent" className="font-display text-3xl font-black leading-none tracking-tight text-ink sm:text-4xl">
+          <h2 id="recent" className="font-display text-3xl font-bold leading-none tracking-tight text-ink sm:text-4xl">
             Recent {t.slot ? "beginner" : t.name.toLowerCase()} puzzles
           </h2>
           <Link href="/puzzles" className="link shrink-0 text-sm">
@@ -165,13 +165,13 @@ export default async function ThemePage({ params }: { params: Promise<Params> })
       </section>
 
       <nav aria-labelledby="more-themes" className="mt-16">
-        <h2 id="more-themes" className="font-display text-xl font-extrabold text-ink">
+        <h2 id="more-themes" className="font-display text-xl font-bold text-ink">
           More themes
         </h2>
         <ul className="mt-3 flex flex-wrap gap-2">
           {others.map((h) => (
             <li key={h.slug}>
-              <Link href={`/themes/${h.slug}`} className="chip transition-transform hover:-translate-y-px hover:bg-paper-2">
+              <Link href={`/themes/${h.slug}`} className="chip hover:bg-paper-2">
                 {h.name}
               </Link>
             </li>

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { SLOTS } from "@/lib/site";
 import { LogoMark } from "./logo";
 
-// The footer sits on the board-frame colour in both themes, so its text colours are fixed.
+// The footer keeps the original brand look (board-frame colour, brand face, level stripe),
+// so its colours are fixed rather than taken from the page theme.
 const TEXT = "text-[#eef1f8]";
 const SOFT = "text-[#eef1f8]/70";
 
@@ -23,14 +24,17 @@ export function SiteFooter() {
           <div className="col-span-3 md:col-span-1">
             <Link href="/" className="inline-flex items-center gap-2.5" aria-label="freedailychesspuzzles, home">
               <LogoMark className="size-9" />
-              <span className="font-display text-[1.2rem] font-extrabold leading-none tracking-[-0.03em]">
+              <span className="font-brand text-[1.2rem] font-extrabold leading-none">
                 freedaily<span className="text-brand">chess</span>puzzles
               </span>
             </Link>
             <p className={`mt-4 max-w-xs text-sm leading-relaxed ${SOFT}`}>
               Six new chess puzzles every day at 00:00 UTC. Free, forever, no puzzle limits.
             </p>
-            <Link href="/" className="btn btn-sm btn-primary mt-5">
+            <Link
+              href="/"
+              className="mt-5 inline-flex h-10 items-center rounded-xl border-2 border-edge bg-[#ff5a1f] px-4 text-sm font-bold text-[#14152b] shadow-[0_4px_0_var(--edge)] hover:-translate-y-px active:translate-y-1 active:shadow-none"
+            >
               Play today&rsquo;s puzzles
             </Link>
           </div>
@@ -81,7 +85,7 @@ export function SiteFooter() {
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <h2 className="font-display text-base font-extrabold text-sun">{title}</h2>
+      <h2 className="font-brand text-base font-extrabold tracking-normal text-[#ffc83d]">{title}</h2>
       <ul className="mt-3 space-y-2">
         {links.map(([href, label]) => (
           <li key={href}>

@@ -37,5 +37,5 @@ export function Clock({
 }) {
   const now = useNow(since != null);
   const running = since && now ? Math.max(0, now + offset - Date.parse(since)) : 0;
-  return <span className={`tabular font-mono ${className}`}>{formatClock(baseMs + running + extraMs)}</span>;
+  return <span className={`tabular ${className}`}>{formatClock(baseMs + running + extraMs)}</span>;
 }

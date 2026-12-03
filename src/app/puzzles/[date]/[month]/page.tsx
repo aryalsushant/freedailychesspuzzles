@@ -90,20 +90,20 @@ export default async function MonthPage({ params }: { params: Promise<Params> })
       <div className="mt-6">
         <PageHeader eyebrow="Monthly archive" title={`${label} chess puzzles`}>
           <p>
-            <span className="tabular font-mono font-bold text-ink">{days.length}</span> daily {days.length === 1 ? "set" : "sets"}
+            <span className="tabular font-bold text-ink">{days.length}</span> daily {days.length === 1 ? "set" : "sets"}
             {first && last && (
               <>
                 {" "}
-                (<span className="tabular font-mono font-bold text-ink">#{first[1]}</span>
+                (<span className="tabular font-bold text-ink">#{first[1]}</span>
                 {first !== last && (
                   <>
-                    –<span className="tabular font-mono font-bold text-ink">#{last[1]}</span>
+                    –<span className="tabular font-bold text-ink">#{last[1]}</span>
                   </>
                 )}
                 )
               </>
             )}
-            , <span className="tabular font-mono font-bold text-ink">{days.length * PUZZLES_PER_DAY}</span> puzzles from beginner to master.
+            , <span className="tabular font-bold text-ink">{days.length * PUZZLES_PER_DAY}</span> puzzles from beginner to master.
             Pick a day to replay it and read the solutions.
           </p>
         </PageHeader>
@@ -113,7 +113,7 @@ export default async function MonthPage({ params }: { params: Promise<Params> })
         <MonthCalendar month={m} today={today} linkHeading={false} />
 
         <section aria-labelledby="days-heading" className="card self-start p-4">
-          <h2 id="days-heading" className="px-1 font-display text-xl font-extrabold text-ink">
+          <h2 id="days-heading" className="px-1 font-display text-xl font-bold text-ink">
             Sets this month
           </h2>
           <ol className="mt-3 space-y-1">
@@ -121,14 +121,14 @@ export default async function MonthPage({ params }: { params: Promise<Params> })
               <li key={iso}>
                 <Link
                   href={dayHref(iso)}
-                  className="group flex items-center gap-3 rounded-xl px-2 py-1.5 text-sm transition-colors hover:bg-paper-2"
+                  className="group flex items-center gap-3 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-paper-2"
                 >
-                  <span className="tabular w-14 shrink-0 rounded-full border-2 border-edge bg-sun py-0.5 text-center font-mono text-xs font-bold text-[#14152b]">
+                  <span className="tabular w-14 shrink-0 rounded-full bg-paper-2 text-ink py-0.5 text-center text-xs font-bold text-[#14152b]">
                     #{n}
                   </span>
                   <span className="font-semibold text-ink-2 group-hover:text-ink">{formatLongDate(iso)}</span>
                   {iso === today && (
-                    <span className="ml-auto rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-brand-ink">Today</span>
+                    <span className="ml-auto text-xs font-semibold text-ink">Today</span>
                   )}
                 </Link>
               </li>

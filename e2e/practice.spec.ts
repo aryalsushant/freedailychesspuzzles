@@ -37,12 +37,12 @@ test("solves every puzzle of a past set and shows the results", async ({ page, r
       await input.press("Enter");
     }
     await expect(page.getByText(/Solved/).first()).toBeVisible();
-    const next = page.getByRole("button", { name: i < 5 ? "Next puzzle" : "See your results" });
+    const next = page.getByRole("button", { name: i < 5 ? "Next puzzle" : "See results" });
     await next.click();
   }
 
-  await expect(page.getByText("Flawless").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: /Share your result/ })).toBeVisible();
+  await expect(page.locator("dd").filter({ hasText: /^6\/6$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
 });
 
 test("illegal typed input shows an error and reaches no one", async ({ page }) => {

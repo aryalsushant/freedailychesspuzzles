@@ -14,7 +14,7 @@ export function LogoMark({ className = "size-9" }: { className?: string }) {
 
 export function Wordmark() {
   return (
-    <span className="font-display text-[1.15rem] font-extrabold leading-none tracking-[-0.03em] text-ink sm:text-[1.3rem]">
+    <span className="font-brand text-[1.15rem] font-extrabold leading-none tracking-[-0.03em] text-ink sm:text-[1.3rem]">
       freedaily<span className="text-brand">chess</span>puzzles
     </span>
   );

@@ -568,7 +568,7 @@ export function Board({
                 key={role}
                 type="button"
                 aria-label={`Promote to ${{ q: "queen", n: "knight", r: "rook", b: "bishop" }[role as "q"]}`}
-                className="absolute grid place-items-center rounded-full bg-card/95 shadow-card transition-transform hover:scale-105 hover:bg-card focus-visible:scale-105"
+                className="absolute grid place-items-center rounded-full bg-card/95 shadow-card hover:scale-105 hover:bg-card focus-visible:scale-105"
                 style={{
                   left: `${x * 12.5}%`,
                   top: `${(y + dir * i) * 12.5}%`,
