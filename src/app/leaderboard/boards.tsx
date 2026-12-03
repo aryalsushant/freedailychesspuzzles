@@ -4,9 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { countryFlag, countryName, countryOptions } from "@/lib/countries";
-import { formatLongDate, setNumber } from "@/lib/date";
-import { LeaderboardTable, StreakTable } from "@/components/social/leaderboard-table";
-import type { DayStats, LeaderboardRow, StreakRow } from "@/lib/types";
+import { addDays, formatLongDate, setNumber, utcFormatter } from "@/lib/date";
+import { LeaderboardTable, PeriodTable, StreakTable } from "@/components/social/leaderboard-table";
+import type { DayStats, LeaderboardRow, Period, PeriodRow, StreakRow } from "@/lib/types";
 import { DayStatsStrip } from "./day-stats";
 
 /**
@@ -45,33 +45,38 @@ function useRows<T>(initial: T[], load: () => Promise<T[]>, live = false) {
   return rows;
 }
 
-export function DailyBoard({
-  day,
-  initialRows,
-  live = false,
-  empty,
-}: {
-  day: string;
-  initialRows: LeaderboardRow[];
-  live?: boolean;
-  empty?: React.ReactNode;
-}) {
-  const rows = useRows(initialRows, () => api.leaderboard(day), live);
+type Followable = { username: string; following?: boolean };
+
+/**
+ * The filter pills (Everyone / Following / country) and optimistic follow
+ * toggles, shared by the day, week and all-time boards. `fetch` loads a
+ * filtered board; the unfiltered rows come from the caller.
+ */
+function useFilteredBoard<T extends Followable>(
+  rows: T[],
+  fetch: (country: string | null, scope?: "following") => Promise<T[]>,
+  deps: unknown[],
+  /** Ends the empty-state sentence, e.g. "finished this set yet". */
+  done = "played yet",
+) {
   const { profile, isAnonymous } = useAuth();
   const canFollow = !isAnonymous && Boolean(profile?.username);
   // "" is everyone, FOLLOWING is the viewer plus the players they follow,
   // anything else is a country code.
   const [filter, setFilter] = useState("");
-  const [filteredRows, setFilteredRows] = useState<LeaderboardRow[] | null>(null);
+  const [filteredRows, setFilteredRows] = useState<T[] | null>(null);
   // Follow toggles show at once; the server copy catches up on the next fetch.
   const [follows, setFollows] = useState<Record<string, boolean>>({});
   const [followError, setFollowError] = useState<string | null>(null);
+  const fetcher = useRef(fetch);
+  useEffect(() => {
+    fetcher.current = fetch;
+  });
 
   useEffect(() => {
     if (!filter) return;
     let alive = true;
-    const load =
-      filter === FOLLOWING ? api.leaderboard(day, 100, null, "following") : api.leaderboard(day, 100, filter);
+    const load = filter === FOLLOWING ? fetcher.current(null, "following") : fetcher.current(filter);
     load.then(
       (r) => alive && setFilteredRows(r),
       () => alive && setFilteredRows([]),
@@ -79,9 +84,10 @@ export function DailyBoard({
     return () => {
       alive = false;
     };
-  }, [filter, day]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter, ...deps]);
 
-  const toggleFollow = async (row: LeaderboardRow) => {
+  const toggleFollow = async (row: T) => {
     const next = !(follows[row.username] ?? row.following);
     setFollowError(null);
     setFollows((f) => ({ ...f, [row.username]: next }));
@@ -96,8 +102,18 @@ export function DailyBoard({
   const base = filter ? filteredRows : rows;
   const shown = base?.map((r) => (r.username in follows ? { ...r, following: follows[r.username] } : r)) ?? null;
   const country = filter && filter !== FOLLOWING ? filter : "";
-  return (
-    <div className="space-y-3">
+  const suffix = filter === FOLLOWING ? ", players you follow" : country ? `, ${countryName(country)}` : "";
+  const filteredEmpty =
+    filter === FOLLOWING ? (
+      <>Nobody you follow has {done}. Tap Follow on anyone in the Everyone board to add them here.</>
+    ) : country ? (
+      <>
+        Nobody from {countryName(country)} has {done}.
+      </>
+    ) : null;
+
+  const controls = (
+    <>
       <BoardFilter
         value={filter}
         mine={profile?.country ?? null}
@@ -112,23 +128,69 @@ export function DailyBoard({
           {followError}
         </p>
       )}
-      {shown == null ? (
+    </>
+  );
+
+  return { shown, controls, suffix, filteredEmpty, onFollow: canFollow ? toggleFollow : undefined };
+}
+
+export function DailyBoard({
+  day,
+  initialRows,
+  live = false,
+  empty,
+}: {
+  day: string;
+  initialRows: LeaderboardRow[];
+  live?: boolean;
+  empty?: React.ReactNode;
+}) {
+  const rows = useRows(initialRows, () => api.leaderboard(day), live);
+  const board = useFilteredBoard(
+    rows,
+    (country, scope) => api.leaderboard(day, 100, country, scope),
+    [day],
+    "finished this set yet",
+  );
+  return (
+    <div className="space-y-3">
+      {board.controls}
+      {board.shown == null ? (
         <div className="card h-40 animate-pulse" aria-busy="true" />
       ) : (
         <LeaderboardTable
-          rows={shown}
-          onFollow={canFollow ? toggleFollow : undefined}
-          caption={`Leaderboard for ${formatLongDate(day)}${
-            filter === FOLLOWING ? ", players you follow" : country ? `, ${countryName(country)}` : ""
-          }`}
+          rows={board.shown}
+          onFollow={board.onFollow}
+          caption={`Leaderboard for ${formatLongDate(day)}${board.suffix}`}
+          empty={board.filteredEmpty ?? empty ?? <>Nobody with an account has finished this set yet.</>}
+        />
+      )}
+    </div>
+  );
+}
+
+/** This week (total time) or all time (average per day). */
+export function PeriodBoard({ period, initialRows }: { period: Period; initialRows: PeriodRow[] }) {
+  const rows = useRows(initialRows, () => api.periodLeaderboard(period), true);
+  const board = useFilteredBoard(rows, (country, scope) => api.periodLeaderboard(period, 100, country, scope), [period]);
+  return (
+    <div className="space-y-3">
+      {board.controls}
+      {board.shown == null ? (
+        <div className="card h-40 animate-pulse" aria-busy="true" />
+      ) : (
+        <PeriodTable
+          rows={board.shown}
+          period={period}
+          onFollow={board.onFollow}
+          caption={`${period === "week" ? "This week's" : "All-time"} leaderboard${board.suffix}`}
           empty={
-            filter === FOLLOWING ? (
-              <>Nobody you follow has finished this set yet. Tap Follow on anyone in the Everyone board to add them here.</>
-            ) : country ? (
-              <>Nobody from {countryName(country)} has finished this set yet.</>
+            board.filteredEmpty ??
+            (period === "week" ? (
+              <>Nobody with an account has finished a set this week yet.</>
             ) : (
-              empty ?? <>Nobody with an account has finished this set yet.</>
-            )
+              <>Nobody with an account has finished a set yet.</>
+            ))
           }
         />
       )}
@@ -203,21 +265,22 @@ export function StreakBoard({ initialRows }: { initialRows: StreakRow[] }) {
 
 /* -------------------------------------------------------------------------- */
 
-type TabId = "today" | "yesterday" | "streaks";
+type TabId = "today" | "week" | "all" | "streaks";
 
 export function LeaderboardTabs(props: {
   today: string;
-  yesterday: string;
+  weekStart: string;
   todayRows: LeaderboardRow[];
-  yesterdayRows: LeaderboardRow[];
+  weekRows: PeriodRow[];
+  allRows: PeriodRow[];
   streakRows: StreakRow[];
   todayStats: DayStats | null;
-  yesterdayStats: DayStats | null;
 }) {
   const [tab, setTab] = useState<TabId>("today");
   const tabs: { id: TabId; label: string }[] = [
     { id: "today", label: "Today" },
-    { id: "yesterday", label: "Yesterday" },
+    { id: "week", label: "This week" },
+    { id: "all", label: "All time" },
     { id: "streaks", label: "Streaks" },
   ];
 
@@ -284,10 +347,23 @@ export function LeaderboardTabs(props: {
             />
           </DayPanel>
         )}
-        {tab === "yesterday" && (
-          <DayPanel day={props.yesterday} stats={props.yesterdayStats} permalink>
-            <DailyBoard day={props.yesterday} initialRows={props.yesterdayRows} />
-          </DayPanel>
+        {tab === "week" && (
+          <div className="space-y-4">
+            <p className="text-sm text-muted">
+              {formatWeekRange(props.weekStart)}. Total time across this week&apos;s sets: most puzzles solved first,
+              then the lowest total time. Weeks run Saturday to Friday, UTC.
+            </p>
+            <PeriodBoard period="week" initialRows={props.weekRows} />
+          </div>
+        )}
+        {tab === "all" && (
+          <div className="space-y-4">
+            <p className="text-sm text-muted">
+              Average per day over every set you&apos;ve finished: most puzzles solved per day first, then the lowest
+              average time.
+            </p>
+            <PeriodBoard period="all" initialRows={props.allRows} />
+          </div>
         )}
         {tab === "streaks" && (
           <div className="space-y-4">
@@ -300,6 +376,11 @@ export function LeaderboardTabs(props: {
       </div>
     </div>
   );
+}
+
+function formatWeekRange(start: string) {
+  const fmt = (iso: string) => utcFormatter("weekday-day", { weekday: "short", month: "short", day: "numeric" }).format(new Date(iso + "T00:00:00Z"));
+  return `${fmt(start)} to ${fmt(addDays(start, 6))}`;
 }
 
 function DayPanel({

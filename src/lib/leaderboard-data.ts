@@ -1,8 +1,8 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { addDays, isISODate, todayUTC } from "./date";
+import { isISODate, todayUTC, weekStart } from "./date";
 import { SITE } from "./site";
-import { fetchDayStats, fetchLeaderboard, fetchStreakLeaderboard } from "./supabase/server";
+import { fetchDayStats, fetchLeaderboard, fetchPeriodLeaderboard, fetchStreakLeaderboard } from "./supabase/server";
 
 /** Public boards are refreshed at most once a minute. */
 const BOARD_LIFE = { stale: 60, revalidate: 60, expire: 3600 };
@@ -11,15 +11,14 @@ export async function getLeaderboardOverview() {
   "use cache";
   cacheLife(BOARD_LIFE);
   const today = todayUTC();
-  const yesterday = addDays(today, -1);
-  const [todayRows, yesterdayRows, streakRows, todayStats, yesterdayStats] = await Promise.all([
+  const [todayRows, weekRows, allRows, streakRows, todayStats] = await Promise.all([
     fetchLeaderboard(today),
-    fetchLeaderboard(yesterday),
+    fetchPeriodLeaderboard("week"),
+    fetchPeriodLeaderboard("all"),
     fetchStreakLeaderboard(),
     fetchDayStats(today),
-    fetchDayStats(yesterday),
   ]);
-  return { today, yesterday, todayRows, yesterdayRows, streakRows, todayStats, yesterdayStats };
+  return { today, weekStart: weekStart(today), todayRows, weekRows, allRows, streakRows, todayStats };
 }
 
 /** Whether a day has a board: a real date between set #1 and today (UTC). */
