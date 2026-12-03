@@ -31,9 +31,9 @@ describe("share", () => {
   it("builds a spoiler-free share text", () => {
     const text = shareText({ number: 186, states, streak: 4, rank: { rank: 3, of: 40 } });
     expect(text.split("\n")).toEqual([
-      "Daily Chess Puzzles #186 · 4/6 · 3:05",
+      "Daily Chess Puzzles #186: 4/6 in 3:05",
       "🟩🟨🟨🟥🟩⬜",
-      "🔥 4-day streak · Top 8% today",
+      "🔥 4-day streak, Top 8% today",
       "freedailychesspuzzles.com",
     ]);
   });

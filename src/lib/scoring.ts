@@ -19,13 +19,13 @@ export function penaltyMs(p: PenaltyParts): number {
   return p.mistakes * PENALTY.mistake + p.hints * PENALTY.hint + p.reveals * PENALTY.reveal;
 }
 
-/** "2 wrong · 1 hint" or "" when clean. */
+/** "2 wrong, 1 hint" or "" when clean. */
 export function describePenalties(p: PenaltyParts): string {
   const parts: string[] = [];
   if (p.mistakes) parts.push(`${p.mistakes} wrong`);
   if (p.hints) parts.push(`${p.hints} ${p.hints === 1 ? "hint" : "hints"}`);
   if (p.reveals) parts.push(`${p.reveals} revealed`);
-  return parts.join(" · ");
+  return parts.join(", ");
 }
 
 /** Long-form for tooltips and screen readers. */

@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { set } = page;
   const long = formatLongDate(set.day).replace(/^\w+, /, "");
   const [lo, hi] = ratingRange(set);
-  const title = `Daily Chess Puzzles – ${long} (#${set.number})`;
+  const title = `Daily chess puzzles for ${long} (No. ${set.number})`;
   const description = set.isToday
     ? `Today's six free chess puzzles (#${set.number}), from beginner to master, rated ${lo} to ${hi}. Same puzzles for everyone: solve them fast to climb the daily leaderboard.`
     : `Six free chess puzzles from ${long} (#${set.number}): ${topThemes(set).join(", ")} and more, rated ${lo} to ${hi}. Replay them as practice and check the full solutions.`;

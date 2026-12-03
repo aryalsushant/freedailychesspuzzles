@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/archive/page-header";
 import { MonthCalendar } from "@/components/archive/month-calendar";
 
 export const metadata: Metadata = {
-  title: "Chess Puzzle Archive – Every Daily Set",
+  title: "Chess puzzle archive: every daily set",
   description:
     "Browse every free daily chess puzzle set by date. Replay past puzzles from beginner to master level, with solutions, ratings and themes for each one.",
   alternates: { canonical: "/puzzles" },

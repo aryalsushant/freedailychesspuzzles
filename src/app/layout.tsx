@@ -17,7 +17,7 @@ const mono = Martian_Mono({ variable: "--font-mono", subsets: ["latin"], axes: [
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: "Free Daily Chess Puzzles – 6 New Puzzles Every Day",
+    default: "Free Daily Chess Puzzles: 6 new puzzles every day",
     template: "%s | Free Daily Chess Puzzles",
   },
   description: SITE.description,

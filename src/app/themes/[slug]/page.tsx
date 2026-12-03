@@ -48,7 +48,7 @@ function resolve(slug: string): Resolved | null {
 }
 
 function pageTitle(t: Resolved) {
-  return t.slot ? "Beginner Chess Puzzles – Free Daily Practice" : `${t.name} Chess Puzzles – Free Practice`;
+  return t.slot ? "Beginner chess puzzles" : `${t.name} chess puzzles`;
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {

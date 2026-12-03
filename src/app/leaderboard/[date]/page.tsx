@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!(await isBoardDay(date))) return { title: "Leaderboard not found", robots: { index: false } };
   const pretty = titleDate(date);
   return {
-    title: `Chess Puzzle Leaderboard – ${pretty}`,
+    title: `Leaderboard for ${pretty}`,
     description: `Final standings for daily chess puzzle set #${setNumber(date)} on ${pretty}: who solved all six puzzles fastest, with penalties and times.`,
     alternates: { canonical: `/leaderboard/${date}` },
     openGraph: { url: `${SITE.url}/leaderboard/${date}` },

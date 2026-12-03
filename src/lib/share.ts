@@ -34,7 +34,7 @@ export function shareText(opts: {
   const solved = states.filter((s) => outcomeOf(s) === "clean" || outcomeOf(s) === "assisted").length;
   const grid = Array.from({ length: 6 }, (_, i) => SQUARE[outcomeOf(states[i])]).join("");
   const lines = [
-    `Daily Chess Puzzles #${number} · ${solved}/6 · ${formatClock(totalMs(states))}${practice ? " (practice)" : ""}`,
+    `Daily Chess Puzzles #${number}: ${solved}/6 in ${formatClock(totalMs(states))}${practice ? " (practice)" : ""}`,
     grid,
   ];
   const brag: string[] = [];
@@ -43,7 +43,7 @@ export function shareText(opts: {
     const pct = Math.max(1, Math.ceil((rank.rank / rank.of) * 100));
     if (pct <= 50) brag.push(`Top ${pct}% today`);
   }
-  if (brag.length) lines.push(brag.join(" · "));
+  if (brag.length) lines.push(brag.join(", "));
   lines.push(opts.url ?? SITE.domain);
   return lines.join("\n");
 }

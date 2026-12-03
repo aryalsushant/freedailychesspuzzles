@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const label = monthLabel(m);
   const days = publishedDays(m, today);
   return {
-    title: `${label} Chess Puzzles – Daily Archive`,
+    title: `${label} chess puzzles`,
     description: `All ${days.length} free daily chess puzzle sets from ${label}: ${
       days.length * PUZZLES_PER_DAY
     } puzzles from beginner to master, each with solutions, ratings and themes.`,
