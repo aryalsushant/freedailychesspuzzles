@@ -3,10 +3,13 @@ export type Uci = string;
 export interface PuzzleInfo {
   idx: number;
   id: string;
-  /** Position before the opponent's setup move. */
-  fen: string;
-  /** Opponent's setup move, played automatically. */
-  setup: Uci;
+  /**
+   * Position before the opponent's setup move. Null for today's set until the
+   * puzzle is opened, so nobody can study it before their clock starts.
+   */
+  fen: string | null;
+  /** Opponent's setup move, played automatically. Null like `fen`. */
+  setup: Uci | null;
   /** Number of moves the solver has to find. */
   userMoves: number;
   rating: number;
@@ -42,6 +45,9 @@ export interface PuzzleState {
   solution: Uci[] | null;
   /** Today's themes are only sent once the puzzle is finished. */
   themes?: string[] | null;
+  /** The puzzle's position and setup move, sent once it has been opened. */
+  fen?: string;
+  setup?: Uci;
   serverNow: string;
 }
 
