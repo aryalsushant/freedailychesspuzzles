@@ -1,9 +1,18 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+function subscribe(cb: () => void) {
+  const mo = new MutationObserver(cb);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => mo.disconnect();
+}
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<string | null>(null);
-  useEffect(() => setTheme(document.documentElement.dataset.theme ?? "light"), []);
+  const theme = useSyncExternalStore(
+    subscribe,
+    () => document.documentElement.dataset.theme ?? "light",
+    () => null,
+  );
   const next = theme === "dark" ? "light" : "dark";
   return (
     <button
@@ -11,7 +20,6 @@ export function ThemeToggle() {
       onClick={() => {
         document.documentElement.dataset.theme = next;
         localStorage.setItem("theme", next);
-        setTheme(next);
       }}
       className="grid size-9 place-items-center rounded-lg text-muted transition-colors hover:bg-paper-2 hover:text-ink"
       aria-label={`Switch to ${next} theme`}
