@@ -55,7 +55,8 @@ Working list for the build. Tick items as PRs merge.
 - [x] Sign-up popup for guests who finish the daily set (PR #97)
 
 ## Next
-- [ ] Owner analytics: page views (Vercel Web Analytics) plus a private stats page for plays, finishes and sign-ups per day/week/all time
+- [x] Private site numbers page at /admin (players, finishes, sign-ups by day/week/all time; owner list in `public.admins`)
+- [ ] Page views: turn on Vercel Web Analytics (owner), then add the script and update the privacy page
 - [ ] Owner: set up Resend for signup emails by following issue #87, then test the signup email round trip
 - [ ] Owner: decide where hello@freedailychesspuzzles.com forwards (issue #86)
 
