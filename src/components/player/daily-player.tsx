@@ -27,7 +27,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * and counts for streaks and the leaderboard; past sets are practice only.
  */
 export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
-  const engine: PuzzleEngine = useMemo(() => (set.isToday ? liveEngine() : practiceEngine(set)), [set]);
+  const engine: PuzzleEngine = useMemo(() => (set.isToday ? liveEngine(set.day) : practiceEngine(set)), [set]);
   const [states, setStates] = useState<Record<number, PuzzleState>>({});
   const [idx, setIdx] = useState(initialIdx ?? 0);
   const [view, setView] = useState<"puzzle" | "results">("puzzle");

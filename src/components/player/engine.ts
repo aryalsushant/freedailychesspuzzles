@@ -1,5 +1,6 @@
 "use client";
 import { api } from "@/lib/api";
+import { todayUTC } from "@/lib/date";
 import { PENALTY } from "@/lib/site";
 import type { DailySet, HintResult, MoveResult, PuzzleState } from "@/lib/types";
 
@@ -17,17 +18,28 @@ export interface PuzzleEngine {
   reveal(idx: number): Promise<PuzzleState>;
 }
 
-export function liveEngine(): PuzzleEngine {
+export const ROLLOVER_MESSAGE = "A new set started at midnight UTC. Load it to keep playing.";
+
+/**
+ * The server always acts on today's set, so once the UTC day changes a move
+ * meant for yesterday's puzzle would be checked against a different one.
+ * Refuse it on the client instead.
+ */
+export function liveEngine(day: string, offsetMs = 0): PuzzleEngine {
+  const guard = <T>(fn: () => Promise<T>) => {
+    if (todayUTC(new Date(Date.now() + offsetMs)) !== day) return Promise.reject(new Error(ROLLOVER_MESSAGE));
+    return fn();
+  };
   return {
     mode: "live",
     async restore() {
       const run = await api.myRun();
       return run?.puzzles ?? [];
     },
-    open: (idx) => api.openPuzzle(idx),
-    move: (idx, uci, isMate) => api.playMove(idx, uci, isMate),
-    hint: (idx, level) => api.useHint(idx, level),
-    reveal: (idx) => api.reveal(idx),
+    open: (idx) => guard(() => api.openPuzzle(idx)),
+    move: (idx, uci, isMate) => guard(() => api.playMove(idx, uci, isMate)),
+    hint: (idx, level) => guard(() => api.useHint(idx, level)),
+    reveal: (idx) => guard(() => api.reveal(idx)),
   };
 }
 
