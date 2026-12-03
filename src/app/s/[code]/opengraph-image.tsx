@@ -12,6 +12,6 @@ export function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const r = decodeResult(code);
-  if (!r) return renderSetCard(null, { headline: "Six new chess puzzles every day" });
+  if (!r) return renderSetCard(null, { headline: "Daily Chess Puzzles" });
   return renderResultCard({ ...r, day: dayOfSet(r.number) });
 }
