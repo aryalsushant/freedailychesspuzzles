@@ -26,6 +26,8 @@ export interface DailyPlayerProps {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// Placeholder while today's position hasn't arrived; the board is covered then.
+const EMPTY_FEN = "8/8/8/8/8/8/8/8 w - - 0 1";
 
 /**
  * Interactive player for a daily set. Today's set is validated by the server
@@ -41,10 +43,19 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
   // the board until we know whether a run already exists.
   const gated = engine.mode === "live";
   const [gate, setGate] = useState<"checking" | "waiting" | "open">(gated ? "checking" : "open");
-  const puzzle = set.puzzles[idx];
+  // Today's positions arrive with each puzzle's state once it's opened.
+  const puzzles = useMemo(
+    () =>
+      set.puzzles.map((p, i) =>
+        p.fen ? p : { ...p, fen: states[i]?.fen ?? null, setup: states[i]?.setup ?? null },
+      ),
+    [set.puzzles, states],
+  );
+  const puzzle = puzzles[idx];
+  const known = Boolean(puzzle.fen);
 
-  const chessRef = useRef<Chess>(new Chess(set.puzzles[initialIdx ?? 0].fen));
-  const [fen, setFen] = useState(set.puzzles[initialIdx ?? 0].fen);
+  const chessRef = useRef<Chess>(new Chess(set.puzzles[initialIdx ?? 0].fen ?? EMPTY_FEN));
+  const [fen, setFen] = useState(set.puzzles[initialIdx ?? 0].fen ?? EMPTY_FEN);
   const [lastMove, setLastMove] = useState<[Square, Square] | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const [message, setMessage] = useState<Message>({ kind: "loading" });
@@ -55,7 +66,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
   const gen = useRef(0);
 
   const solverColor = useMemo(() => {
-    const c = new Chess(puzzle.fen);
+    const c = new Chess(puzzle.fen ?? EMPTY_FEN);
     return c.turn() === "w" ? "black" : "white"; // the setup move is the opponent's
   }, [puzzle.fen]);
 
@@ -66,8 +77,8 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
 
   const showFinal = useCallback(
     (c: Chess, i: number, s: PuzzleState) => {
-      const p = set.puzzles[i];
-      const line = [p.setup, ...(s.solution ?? s.played.slice(1))];
+      const setup = set.puzzles[i].setup ?? s.setup;
+      const line = [...(setup ? [setup] : []), ...(s.solution ?? s.played.slice(1))];
       let last: [Square, Square] | null = null;
       for (const u of line) {
         const m = applyUci(c, u);
@@ -85,11 +96,9 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
     async (i: number, opts: { quiet?: boolean } = {}) => {
       const g = ++gen.current;
       const p = set.puzzles[i];
-      const c = new Chess(p.fen);
-      chessRef.current = c;
       setIdx(i);
       setReview(null);
-      setFen(p.fen);
+      if (p.fen) setFen(p.fen);
       setLastMove(null);
       setBadge(null);
       setHint(null);
@@ -105,6 +114,16 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
         return;
       }
       if (g !== gen.current) return;
+      const startFen = p.fen ?? s.fen;
+      const setup = p.setup ?? s.setup;
+      if (!startFen || !setup) {
+        setPhase("error");
+        setMessage({ kind: "error", text: "Couldn't load this puzzle. Try again." });
+        return;
+      }
+      const c = new Chess(startFen);
+      chessRef.current = c;
+      setFen(startFen);
       putState(s);
       setClockOffset(Date.parse(s.serverNow) - Date.now());
       if (s.finished) {
@@ -116,7 +135,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
         setMessage({ kind: "intro" });
         await sleep(opts.quiet ? 250 : 650);
         if (g !== gen.current) return;
-        const m = applyUci(c, p.setup);
+        const m = applyUci(c, setup);
         if (m) {
           setFen(c.fen());
           setLastMove([m.from, m.to]);
@@ -233,7 +252,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
 
       if (r.finished && !r.correct) {
         // finished elsewhere (another tab)
-        showFinal(new Chess(puzzle.fen), idx, r.state);
+        showFinal(new Chess(puzzle.fen ?? EMPTY_FEN), idx, r.state);
         return;
       }
 
@@ -313,7 +332,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
     setPhase("failed");
     setMessage({ kind: "failed", state: s });
     const c = chessRef.current;
-    const line = [puzzle.setup, ...(s.solution ?? [])];
+    const line = [...(puzzle.setup ? [puzzle.setup] : []), ...(s.solution ?? [])];
     const remaining = line.slice(c.history().length);
     for (const u of remaining) {
       await sleep(650);
@@ -379,14 +398,14 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
 
   const finished = phase === "solved" || phase === "failed";
   const reviewLine = useMemo(
-    () => (finished ? [puzzle.setup, ...(states[idx]?.solution ?? [])] : []),
+    () => (finished && puzzle.setup ? [puzzle.setup, ...(states[idx]?.solution ?? [])] : []),
     [finished, puzzle.setup, states, idx],
   );
-  const reviewSan = useMemo(() => uciLineToSan(puzzle.fen, reviewLine), [puzzle.fen, reviewLine]);
+  const reviewSan = useMemo(() => uciLineToSan(puzzle.fen ?? EMPTY_FEN, reviewLine), [puzzle.fen, reviewLine]);
   const reviewPly = review ?? reviewLine.length;
   const reviewView = useMemo(() => {
     if (review == null) return null;
-    const c = new Chess(puzzle.fen);
+    const c = new Chess(puzzle.fen ?? EMPTY_FEN);
     let last: [Square, Square] | null = null;
     for (const u of reviewLine.slice(0, review)) {
       const m = applyUci(c, u);
@@ -454,7 +473,9 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
         />
       </div>
       <div className="relative mx-auto w-full min-w-0 max-w-[min(100%,calc(100svh-7.5rem))] lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mx-0 lg:justify-self-end">
-        {gate !== "open" && <StartCover waiting={gate === "waiting"} number={set.number} onStart={() => startRun(0)} />}
+        {(gate !== "open" || !known) && (
+          <StartCover waiting={gate === "waiting"} number={set.number} onStart={() => startRun(0)} />
+        )}
         <Board
           fen={shownFen}
           orientation={solverColor}
