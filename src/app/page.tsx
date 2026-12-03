@@ -8,9 +8,19 @@ export default async function Home() {
   const set = await fetchDaily();
   if (!set) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-24 text-center">
-        <h1 className="font-display text-4xl">Today&apos;s puzzles are on their way.</h1>
-        <p className="mt-3 text-muted">We couldn&apos;t load the set. Refresh in a moment.</p>
+      <div className="mx-auto max-w-xl px-4 py-20">
+        <div className="card p-8 text-center">
+          <h1 className="font-display text-4xl font-black leading-tight text-ink">Today&apos;s puzzles are on their way.</h1>
+          <p className="mt-3 text-ink-2">We couldn&apos;t load the set. Refresh in a moment, or play a past one.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/" prefetch={false} className="btn btn-primary">
+              Try again
+            </Link>
+            <Link href="/puzzles" className="btn btn-secondary">
+              Past sets
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
