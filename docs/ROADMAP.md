@@ -34,9 +34,9 @@ Working list for the build. Tick items as PRs merge.
 - [x] Home page mobile performance 82-95 to 100: the audio graph is no longer built during page load (PR #62)
 - [x] Archive calendar contrast in dark mode (PR #63)
 - [x] Shared date formatters; leaderboard is 100 on mobile once caches are warm (PR #65)
+- [x] Leaderboard end-to-end tests: tabs, country filter, permalink and 404 (PR #67)
 
 ## Next
-- [ ] E2E coverage for the leaderboard: tabs switch, the country filter shows its empty state, and a permalink day renders (none of these are covered by Playwright yet)
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
