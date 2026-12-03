@@ -42,6 +42,7 @@ Working list for the build. Tick items as PRs merge.
 - [x] E2E for today's results screen, fully mocked: share, Fastest today, Among people you follow (PR #77)
 
 ## Next
+- [ ] Weekly leaderboard: a "This week" tab ranking accounts by puzzles solved over the current Monday-to-Sunday UTC week, then total time (one `get_weekly_leaderboard` RPC; supports the country and following filters)
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
