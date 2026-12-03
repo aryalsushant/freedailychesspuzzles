@@ -52,7 +52,7 @@ export default function PrivacyPage() {
       <h2>What is public</h2>
       <p>
         If you have an account with a username, your username, country, finishing time, number of puzzles solved and
-        current streak appear on the leaderboards. Guests never appear on leaderboards. Aggregate statistics, such as
+        current streak appear on the leaderboards. Guests appear on the daily leaderboard as &ldquo;Anonymous&rdquo;, with only their score and time, and never on the weekly, all-time or streak boards. Aggregate statistics, such as
         how many people played a day and the median time, include everyone but never identify anyone.
       </p>
 

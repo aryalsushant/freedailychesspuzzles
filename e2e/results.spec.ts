@@ -62,9 +62,11 @@ test("asks a guest who finished to sign up, once a day", async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem("want-popup", "1"));
   await page.goto("/");
   await page.reload();
-  const dialog = page.getByRole("dialog", { name: "Keep your streak" });
+  // the mock ranks this guest #2 today
+  const dialog = page.getByRole("dialog", { name: "#2 today" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText("6/6")).toBeVisible();
+  await expect(dialog.getByText("on the leaderboard as Anonymous")).toBeVisible();
   await expect(dialog.getByRole("tab", { name: "Create account" })).toBeVisible();
   await expect(dialog.getByLabel("Email")).toBeVisible();
 
@@ -72,6 +74,20 @@ test("asks a guest who finished to sign up, once a day", async ({ page }) => {
   await expect(dialog).toBeHidden();
   // the results stay usable underneath
   await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
+  await expect(page.getByText("today as Anonymous. Sign up to claim it.")).toBeVisible();
   const seen = await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("fdcp:signup-popup:")));
   expect(seen).toBe(true);
+});
+
+test("guests on today's board show as Anonymous, without a follow button", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("want-popup", "1"));
+  await page.route("**/rest/v1/rpc/get_leaderboard", (route) => {
+    const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+    const rows = body.p_scope === "following" ? [] : [row(1, "speedy", 150_000), { ...row(2, "x", 200_000), username: null, country: null }];
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(rows) });
+  });
+  await page.goto("/");
+  const top = page.locator(".panel", { has: page.getByRole("heading", { name: "Top 5 today" }) });
+  await expect(top.getByText("Anonymous")).toBeVisible();
+  await expect(top.getByText("speedy")).toBeVisible();
 });

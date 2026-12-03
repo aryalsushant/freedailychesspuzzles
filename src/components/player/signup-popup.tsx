@@ -15,10 +15,13 @@ export function SignupPopup({
   day,
   solved,
   totalMs,
+  rank,
 }: {
   day: string;
   solved: number;
   totalMs: number;
+  /** Today's rank; guests are on the daily board as Anonymous. */
+  rank: number | null;
 }) {
   const { ready, user, isAnonymous } = useAuth();
   const ref = useRef<HTMLDialogElement>(null);
@@ -83,7 +86,7 @@ export function SignupPopup({
           <div className="relative w-full max-w-md">
             <div className="panel px-5 pb-6 pt-10 sm:px-7">
               <h2 id="signup-title" className="plaque plaque-go">
-                Keep your streak
+                {rank ? `#${rank} today` : "Keep your streak"}
               </h2>
               <button
                 type="button"
@@ -112,6 +115,11 @@ export function SignupPopup({
                 </strong>
                 .
               </p>
+              {rank ? (
+                <p className="mt-1 text-center text-ink-2">
+                  You&apos;re on the leaderboard as Anonymous. Sign up to claim your spot with a username.
+                </p>
+              ) : null}
 
               <ul className="mt-4 space-y-2">
                 <Perk
@@ -120,8 +128,8 @@ export function SignupPopup({
                 >
                   Phone, laptop, wherever you play.
                 </Perk>
-                <Perk icon={<Trophy />} title="On the leaderboard">
-                  Daily, weekly and all-time ranks.
+                <Perk icon={<Trophy />} title="Your name on the board">
+                  Today&apos;s rank, plus weekly and all-time.
                 </Perk>
                 <Perk icon={<Bars />} title="Your stats">
                   Best times and your full history.

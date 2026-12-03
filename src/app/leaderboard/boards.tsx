@@ -45,7 +45,7 @@ function useRows<T>(initial: T[], load: () => Promise<T[]>, live = false) {
   return rows;
 }
 
-type Followable = { username: string; following?: boolean };
+type Followable = { username: string | null; following?: boolean };
 
 /**
  * The filter pills (Everyone / Following / country) and optimistic follow
@@ -88,19 +88,21 @@ function useFilteredBoard<T extends Followable>(
   }, [filter, ...deps]);
 
   const toggleFollow = async (row: T) => {
-    const next = !(follows[row.username] ?? row.following);
+    const name = row.username;
+    if (!name) return;
+    const next = !(follows[name] ?? row.following);
     setFollowError(null);
-    setFollows((f) => ({ ...f, [row.username]: next }));
+    setFollows((f) => ({ ...f, [name]: next }));
     try {
-      await (next ? api.follow(row.username) : api.unfollow(row.username));
+      await (next ? api.follow(name) : api.unfollow(name));
     } catch (e) {
-      setFollows((f) => ({ ...f, [row.username]: !next }));
+      setFollows((f) => ({ ...f, [name]: !next }));
       setFollowError(e instanceof Error ? e.message : "Couldn't update who you follow.");
     }
   };
 
   const base = filter ? filteredRows : rows;
-  const shown = base?.map((r) => (r.username in follows ? { ...r, following: follows[r.username] } : r)) ?? null;
+  const shown = base?.map((r) => (r.username && r.username in follows ? { ...r, following: follows[r.username] } : r)) ?? null;
   const country = filter && filter !== FOLLOWING ? filter : "";
   const suffix = filter === FOLLOWING ? ", players you follow" : country ? `, ${countryName(country)}` : "";
   const filteredEmpty =
@@ -415,9 +417,11 @@ export function ViewerCallout() {
   const needsName = user && !isAnonymous && profile && !profile.username;
   return (
     <div className="panel px-5 pb-5 pt-10 text-center">
-      <p className="plaque plaque-go">{needsName ? "No username" : "Not ranked"}</p>
+      <p className="plaque plaque-go">{needsName ? "No username" : "Anonymous"}</p>
       <p className="text-sm leading-relaxed text-ink-2">
-        {needsName ? "Pick a username to show up here." : "Guests don't show up here. Sign up and today's result counts."}
+        {needsName
+          ? "You show as Anonymous today. Pick a username to put your name on it."
+          : "Guests show as Anonymous on today's board. Sign up to claim your name and get on the weekly and all-time boards."}
       </p>
       <Link href="/account" className="btn btn-sm btn-go mt-4 w-full">
         {needsName ? "Pick username" : "Sign up"}
