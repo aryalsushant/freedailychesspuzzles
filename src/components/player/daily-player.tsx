@@ -36,6 +36,11 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
   const [states, setStates] = useState<Record<number, PuzzleState>>({});
   const [idx, setIdx] = useState(initialIdx ?? 0);
   const [view, setView] = useState<"puzzle" | "results">("puzzle");
+  // Today's clock starts when a puzzle is opened, so a fresh run waits behind
+  // a Start button instead of opening puzzle 1 on page load. "checking" covers
+  // the board until we know whether a run already exists.
+  const gated = engine.mode === "live";
+  const [gate, setGate] = useState<"checking" | "waiting" | "open">(gated ? "checking" : "open");
   const puzzle = set.puzzles[idx];
 
   const chessRef = useRef<Chess>(new Chess(set.puzzles[initialIdx ?? 0].fen));
@@ -149,6 +154,13 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
       const allDone = set.puzzles.every((_, i) => map[i]?.finished);
       const firstOpen = set.puzzles.findIndex((_, i) => !map[i]?.finished);
       const start = initialIdx ?? (allDone ? set.puzzles.length - 1 : Math.max(0, firstOpen));
+      if (gated && restored.length === 0) {
+        setGate("waiting");
+        setPhase("loading");
+        setMessage({ kind: "ready" });
+        return;
+      }
+      setGate("open");
       if (allDone && initialIdx == null) setView("results");
       void openPuzzle(start);
     })();
@@ -156,7 +168,16 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
       cancelled = true;
       gen.current++;
     };
-  }, [engine, initialIdx, openPuzzle, set.puzzles]);
+  }, [engine, gated, initialIdx, openPuzzle, set.puzzles]);
+
+  const startRun = useCallback(
+    (i = 0) => {
+      unlockAudio();
+      setGate("open");
+      void openPuzzle(i);
+    },
+    [openPuzzle],
+  );
 
   const allFinished = set.puzzles.every((_, i) => states[i]?.finished);
 
@@ -423,12 +444,17 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
           states={states}
           current={view === "results" ? -1 : idx}
           onSelect={(i) => {
+            if (gate !== "open") {
+              if (gate === "waiting") startRun(i);
+              return;
+            }
             setView("puzzle");
             if (i !== idx || phase === "error") void openPuzzle(i, { quiet: true });
           }}
         />
       </div>
-      <div className="mx-auto w-full min-w-0 max-w-[min(100%,calc(100svh-7.5rem))] lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mx-0 lg:justify-self-end">
+      <div className="relative mx-auto w-full min-w-0 max-w-[min(100%,calc(100svh-7.5rem))] lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mx-0 lg:justify-self-end">
+        {gate !== "open" && <StartCover waiting={gate === "waiting"} number={set.number} onStart={() => startRun(0)} />}
         <Board
           fen={shownFen}
           orientation={solverColor}
@@ -479,3 +505,24 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
   );
 }
 
+/** Covers today's board until the player starts, so nobody studies a position off the clock. */
+function StartCover({ waiting, number, onStart }: { waiting: boolean; number: number; onStart: () => void }) {
+  return (
+    <div className="absolute inset-0 z-20 grid place-items-center rounded-[1.25rem] border-[3px] border-edge bg-paper-2 p-6 text-center shadow-[var(--shadow-board)]">
+      {waiting ? (
+        <div className="max-w-xs animate-rise">
+          <div className="label">No. {number}</div>
+          <p className="mt-2 font-display text-3xl font-black leading-tight tracking-tight text-ink">Six puzzles. One clock.</p>
+          <p className="mt-3 text-sm leading-relaxed text-ink-2">
+            Your time starts when you press Start and counts each puzzle from the moment it opens.
+          </p>
+          <button type="button" onClick={onStart} className="btn btn-primary mt-6 h-14 w-full text-base" autoFocus>
+            Start solving
+          </button>
+        </div>
+      ) : (
+        <div className="size-10 animate-pulse rounded-full border-2 border-edge bg-card" aria-label="Loading" />
+      )}
+    </div>
+  );
+}
