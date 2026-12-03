@@ -105,15 +105,20 @@ export default async function ThemePage({ params }: { params: Promise<Params> })
               <p key={i}>{p}</p>
             ))}
           </div>
-          <aside aria-labelledby="look-for" className="self-start rounded-lg border border-line bg-card p-5">
-            <h2 id="look-for" className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+          <aside aria-labelledby="look-for" className="card self-start overflow-hidden">
+            <h2
+              id="look-for"
+              className="border-b-2 border-edge bg-sun px-5 py-3 font-display text-xl font-extrabold text-[#14152b]"
+            >
               What to look for
             </h2>
-            <ol className="mt-3 space-y-2.5">
+            <ol className="space-y-3 p-5">
               {t.guide.lookFor.map((item, i) => (
-                <li key={i} className="flex gap-3 text-sm text-ink-2">
-                  <span className="tabular font-display text-base leading-5 text-accent">{i + 1}</span>
-                  <span>{item}</span>
+                <li key={i} className="flex gap-3 text-sm leading-relaxed text-ink-2">
+                  <span className="tabular grid size-7 shrink-0 place-items-center rounded-full border-2 border-edge bg-card font-mono text-xs font-bold text-ink">
+                    {i + 1}
+                  </span>
+                  <span className="pt-0.5">{item}</span>
                 </li>
               ))}
             </ol>
@@ -122,27 +127,27 @@ export default async function ThemePage({ params }: { params: Promise<Params> })
       )}
 
       <section aria-labelledby="recent" className="mt-16">
-        <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3">
-          <h2 id="recent" className="font-display text-2xl text-ink sm:text-3xl">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <h2 id="recent" className="font-display text-3xl font-black leading-none tracking-tight text-ink sm:text-4xl">
             Recent {t.slot ? "beginner" : t.name.toLowerCase()} puzzles
           </h2>
-          <Link href="/puzzles" className="shrink-0 text-sm text-accent underline-offset-4 hover:underline">
+          <Link href="/puzzles" className="link shrink-0 text-sm">
             Full archive
           </Link>
         </div>
         <div className="mt-6">
           {puzzles === null ? (
-            <p className="max-w-xl text-ink-2">
+            <p className="card max-w-xl p-5 text-ink-2">
               Examples for this theme aren&rsquo;t available right now. Every past set in the{" "}
-              <Link href="/puzzles" className="text-accent underline underline-offset-4">
+              <Link href="/puzzles" className="link">
                 archive
               </Link>{" "}
               lists its themes under each puzzle, so you can find them there in the meantime.
             </p>
           ) : puzzles.length === 0 ? (
-            <p className="max-w-xl text-ink-2">
+            <p className="card max-w-xl p-5 text-ink-2">
               No past daily puzzle has used this theme yet. Check back soon, or{" "}
-              <Link href="/" className="text-accent underline underline-offset-4">
+              <Link href="/" className="link">
                 play today&rsquo;s set
               </Link>
               .
@@ -159,14 +164,14 @@ export default async function ThemePage({ params }: { params: Promise<Params> })
         </div>
       </section>
 
-      <nav aria-labelledby="more-themes" className="mt-16 border-t border-line pt-8">
-        <h2 id="more-themes" className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+      <nav aria-labelledby="more-themes" className="mt-16">
+        <h2 id="more-themes" className="font-display text-xl font-extrabold text-ink">
           More themes
         </h2>
-        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <ul className="mt-3 flex flex-wrap gap-2">
           {others.map((h) => (
             <li key={h.slug}>
-              <Link href={`/themes/${h.slug}`} className="text-ink-2 underline-offset-4 hover:text-ink hover:underline">
+              <Link href={`/themes/${h.slug}`} className="chip transition-transform hover:-translate-y-px hover:bg-paper-2">
                 {h.name}
               </Link>
             </li>

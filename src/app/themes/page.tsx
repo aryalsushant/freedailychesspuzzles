@@ -12,11 +12,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/themes" },
 };
 
-const GROUPS: { name: ThemeHub["group"]; dek: string }[] = [
-  { name: "Checkmates", dek: "Patterns that end the game on the spot." },
-  { name: "Tactics", dek: "The short combinations that win material." },
-  { name: "Endgames", dek: "Technique when the board empties out." },
-  { name: "By level", dek: "A gentle place to start." },
+const GROUPS: { name: ThemeHub["group"]; dek: string; color: string }[] = [
+  { name: "Checkmates", dek: "Patterns that end the game on the spot.", color: "var(--lvl-5)" },
+  { name: "Tactics", dek: "The short combinations that win material.", color: "var(--lvl-4)" },
+  { name: "Endgames", dek: "Technique when the board empties out.", color: "var(--lvl-2)" },
+  { name: "By level", dek: "A gentle place to start.", color: "var(--lvl-1)" },
 ];
 
 export default function ThemesPage() {
@@ -43,28 +43,40 @@ export default function ThemesPage() {
         </PageHeader>
       </div>
 
-      <div className="mt-14 space-y-14">
+      <div className="mt-12 space-y-12">
         {GROUPS.map((g) => {
           const hubs = THEME_HUBS.filter((h) => h.group === g.name);
           return (
-            <section key={g.name} aria-labelledby={`g-${g.name}`} className="grid gap-6 md:grid-cols-[14rem_1fr]">
+            <section key={g.name} aria-labelledby={`g-${g.name}`} className="grid gap-5 md:grid-cols-[14rem_1fr] md:gap-8">
               <div>
-                <h2 id={`g-${g.name}`} className="font-display text-2xl text-ink">
+                <span
+                  aria-hidden="true"
+                  className="mb-3 block h-2.5 w-12 rounded-full border-2 border-edge"
+                  style={{ background: g.color }}
+                />
+                <h2 id={`g-${g.name}`} className="font-display text-3xl font-black leading-none tracking-tight text-ink">
                   {g.name}
                 </h2>
-                <p className="mt-1 text-sm text-muted">{g.dek}</p>
+                <p className="mt-2 text-sm text-muted">{g.dek}</p>
               </div>
-              <ul className="grid border-t border-line sm:grid-cols-2 sm:gap-x-8">
+              <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                 {hubs.map((h) => (
-                  <li key={h.slug} className="border-b border-line">
-                    <Link href={`/themes/${h.slug}`} className="group flex items-baseline justify-between gap-4 py-3.5">
+                  <li key={h.slug}>
+                    <Link
+                      href={`/themes/${h.slug}`}
+                      className="card group flex h-full items-start justify-between gap-4 p-4 transition-transform hover:-translate-y-0.5"
+                    >
                       <span>
-                        <span className="block font-medium text-ink group-hover:underline group-hover:underline-offset-4">
+                        <span className="block font-display text-lg font-extrabold leading-tight text-ink group-hover:text-accent">
                           {h.name}
                         </span>
-                        <span className="mt-0.5 block text-sm text-muted">{h.summary}</span>
+                        <span className="mt-1 block text-sm leading-snug text-muted">{h.summary}</span>
                       </span>
-                      <span aria-hidden="true" className="text-muted transition-transform group-hover:translate-x-0.5">
+                      <span
+                        aria-hidden="true"
+                        className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-edge text-sm font-bold text-[#14152b] transition-transform group-hover:translate-x-0.5"
+                        style={{ background: g.color }}
+                      >
                         →
                       </span>
                     </Link>
