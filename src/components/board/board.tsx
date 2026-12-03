@@ -31,6 +31,8 @@ export interface BoardProps {
   shakeKey?: number;
   animationMs?: number;
   coordinates?: boolean;
+  /** Colour of the stripe on the frame (the puzzle's difficulty colour). */
+  accent?: string;
   ariaLabel?: string;
 }
 
@@ -125,6 +127,7 @@ export function Board({
   shakeKey = 0,
   animationMs = 220,
   coordinates = true,
+  accent,
   ariaLabel = "Chess board",
 }: BoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
@@ -338,7 +341,6 @@ export function Board({
   // Board squares as one SVG
   const squaresSvg = useMemo(() => {
     const rects = [];
-    const labels = [];
     for (let y = 0; y < 8; y++) {
       for (let x = 0; x < 8; x++) {
         const dark = (x + y) % 2 === 1;
@@ -347,47 +349,12 @@ export function Board({
         );
       }
     }
-    if (coordinates) {
-      for (let i = 0; i < 8; i++) {
-        const file = flipped ? FILES[7 - i] : FILES[i];
-        const rank = flipped ? i + 1 : 8 - i;
-        // files along the bottom edge, ranks along the left edge
-        const fileDark = (i + 7) % 2 === 1;
-        const rankDark = i % 2 === 1;
-        labels.push(
-          <text
-            key={`f${i}`}
-            x={i + 0.94}
-            y={7.93}
-            textAnchor="end"
-            fontSize={0.2}
-            fontWeight={600}
-            fill={fileDark ? "var(--sq-dark-coord)" : "var(--sq-light-coord)"}
-          >
-            {file}
-          </text>,
-          <text
-            key={`r${i}`}
-            x={0.06}
-            y={i + 0.23}
-            fontSize={0.2}
-            fontWeight={600}
-            fill={rankDark ? "var(--sq-dark-coord)" : "var(--sq-light-coord)"}
-          >
-            {rank}
-          </text>,
-        );
-      }
-    }
     return (
       <svg viewBox="0 0 8 8" className="absolute inset-0 size-full" aria-hidden="true" shapeRendering="crispEdges">
         {rects}
-        <g shapeRendering="auto" style={{ fontFamily: "var(--font-body), system-ui, sans-serif" }}>
-          {labels}
-        </g>
       </svg>
     );
-  }, [coordinates, flipped]);
+  }, []);
 
   const center = (sq: Square) => {
     const [x, y] = pos(sq);
@@ -404,14 +371,23 @@ export function Board({
 
   return (
     <div
-      className={`relative aspect-square w-full select-none ${shaking ? "animate-shake" : ""}`}
-      style={{ touchAction: "none" }}
+      className={`relative w-full select-none rounded-[22px] border-2 border-edge p-[3.6%] shadow-board ${shaking ? "animate-shake" : ""}`}
+      style={{ touchAction: "none", background: "var(--frame)" }}
     >
+      {accent && (
+        <div
+          aria-hidden="true"
+          className="absolute left-1/2 top-0 h-[1.1%] w-1/3 -translate-x-1/2 rounded-b-full transition-colors duration-300"
+          style={{ background: accent }}
+        />
+      )}
+      {coordinates && <FrameCoords flipped={flipped} />}
+      <div className="relative aspect-square w-full">
       <div
         ref={boardRef}
         role="application"
         aria-label={ariaLabel}
-        className="absolute inset-0 overflow-hidden rounded-[6px] shadow-board"
+        className="absolute inset-0 overflow-hidden rounded-[8px]"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -567,7 +543,7 @@ export function Board({
         <div key={badge.key} className="pointer-events-none absolute z-40" style={sqStyle(badge.square)}>
           <div
             className="absolute -right-[14%] -top-[14%] grid size-[46%] animate-pop place-items-center rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.35)]"
-            style={{ background: badge.kind === "good" ? "#3a9a4f" : "#d1483a" }}
+            style={{ background: badge.kind === "good" ? "var(--good)" : "var(--bad)", border: "2px solid var(--edge)" }}
           >
             <svg viewBox="0 0 24 24" className="size-[62%]" fill="none" stroke="white" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               {badge.kind === "good" ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />}
@@ -612,6 +588,31 @@ export function Board({
           })}
         </div>
       )}
+      </div>
+    </div>
+  );
+}
+
+function FrameCoords({ flipped }: { flipped: boolean }) {
+  const files = flipped ? [...FILES].reverse() : [...FILES];
+  const ranks = flipped ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
+  const text = "font-mono font-semibold leading-none text-[clamp(7px,1.25vw,11px)]";
+  return (
+    <div aria-hidden="true" className="pointer-events-none">
+      <div className="absolute inset-x-[3.6%] bottom-0 flex h-[3.6%] items-center">
+        {files.map((f) => (
+          <span key={f} className={`flex-1 text-center ${text}`} style={{ color: "var(--frame-coord)" }}>
+            {f}
+          </span>
+        ))}
+      </div>
+      <div className="absolute inset-y-[3.6%] left-0 flex w-[3.6%] flex-col items-center">
+        {ranks.map((r) => (
+          <span key={r} className={`flex flex-1 items-center ${text}`} style={{ color: "var(--frame-coord)" }}>
+            {r}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
