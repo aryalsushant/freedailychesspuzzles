@@ -10,6 +10,13 @@ const STATUS: Record<PuzzleOutcome, string> = {
   open: "not solved yet",
 };
 
+/** Puzzles are played in order: finished ones can be reviewed, plus the first unfinished one. */
+export function reachable(count: number, states: Record<number, PuzzleState>, i: number): boolean {
+  if (states[i]?.finished) return true;
+  for (let k = 0; k < count; k++) if (!states[k]?.finished) return k === i;
+  return false;
+}
+
 export function ProgressRail({
   puzzles,
   states,
@@ -28,15 +35,21 @@ export function ProgressRail({
         const active = i === current;
         const slot = SLOTS[p.slot - 1];
         const done = o !== "open";
+        const locked = !reachable(puzzles.length, states, i);
         return (
           <li key={i} className="min-w-0">
             <button
               type="button"
               onClick={() => onSelect(i)}
+              disabled={locked}
               aria-current={active ? "step" : undefined}
-              aria-label={`Puzzle ${i + 1}, ${slot.label}, ${STATUS[o]}`}
+              aria-label={`Puzzle ${i + 1}, ${slot.label}, ${locked ? "locked until you finish the one before" : STATUS[o]}`}
               className={`group relative flex h-12 w-full items-center justify-center rounded-xl border-2 border-edge transition-transform duration-100 ${
-                active ? "-translate-y-0.5 shadow-[0_4px_0_var(--edge)]" : "shadow-[0_2px_0_var(--edge)] hover:-translate-y-px"
+                active
+                  ? "-translate-y-0.5 shadow-[0_4px_0_var(--edge)]"
+                  : locked
+                    ? "cursor-not-allowed opacity-55 shadow-none"
+                    : "shadow-[0_2px_0_var(--edge)] hover:-translate-y-px"
               } ${o === "failed" ? "hatch" : ""}`}
               style={{
                 backgroundColor: done && o !== "failed" ? slot.color : active ? "var(--card)" : "var(--paper-2)",
@@ -50,6 +63,11 @@ export function ProgressRail({
                 {o === "clean" || o === "assisted" ? (
                   <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
+                  </svg>
+                ) : locked ? (
+                  <svg viewBox="0 0 24 24" className="size-[1.1rem]" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
                   </svg>
                 ) : (
                   i + 1

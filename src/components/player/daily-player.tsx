@@ -10,7 +10,7 @@ import { SLOTS } from "@/lib/site";
 import { totalMs } from "@/lib/share";
 import type { DailySet, PuzzleState } from "@/lib/types";
 import { liveEngine, practiceEngine, type PuzzleEngine } from "./engine";
-import { ProgressRail } from "./progress-rail";
+import { ProgressRail, reachable } from "./progress-rail";
 import { PuzzlePanel, type Message, type Phase } from "./puzzle-panel";
 
 // Only shown at the end of a set, and it pulls in the leaderboard code.
@@ -171,7 +171,9 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
       setStates(map);
       const allDone = set.puzzles.every((_, i) => map[i]?.finished);
       const firstOpen = set.puzzles.findIndex((_, i) => !map[i]?.finished);
-      const start = initialIdx ?? (allDone ? set.puzzles.length - 1 : Math.max(0, firstOpen));
+      const resume = allDone ? set.puzzles.length - 1 : Math.max(0, firstOpen);
+      // a link to a later puzzle can't skip ahead: it opens once the earlier ones are done
+      const start = initialIdx != null && reachable(set.puzzles.length, map, initialIdx) ? initialIdx : resume;
       if (gated && restored.length === 0) {
         setGate("waiting");
         setPhase("loading");
@@ -462,6 +464,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
           states={states}
           current={view === "results" ? -1 : idx}
           onSelect={(i) => {
+            if (!reachable(set.puzzles.length, states, i)) return;
             if (gate !== "open") {
               if (gate === "waiting") startRun(i);
               return;
