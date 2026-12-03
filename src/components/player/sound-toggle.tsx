@@ -11,7 +11,7 @@ export function SoundToggle() {
         unlockAudio();
         setMuted(!muted);
       }}
-      className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted hover:bg-paper-2 hover:text-ink"
+      className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-xs text-muted hover:bg-paper-2 hover:text-ink"
       aria-pressed={!muted}
       aria-label={muted ? "Turn sound on" : "Turn sound off"}
     >

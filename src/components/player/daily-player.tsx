@@ -357,6 +357,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
           hintArrow={hint?.to ? [hint.from, hint.to] : null}
           onMove={onMove}
           shakeKey={shakeKey}
+          accent={SLOTS[puzzle.slot - 1]?.color}
           ariaLabel={`Puzzle ${idx + 1}: ${solverColor} to move`}
         />
       </div>
