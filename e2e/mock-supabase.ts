@@ -28,7 +28,7 @@ function finished(idx: number, now: string) {
 }
 
 /** run: today's progress. account: a signed-in player with a username instead of a guest. */
-export type MockOptions = { run?: "finished" | "none"; account?: boolean };
+export type MockOptions = { run?: "finished" | "none"; account?: boolean; admin?: boolean };
 
 export async function mockSupabase(page: Page, unmocked: string[], opts: MockOptions = {}) {
   // Registered first, so it only sees requests none of the routes below handle.
@@ -95,6 +95,22 @@ export async function mockSupabase(page: Page, unmocked: string[], opts: MockOpt
           { rank: 1, username: "speedy", country: "NP", days: 3, solved: 18, total_ms: 500_000, avg_ms: 166_000, avg_solved: 6, streak: 9, is_me: false, following: false },
           { username: "me_test", country: null, streak: 4, is_me: true, following: false, ...me },
         ]);
+      }
+      case "admin_overview": {
+        if (!opts.admin)
+          return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ code: "42501", message: "not allowed" }) });
+        const zero = { started: 0, finished: 0, solved_all: 0, perfect: 0, guest_runs: 0, returning_players: 0, median_ms: null, new_guests: 0, new_accounts: 0 };
+        const daily = Array.from({ length: 30 }, (_, i) => ({
+          ...zero,
+          day: new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10),
+          ...(i === 0 ? { started: 86, finished: 40, solved_all: 30, guest_runs: 80, new_guests: 115, new_accounts: 3, median_ms: 245_000 } : {}),
+          ...(i === 1 ? { started: 12, finished: 9, new_guests: 12 } : {}),
+        }));
+        return json(route, {
+          totals: { guests: 127, accounts: 3, usernames: 2, players: 98, started: 98, finished: 49, perfect: 4, repeat_players: 6, follows: 1, first_run: daily[1].day },
+          daily,
+          weekly: [{ week: daily[0].day, started: 98, finished: 49, players: 92 }],
+        });
       }
       default:
         return json(route, null);
