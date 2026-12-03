@@ -18,7 +18,14 @@ export function ensureSession(): Promise<void> {
     sessionPromise = (async () => {
       const sb = supabaseBrowser();
       const { data } = await sb.auth.getSession();
-      if (data.session) return;
+      if (data.session) {
+        // A stored token can outlive its user (account deleted on request).
+        // Ask the server; only a definite "no such user" drops the session.
+        const { error: userError } = await sb.auth.getUser();
+        const gone = userError && (userError.status === 401 || userError.status === 403 || userError.code === "user_not_found");
+        if (!gone) return;
+        await sb.auth.signOut({ scope: "local" });
+      }
       const { error } = await sb.auth.signInAnonymously();
       if (error) throw error;
     })().catch((e) => {
