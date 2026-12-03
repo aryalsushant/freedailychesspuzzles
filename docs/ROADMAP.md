@@ -48,12 +48,13 @@ Working list for the build. Tick items as PRs merge.
 - [x] Puzzles must be solved in order, enforced in the player and by `open_puzzle` (PR #88)
 - [x] Vercel connected to GitHub (auto-deploys and PR previews); Search Console verified and sitemap submitted (PR #89)
 - [x] Redesign in the style of established daily puzzle sites: splash screen, plain panels, statistics results, rewritten copy (PR #90)
+- [x] Share images redrawn in the new style (PR #93)
+- [x] Stats page shows your This week and All time rank (PR #94)
 
 ## Next
-- [ ] Share images (`src/lib/og.tsx`) still use the old thick-outline style; redraw them to match the new look
+- [ ] Results screen: show the weekly rank next to today's rank once the run is finished
 - [ ] Owner: set up Resend for signup emails by following issue #87, then test the signup email round trip
 - [ ] Owner: decide where hello@freedailychesspuzzles.com forwards (issue #86)
-- [ ] Stats page: your rank on This week and All time, next to the daily history, from `get_period_leaderboard` (the `is_me` row)
 
 ## Later ideas
 - Piece sets (only cburnett today; needs a second set with a permissive licence)
