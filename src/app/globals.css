@@ -85,6 +85,44 @@
   color-scheme: dark;
 }
 
+/* Board themes, chosen in the player and stored per device. Periwinkle is the default. */
+:root[data-board="sea"] {
+  --sq-light: #e3f1ef;
+  --sq-dark: #5fa39b;
+  --sq-light-coord: #4d8c85;
+  --sq-dark-coord: #eef7f6;
+}
+:root[data-board="rose"] {
+  --sq-light: #f8e7ea;
+  --sq-dark: #d48797;
+  --sq-light-coord: #b0606f;
+  --sq-dark-coord: #fbf0f2;
+}
+:root[data-board="slate"] {
+  --sq-light: #e4e6ea;
+  --sq-dark: #7d8696;
+  --sq-light-coord: #5f6776;
+  --sq-dark-coord: #eef0f3;
+}
+:root[data-theme="dark"][data-board="sea"] {
+  --sq-light: #c6dcd8;
+  --sq-dark: #3f7f78;
+  --sq-light-coord: #3a716b;
+  --sq-dark-coord: #d9ecea;
+}
+:root[data-theme="dark"][data-board="rose"] {
+  --sq-light: #e9cbd1;
+  --sq-dark: #a9606f;
+  --sq-light-coord: #8f4e5c;
+  --sq-dark-coord: #f6e3e7;
+}
+:root[data-theme="dark"][data-board="slate"] {
+  --sq-light: #c8ccd4;
+  --sq-dark: #566070;
+  --sq-light-coord: #4a5262;
+  --sq-dark-coord: #e3e6eb;
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);

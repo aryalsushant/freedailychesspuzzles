@@ -7,6 +7,7 @@ import { META_THEMES, themeLabel, themeSlug } from "@/lib/themes";
 import type { Color } from "@/lib/chess-utils";
 import type { DailySet, PuzzleInfo, PuzzleState } from "@/lib/types";
 import { Clock } from "./clock";
+import { BoardThemePicker } from "./board-theme-picker";
 import { MoveInput } from "./move-input";
 import { SoundToggle } from "./sound-toggle";
 
@@ -146,8 +147,15 @@ export function PuzzlePanel(p: Props) {
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2 text-xs text-muted">
-        <span className="hidden sm:inline">
+      <div className="flex flex-col gap-2.5 text-xs text-muted">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span>Board</span>
+            <BoardThemePicker />
+          </div>
+          <SoundToggle />
+        </div>
+        <p className="hidden sm:block">
           {finished ? (
             <>
               <Kbd>←</Kbd> <Kbd>→</Kbd> step through · <Kbd>N</Kbd> next
@@ -157,8 +165,7 @@ export function PuzzlePanel(p: Props) {
               <Kbd>H</Kbd> hint · right-click draws
             </>
           )}
-        </span>
-        <SoundToggle />
+        </p>
       </div>
     </div>
   );
