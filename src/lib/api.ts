@@ -4,10 +4,26 @@ import type {
   DailySet, DayStats, HintResult, LeaderboardRow, MoveResult, Profile, PuzzleState, RunState, StreakRow,
 } from "./types";
 
-async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabaseBrowser().rpc(fn, args);
-  if (error) throw new Error(error.message);
+  if (error) throw Object.assign(new Error(error.message), { code: error.code });
   return data as T;
+}
+
+/**
+ * A stored token can outlive its user (an account deleted on request). The
+ * token still verifies, so the first sign is a foreign-key error when the
+ * server writes a row for that user. Start a fresh guest session and retry
+ * once, instead of checking the user on every page load.
+ */
+async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  try {
+    return await call<T>(fn, args);
+  } catch (e) {
+    if ((e as { code?: string }).code !== "23503") throw e;
+    await resetSession();
+    return call<T>(fn, args);
+  }
 }
 
 let sessionPromise: Promise<void> | null = null;
@@ -18,14 +34,7 @@ export function ensureSession(): Promise<void> {
     sessionPromise = (async () => {
       const sb = supabaseBrowser();
       const { data } = await sb.auth.getSession();
-      if (data.session) {
-        // A stored token can outlive its user (account deleted on request).
-        // Ask the server; only a definite "no such user" drops the session.
-        const { error: userError } = await sb.auth.getUser();
-        const gone = userError && (userError.status === 401 || userError.status === 403 || userError.code === "user_not_found");
-        if (!gone) return;
-        await sb.auth.signOut({ scope: "local" });
-      }
+      if (data.session) return;
       const { error } = await sb.auth.signInAnonymously();
       if (error) throw error;
     })().catch((e) => {
@@ -34,6 +43,12 @@ export function ensureSession(): Promise<void> {
     });
   }
   return sessionPromise;
+}
+
+async function resetSession() {
+  await supabaseBrowser().auth.signOut({ scope: "local" });
+  sessionPromise = null;
+  await ensureSession();
 }
 
 export const api = {
