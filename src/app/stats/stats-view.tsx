@@ -7,7 +7,7 @@ import { addDays, formatClock, formatShortDate, todayUTC } from "@/lib/date";
 import { penaltyMs, penaltyParts, describePenalties, explainPenalties } from "@/lib/scoring";
 import { PUZZLES_PER_DAY, SITE, SLOTS } from "@/lib/site";
 import { FlameIcon } from "@/components/social/streak-flame";
-import type { Profile } from "@/lib/types";
+import type { PeriodRow, Profile } from "@/lib/types";
 
 type HistoryRow = Awaited<ReturnType<typeof api.myHistory>>[number];
 
@@ -58,6 +58,7 @@ export function StatsView() {
         </div>
       )}
       <Overview profile={profile} history={history ?? []} />
+      <Rankings ranked={!isAnonymous && Boolean(profile.username)} />
       <Freezes held={profile.freezes} streak={profile.streak} />
       {error ? (
         <p role="alert" className="text-sm text-bad">
@@ -90,7 +91,7 @@ function Overview({ profile, history }: { profile: Profile; history: HistoryRow[
         Overview
       </h2>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Tile label="Current streak" tint>
+        <Tile label="Current streak">
           <span className="inline-flex items-center gap-2">
             {profile.streak > 0 && <FlameIcon className="size-8" />}
             {profile.streak}
@@ -116,11 +117,11 @@ function Overview({ profile, history }: { profile: Profile; history: HistoryRow[
   );
 }
 
-function Tile({ label, children, small, tint }: { label: string; children: React.ReactNode; small?: boolean; tint?: boolean }) {
+function Tile({ label, children, small }: { label: string; children: React.ReactNode; small?: boolean }) {
   return (
     <div className="card px-4 py-4 sm:px-5">
-      <dt className={`label ${tint ? "!text-[#14152b]/75" : ""}`}>{label}</dt>
-      <dd className={`tabular mt-2 font-bold leading-none ${tint ? "" : "text-ink"} ${small ? "text-2xl" : "text-4xl sm:text-[2.6rem]"}`}>
+      <dt className="label">{label}</dt>
+      <dd className={`tabular mt-2 font-semibold leading-none text-ink ${small ? "text-2xl" : "text-4xl"}`}>
         {children}
       </dd>
     </div>
@@ -128,6 +129,72 @@ function Tile({ label, children, small, tint }: { label: string; children: React
 }
 
 /* -------------------------------------------------------------------------- */
+
+/** Your place on the This week and All time boards (the RPC always returns your own row). */
+function Rankings({ ranked }: { ranked: boolean }) {
+  const [rows, setRows] = useState<{ week: PeriodRow | null; all: PeriodRow | null } | null>(null);
+  useEffect(() => {
+    if (!ranked) return;
+    let alive = true;
+    Promise.all([api.periodLeaderboard("week", 1), api.periodLeaderboard("all", 1)])
+      .then(([w, a]) => {
+        if (alive) setRows({ week: w.find((r) => r.is_me) ?? null, all: a.find((r) => r.is_me) ?? null });
+      })
+      .catch(() => alive && setRows({ week: null, all: null }));
+    return () => {
+      alive = false;
+    };
+  }, [ranked]);
+
+  return (
+    <section aria-labelledby="rankings">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="rankings" className="font-display text-xl font-bold text-ink">
+          Rankings
+        </h2>
+        <Link href="/leaderboard" className="link text-sm">
+          Leaderboard
+        </Link>
+      </div>
+      {!ranked ? (
+        <p className="mt-3 text-sm text-ink-2">
+          Guests aren&apos;t ranked.{" "}
+          <Link href="/account" className="link">
+            Create an account with a username
+          </Link>{" "}
+          to appear on the leaderboards.
+        </p>
+      ) : (
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div>
+            <dl>
+              <Tile label="This week">{rows ? (rows.week ? `#${rows.week.rank}` : "–") : "…"}</Tile>
+            </dl>
+            <p className="mt-1.5 text-xs text-muted">
+              {!rows
+                ? "\u00a0"
+                : rows.week
+                  ? `${rows.week.solved} solved over ${rows.week.days} ${rows.week.days === 1 ? "day" : "days"}, ${formatClock(rows.week.total_ms)} total`
+                  : "No finished sets this week"}
+            </p>
+          </div>
+          <div>
+            <dl>
+              <Tile label="All time">{rows ? (rows.all ? `#${rows.all.rank}` : "–") : "…"}</Tile>
+            </dl>
+            <p className="mt-1.5 text-xs text-muted">
+              {!rows
+                ? "\u00a0"
+                : rows.all
+                  ? `${Number(rows.all.avg_solved).toFixed(1)} solved a day, ${formatClock(rows.all.avg_ms)} on average`
+                  : "Not ranked yet"}
+            </p>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
 
 function Freezes({ held, streak }: { held: number; streak: number }) {
   const next = 5 - (streak % 5);
