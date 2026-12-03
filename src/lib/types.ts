@@ -94,6 +94,8 @@ export interface LeaderboardRow {
   hints: number;
   streak: number;
   is_me: boolean;
+  /** Whether the viewer follows this player (false for guests). */
+  following?: boolean;
 }
 
 export interface StreakRow {
