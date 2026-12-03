@@ -29,6 +29,7 @@ export function ResultsPanel({
   const [profile, setProfile] = useState<Profile | null>(null);
   const [standing, setStanding] = useState<{ rank: number | null; of: number } | null>(null);
   const [top, setTop] = useState<LeaderboardRow[] | null>(null);
+  const [friends, setFriends] = useState<LeaderboardRow[] | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -37,11 +38,18 @@ export function ResultsPanel({
     // give the server a moment to close the run, then fetch rank, streak and the top five
     const t = setTimeout(async () => {
       try {
-        const [p, s, lb] = await Promise.all([api.myProfile(), api.myStanding(), api.leaderboard(undefined, 5)]);
+        const [p, s, lb, fr] = await Promise.all([
+          api.myProfile(),
+          api.myStanding(),
+          api.leaderboard(undefined, 5),
+          // you plus the players you follow; guests can't follow, so this is empty for them
+          api.leaderboard(undefined, 5, null, "following").catch(() => []),
+        ]);
         if (!alive) return;
         setProfile(p);
         setStanding(s);
         setTop(lb);
+        setFriends(fr);
         window.dispatchEvent(new Event("profile-updated"));
       } catch {
         // stats are a nice-to-have
@@ -183,6 +191,18 @@ export function ResultsPanel({
       )}
 
       {mode === "live" && <GuestCta />}
+
+      {mode === "live" && friends && friends.some((r) => !r.is_me) && (
+        <div className="card p-4">
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="font-display text-lg font-extrabold text-ink">Among people you follow</h3>
+            <Link href="/account" className="link text-sm">
+              Manage
+            </Link>
+          </div>
+          <LeaderboardTable rows={friends} limit={5} compact caption="Today, you and the players you follow" />
+        </div>
+      )}
 
       {mode === "live" && top && top.length > 0 && (
         <div className="card p-4">
