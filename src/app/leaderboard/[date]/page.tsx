@@ -4,14 +4,24 @@ import { notFound } from "next/navigation";
 import { addDays, formatLongDate, setNumber } from "@/lib/date";
 import { getDayLeaderboard, isBoardDay } from "@/lib/leaderboard-data";
 import { SITE } from "@/lib/site";
+import { currentDay } from "@/lib/archive";
 import { DailyBoard, ViewerCallout } from "../boards";
 import { DayStatsStrip, ScoringNotes } from "../day-stats";
 
-// Render on request (results cached for a minute) so unknown or future dates
-// get a real 404 status instead of a streamed not-found page.
+type Params = { date: string };
+type Props = { params: Promise<Params> };
+
+// Full HTML (and a real 404 for unknown or future dates) for every day.
+export const ensureStatic = "navigation";
 export const instant = false;
 
-type Props = { params: Promise<{ date: string }> };
+/** Prerender the last week; older days render on first visit and are then cached. */
+export async function generateStaticParams(): Promise<Params[]> {
+  const today = await currentDay();
+  return Array.from({ length: 7 }, (_, i) => addDays(today, -i))
+    .filter((d) => d >= SITE.firstDay)
+    .map((date) => ({ date }));
+}
 
 function titleDate(day: string) {
   return new Date(day + "T00:00:00Z").toLocaleDateString("en-US", {
