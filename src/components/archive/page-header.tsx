@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
 /**
- * Kicker, display headline and dek used by archive and content pages.
- * A string kicker renders as a chip; pass nodes to compose your own row.
+ * Title and intro used by archive and content pages. A string eyebrow is
+ * ignored (section labels above titles only repeat the breadcrumbs); pass
+ * nodes for a meta row such as a set number and date.
  */
 export function PageHeader({
   eyebrow,
@@ -15,15 +16,13 @@ export function PageHeader({
 }) {
   return (
     <header className="max-w-3xl">
-      {eyebrow && (
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          {typeof eyebrow === "string" ? <span className="chip">{eyebrow}</span> : eyebrow}
-        </div>
+      {eyebrow && typeof eyebrow !== "string" && (
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted">{eyebrow}</div>
       )}
-      <h1 className="font-display text-[2.3rem] font-bold leading-[0.98] tracking-tight text-ink text-balance sm:text-[3.25rem]">
+      <h1 className="font-display text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem] text-balance">
         {title}
       </h1>
-      {children && <div className="mt-4 text-[1.05rem] leading-relaxed text-ink-2 text-pretty sm:text-lg">{children}</div>}
+      {children && <div className="mt-3 text-[1.05rem] leading-relaxed text-ink-2 text-pretty">{children}</div>}
     </header>
   );
 }

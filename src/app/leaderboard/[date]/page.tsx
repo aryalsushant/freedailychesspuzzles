@@ -80,7 +80,7 @@ export default async function DayLeaderboardPage({ params }: Props) {
               </span>
             )}
           </div>
-          <h1 className="mt-3 font-display text-[2.3rem] font-bold leading-[0.98] tracking-tight text-ink sm:text-[3.25rem]">
+          <h1 className="mt-3 font-display text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">
             Leaderboard
             <span className="block text-ink-2">{titleDate(date)}</span>
           </h1>

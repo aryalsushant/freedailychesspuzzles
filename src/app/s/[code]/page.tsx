@@ -32,7 +32,6 @@ export default async function SharedResultPage({ params }: { params: Promise<Par
   if (!r) notFound();
   const day = dayOfSet(r.number);
   const solved = solvedCount(r);
-  const flawless = r.outcomes.every((o) => o === "clean");
 
   return (
     <div className="mx-auto max-w-xl px-4 py-12 sm:py-16">
@@ -41,11 +40,11 @@ export default async function SharedResultPage({ params }: { params: Promise<Par
           <span className="chip">No. {r.number}</span>
           <span className="text-sm font-semibold text-muted">{formatLongDate(day)}</span>
         </div>
-        <h1 className="mt-4 font-display text-[2.6rem] font-bold leading-none tracking-tight text-ink">
-          {flawless ? "A flawless run" : `${solved} of 6 solved`}
+        <h1 className="mt-4 font-display text-[2rem] font-bold leading-tight text-ink sm:text-[2.5rem]">
+          {solved} of 6 solved
         </h1>
-        <p className="tabular mt-3 text-3xl font-bold text-ink-2">{formatClock(r.seconds * 1000)}</p>
-        {r.streak && <p className="mt-1 text-sm font-semibold text-muted">On a {r.streak}-day streak</p>}
+        <p className="tabular mt-2 text-3xl font-semibold text-ink-2">{formatClock(r.seconds * 1000)}</p>
+        {r.streak && <p className="mt-1 text-sm text-muted">Streak: {r.streak} days</p>}
 
         <ol className="mt-6 grid grid-cols-6 gap-2" aria-label="Results by puzzle">
           {r.outcomes.map((o, i) => {
@@ -79,7 +78,7 @@ export default async function SharedResultPage({ params }: { params: Promise<Par
         </div>
       </div>
       <p className="mt-6 text-center text-sm text-muted">
-        {SITE.name}: six free chess puzzles every day, from beginner to master. No limits, no paywall.
+        {SITE.name}: six free chess puzzles every day, from beginner to master.
       </p>
     </div>
   );
