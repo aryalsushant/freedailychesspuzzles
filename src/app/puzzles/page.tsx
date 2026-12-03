@@ -33,39 +33,39 @@ export default async function ArchivePage() {
         ]}
       />
       <div className="mt-6">
-        <PageHeader eyebrow="Archive" title="Every daily chess puzzle">
+        <PageHeader title="Archive">
           <p>
             <span className="tabular font-bold text-ink">{sets.toLocaleString("en-US")}</span> sets and{" "}
             <span className="tabular font-bold text-ink">{(sets * PUZZLES_PER_DAY).toLocaleString("en-US")}</span>{" "}
             puzzles since{" "}
-            {formatShortDate(SITE.firstDay)}. Open any day to replay it as practice, then check the solutions
-            underneath each puzzle.
+            {formatShortDate(SITE.firstDay)}. Past sets can be replayed as practice, and each puzzle&rsquo;s solution
+            is listed on its day&rsquo;s page.
           </p>
         </PageHeader>
       </div>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5">
-        <Link href="/" className="card group flex flex-col p-5 transition-transform sm:p-6">
+        <Link href="/" className="card group flex flex-col p-5 sm:p-6">
           <div className="flex items-center gap-2">
             <span className="chip tabular">No. {sets}</span>
             <span className="text-sm font-semibold text-muted">Today</span>
           </div>
-          <p className="mt-3 font-display text-2xl font-bold leading-tight text-ink">{formatLongDate(today)}</p>
-          <p className="mt-1.5 text-sm text-ink-2">Counts for your streak and the leaderboard.</p>
-          <span className="btn btn-sm btn-primary mt-4 self-start">Play today&rsquo;s set</span>
+          <p className="mt-2 text-xl font-semibold leading-tight text-ink">{formatLongDate(today)}</p>
+          <p className="mt-1 text-sm text-ink-2">Counts toward your streak and the leaderboard.</p>
+          <span className="btn btn-sm btn-primary mt-4 self-start">Play</span>
         </Link>
         {yesterday >= SITE.firstDay && (
           <Link
             href={dayHref(yesterday)}
-            className="card group flex flex-col p-5 transition-transform sm:p-6"
+            className="card group flex flex-col p-5 sm:p-6"
           >
             <div className="flex items-center gap-2">
               <span className="chip tabular">No. {setNumber(yesterday)}</span>
               <span className="text-sm font-semibold text-muted">Yesterday</span>
             </div>
-            <p className="mt-3 font-display text-2xl font-bold leading-tight text-ink">{formatLongDate(yesterday)}</p>
-            <p className="mt-1.5 text-sm text-ink-2">Solutions are up. Replay it and check your lines.</p>
-            <span className="btn btn-sm btn-secondary mt-4 self-start">See how you did</span>
+            <p className="mt-2 text-xl font-semibold leading-tight text-ink">{formatLongDate(yesterday)}</p>
+            <p className="mt-1 text-sm text-ink-2">Solutions are available.</p>
+            <span className="btn btn-sm btn-secondary mt-4 self-start">View</span>
           </Link>
         )}
       </div>
@@ -104,10 +104,9 @@ export default async function ArchivePage() {
               </div>
             ))}
           </div>
-          <Link href="/themes" className="card group block bg-lvl-2 p-4 text-[#14152b] transition-transform">
-            <span className="text-sm font-bold">Looking for a motif?</span>
-            <span className="mt-0.5 block font-display text-lg font-bold leading-tight">
-              Browse puzzles by theme <span aria-hidden="true">→</span>
+          <Link href="/themes" className="card block p-4 hover:bg-paper-2">
+                        <span className="block font-semibold text-ink">
+              Puzzles by theme <span aria-hidden="true">→</span>
             </span>
           </Link>
         </aside>
