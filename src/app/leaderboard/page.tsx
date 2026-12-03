@@ -7,7 +7,7 @@ import { ScoringNotes } from "./day-stats";
 export const metadata: Metadata = {
   title: "Daily Chess Puzzle Leaderboard",
   description:
-    "Today's fastest solvers of the six free daily chess puzzles, plus yesterday's results and the longest active streaks. Ranked by puzzles solved, then total time.",
+    "Today's fastest solvers of the six free daily chess puzzles, plus this week's totals, all-time averages and the longest active streaks. Ranked by puzzles solved, then time.",
   alternates: { canonical: "/leaderboard" },
 };
 
