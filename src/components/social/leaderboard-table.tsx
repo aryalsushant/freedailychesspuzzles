@@ -80,8 +80,8 @@ export function LeaderboardTable({
           </tr>
         </thead>
         <tbody>
-          {top.map((r) => (
-            <DailyRow key={`${r.rank}-${r.username}`} row={r} compact={compact} h={h} onFollow={onFollow} />
+          {top.map((r, i) => (
+            <DailyRow key={`${r.rank}-${r.username ?? `anon-${i}`}`} row={r} compact={compact} h={h} onFollow={onFollow} />
           ))}
         </tbody>
         {pinned && (
@@ -124,7 +124,7 @@ function DailyRow({
       <td className={`${cell} min-w-0 px-2`}>
         <span className="flex min-w-0 items-center gap-2">
           <Player username={row.username} country={row.country} streak={row.streak} me={me} />
-          {onFollow && !me && <FollowButton row={row} onFollow={onFollow} />}
+          {onFollow && !me && row.username && <FollowButton row={row} onFollow={onFollow} />}
         </span>
         {!compact && desc && (
           <p className="mt-0.5 pl-7 text-xs text-muted sm:hidden" title={explainPenalties(parts)}>
@@ -156,7 +156,7 @@ function DailyRow({
   );
 }
 
-type Followable = { username: string; following?: boolean };
+type Followable = { username: string | null; following?: boolean };
 
 function FollowButton<T extends Followable>({ row, onFollow }: { row: T; onFollow: (row: T) => void }) {
   const on = Boolean(row.following);
@@ -280,7 +280,7 @@ function Player({
   streak,
   me,
 }: {
-  username: string;
+  username: string | null;
   country: string | null;
   streak?: number;
   me: boolean;
@@ -295,7 +295,11 @@ function Player({
       ) : (
         <span aria-hidden="true" className="inline-block w-5 shrink-0" />
       )}
-      <span className="truncate font-semibold text-ink">{username}</span>
+      {username ? (
+        <span className="truncate font-semibold text-ink">{username}</span>
+      ) : (
+        <span className="truncate font-semibold text-muted">Anonymous</span>
+      )}
       {me && (
         <span className="shrink-0 rounded-full border border-line bg-accent px-1.5 text-[0.7rem] font-bold leading-4 text-accent-ink">
           You

@@ -92,7 +92,8 @@ export interface Profile {
 
 export interface LeaderboardRow {
   rank: number;
-  username: string;
+  /** null for guests and accounts without a username: shown as "Anonymous". */
+  username: string | null;
   country: string | null;
   total_ms: number;
   solved: number;
