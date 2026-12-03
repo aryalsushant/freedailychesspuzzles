@@ -7,7 +7,7 @@ import { outcomeOf, shareText, totalMs } from "@/lib/share";
 import { encodeResult } from "@/lib/share-code";
 import { SITE, SLOTS } from "@/lib/site";
 import { supabaseBrowser } from "@/lib/supabase/browser";
-import type { DailySet, LeaderboardRow, Profile, PuzzleState } from "@/lib/types";
+import type { DailySet, LeaderboardRow, PeriodRow, Profile, PuzzleState } from "@/lib/types";
 import { LeaderboardTable } from "@/components/social";
 import { useNow } from "./clock";
 
@@ -29,6 +29,7 @@ export function ResultsPanel({
   const [standing, setStanding] = useState<{ rank: number | null; of: number } | null>(null);
   const [top, setTop] = useState<LeaderboardRow[] | null>(null);
   const [friends, setFriends] = useState<LeaderboardRow[] | null>(null);
+  const [week, setWeek] = useState<PeriodRow | null>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -37,18 +38,21 @@ export function ResultsPanel({
     // give the server a moment to close the run, then fetch rank, streak and the top five
     const t = setTimeout(async () => {
       try {
-        const [p, s, lb, fr] = await Promise.all([
+        const [p, s, lb, fr, wk] = await Promise.all([
           api.myProfile(),
           api.myStanding(),
           api.leaderboard(undefined, 5),
           // you plus the players you follow; guests can't follow, so this is empty for them
           api.leaderboard(undefined, 5, null, "following").catch(() => []),
+          // includes your own row when you're ranked (accounts with a username)
+          api.periodLeaderboard("week", 1).catch(() => [] as PeriodRow[]),
         ]);
         if (!alive) return;
         setProfile(p);
         setStanding(s);
         setTop(lb);
         setFriends(fr);
+        setWeek(wk.find((row) => row.is_me) ?? null);
         window.dispatchEvent(new Event("profile-updated"));
       } catch {
         // stats are a nice-to-have
@@ -107,8 +111,16 @@ export function ResultsPanel({
           <Stat label="Rank" value={standing?.rank && mode === "live" ? `#${standing.rank}` : "–"} />
           <Stat label="Streak" value={profile && mode === "live" ? profile.streak : "–"} />
         </dl>
-        {standing?.rank && mode === "live" && (
-          <p className="mt-2 text-center text-xs text-muted">Rank today out of {standing.of} players</p>
+        {mode === "live" && (standing?.rank || week) && (
+          <p className="mt-2 text-center text-xs text-muted">
+            {standing?.rank ? `Rank today out of ${standing.of} players` : ""}
+            {standing?.rank && week ? " · " : ""}
+            {week && (
+              <Link href="/leaderboard" className="underline underline-offset-2 hover:text-ink">
+                #{week.rank} this week
+              </Link>
+            )}
+          </p>
         )}
 
         <h3 className="mt-6 text-sm font-semibold text-ink">Time per puzzle</h3>

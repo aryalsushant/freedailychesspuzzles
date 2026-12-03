@@ -50,9 +50,9 @@ Working list for the build. Tick items as PRs merge.
 - [x] Redesign in the style of established daily puzzle sites: splash screen, plain panels, statistics results, rewritten copy (PR #90)
 - [x] Share images redrawn in the new style (PR #93)
 - [x] Stats page shows your This week and All time rank (PR #94)
+- [x] Results screen shows this week's rank next to today's (PR #96)
 
 ## Next
-- [ ] Results screen: show the weekly rank next to today's rank once the run is finished
 - [ ] Owner: set up Resend for signup emails by following issue #87, then test the signup email round trip
 - [ ] Owner: decide where hello@freedailychesspuzzles.com forwards (issue #86)
 

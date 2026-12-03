@@ -26,6 +26,7 @@ test("shows today's results with the boards and a shareable result", async ({ pa
 
   await expect(page.locator("dd").filter({ hasText: /^6\/6$/ })).toBeVisible();
   await expect(page.getByText(/Rank today out of/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "#7 this week" })).toBeVisible();
 
   const friends = page.locator(".card", { has: page.getByRole("heading", { name: "People you follow" }) });
   await expect(friends).toBeVisible();
