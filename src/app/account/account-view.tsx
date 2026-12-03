@@ -20,7 +20,8 @@ function redirectUrl() {
 function friendly(e: unknown): string {
   const msg = e instanceof Error ? e.message : typeof e === "string" ? e : "Something went wrong.";
   const m = msg.toLowerCase();
-  if (m.includes("invalid login credentials")) return "That email and password don't match an account.";
+  if (m.includes("invalid login credentials"))
+    return "That email and password don't match an account. If you never set a password, sign in with an email link.";
   if (m.includes("email not confirmed")) return "Confirm your email first. Check your inbox for the link we sent.";
   if (m.includes("already been registered") || m.includes("already registered") || m.includes("already exists"))
     return "An account already uses this email. Sign in instead.";
@@ -162,23 +163,23 @@ function GuestProgressNote() {
 function CreateForm() {
   const { profile } = useAuth();
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const next: typeof errors = {};
     if (!EMAIL_RE.test(email.trim())) next.email = "Enter a valid email address.";
-    if (password.length < MIN_PASSWORD) next.password = `Use at least ${MIN_PASSWORD} characters.`;
     setErrors(next);
-    if (next.email || next.password) return;
+    if (next.email) return;
     setBusy(true);
     try {
       // Upgrade the guest session in place so today's progress carries over.
+      // Supabase only lets a guest set a password once the email is confirmed,
+      // so the password comes after the link (see SetPassword).
       await ensureSession();
       const { error } = await supabaseBrowser().auth.updateUser(
-        { email: email.trim(), password },
+        { email: email.trim() },
         { emailRedirectTo: redirectUrl() },
       );
       if (error) throw error;
@@ -208,20 +209,10 @@ function CreateForm() {
         error={errors.email}
         required
       />
-      <Field
-        label="Password"
-        type="password"
-        autoComplete="new-password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        error={errors.password}
-        hint={`At least ${MIN_PASSWORD} characters.`}
-        required
-      />
       {errors.form && <FormMessage tone="error">{errors.form}</FormMessage>}
-      <SubmitButton busy={busy}>Create account</SubmitButton>
+      <SubmitButton busy={busy}>Email me a link</SubmitButton>
       <p className="text-center text-xs leading-relaxed text-muted">
-        We&apos;ll send a link to confirm your email. By creating an account you agree to the{" "}
+        Open the link to finish. You can add a password afterwards, or keep signing in with email links. By creating an account you agree to the{" "}
         <Link href="/terms" className="font-semibold text-ink-2 underline underline-offset-2 hover:text-accent">
           terms
         </Link>{" "}
@@ -503,7 +494,7 @@ function NewPasswordCard() {
     if (next.password || next.confirm) return;
     setBusy(true);
     try {
-      const { error } = await supabaseBrowser().auth.updateUser({ password });
+      const { error } = await supabaseBrowser().auth.updateUser({ password, data: { has_password: true } });
       if (error) throw error;
       setDone(true);
     } catch (err) {
@@ -609,7 +600,7 @@ function SignedIn() {
             </div>
           )}
         </dl>
-        <ChangePassword />
+        <ChangePassword first={!user?.user_metadata?.has_password} />
       </Section>
 
       <Section title="Your games" description="Streaks, history and every day you've played.">
@@ -748,8 +739,8 @@ function ProfileForm({ initialUsername, initialCountry }: { initialUsername: str
   );
 }
 
-function ChangePassword() {
-  const [open, setOpen] = useState(false);
+function ChangePassword({ first }: { first: boolean }) {
+  const [open, setOpen] = useState(first);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<{ tone: "error" | "success"; text: string } | null>(null);
@@ -758,7 +749,7 @@ function ChangePassword() {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="link text-sm">
-        Change password
+        {first ? "Set a password" : "Change password"}
       </button>
     );
   }
@@ -770,10 +761,10 @@ function ChangePassword() {
     setError(null);
     setBusy(true);
     try {
-      const { error: err } = await supabaseBrowser().auth.updateUser({ password });
+      const { error: err } = await supabaseBrowser().auth.updateUser({ password, data: { has_password: true } });
       if (err) throw err;
       setPassword("");
-      setStatus({ tone: "success", text: "Password updated." });
+      setStatus({ tone: "success", text: first ? "Password set. You can sign in with it from now on." : "Password updated." });
     } catch (err) {
       setStatus({ tone: "error", text: friendly(err) });
     } finally {
@@ -783,8 +774,13 @@ function ChangePassword() {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4 rounded-xl border-2 border-edge bg-paper p-4">
+      {first && (
+        <p className="text-sm text-ink-2">
+          Optional. Add a password to sign in without waiting for an email link.
+        </p>
+      )}
       <Field
-        label="New password"
+        label={first ? "Password" : "New password"}
         type="password"
         autoComplete="new-password"
         value={password}
@@ -795,10 +791,10 @@ function ChangePassword() {
       {status && <FormMessage tone={status.tone}>{status.text}</FormMessage>}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={() => setOpen(false)} className="btn btn-secondary">
-          Cancel
+          {first ? "Not now" : "Cancel"}
         </button>
         <SubmitButton busy={busy} className="w-auto">
-          Update password
+          {first ? "Set password" : "Update password"}
         </SubmitButton>
       </div>
     </form>
