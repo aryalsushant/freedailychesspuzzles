@@ -9,15 +9,15 @@ export default async function Home() {
   if (!set) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20">
-        <div className="card p-8 text-center">
-          <h1 className="font-display text-4xl font-bold leading-tight text-ink">Today&apos;s puzzles are on their way.</h1>
-          <p className="mt-3 text-ink-2">We couldn&apos;t load the set. Refresh in a moment, or play a past one.</p>
+        <div className="text-center">
+          <h1 className="font-display text-4xl font-bold leading-tight text-ink">Couldn&apos;t load today&apos;s puzzles</h1>
+          <p className="mt-3 text-ink-2">Try again in a minute, or play a past set from the archive.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/" prefetch={false} className="btn btn-primary">
               Try again
             </Link>
             <Link href="/puzzles" className="btn btn-secondary">
-              Past sets
+              Archive
             </Link>
           </div>
         </div>
@@ -25,25 +25,21 @@ export default async function Home() {
     );
   }
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-10 pt-5 sm:px-6 sm:pt-8">
+    <div className="mx-auto max-w-6xl px-4 pb-10 pt-4 sm:px-6 sm:pt-6">
       <HomeJsonLd />
       <TodayPlayer
         initial={set}
         heading={
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="chip">No. {set.number}</span>
-              <span className="text-sm font-semibold text-muted">{formatLongDate(set.day)}</span>
-            </div>
-            <h1 className="mt-3 font-display text-[2.3rem] font-bold leading-[0.95] tracking-tight text-ink">
-              Today&apos;s chess puzzles
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h1 className="text-[0.95rem] font-semibold text-ink">
+              Daily Chess Puzzles{" "}
+              <span className="font-normal text-muted">
+                No. {set.number} · {formatLongDate(set.day)}
+              </span>
             </h1>
-            <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-2">
-              Six puzzles from beginner to master. Same set for everyone, new at midnight UTC.{" "}
-              <Link href={`/puzzles/${addDays(set.day, -1)}`} className="link">
-                Yesterday&apos;s set
-              </Link>
-            </p>
+            <Link href={`/puzzles/${addDays(set.day, -1)}`} className="link text-sm">
+              Yesterday&apos;s puzzles
+            </Link>
           </div>
         }
       />

@@ -2,7 +2,10 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
+import Link from "next/link";
 import { Board } from "@/components/board/board";
+import { LogoMark } from "@/components/logo";
+import { formatLongDate } from "@/lib/date";
 import { applyUci, kingInCheck, legalDests, soundFor, uciLineToSan, type PieceRole } from "@/lib/chess-utils";
 import { PLACEHOLDER_FEN } from "@/lib/chess";
 import { play, unlockAudio } from "@/lib/sound";
@@ -42,6 +45,9 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
   // the board until we know whether a run already exists.
   const gated = engine.mode === "live";
   const [gate, setGate] = useState<"checking" | "waiting" | "open">(gated ? "checking" : "open");
+  // Play pressed before we knew whether a run exists: start as soon as we do.
+  const playPressed = useRef(false);
+  const [pressed, setPressed] = useState(false);
   // Today's positions arrive with each puzzle's state once it's opened.
   const puzzles = useMemo(
     () =>
@@ -174,7 +180,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
       const resume = allDone ? set.puzzles.length - 1 : Math.max(0, firstOpen);
       // a link to a later puzzle can't skip ahead: it opens once the earlier ones are done
       const start = initialIdx != null && reachable(set.puzzles.length, map, initialIdx) ? initialIdx : resume;
-      if (gated && restored.length === 0) {
+      if (gated && restored.length === 0 && !playPressed.current) {
         setGate("waiting");
         setPhase("loading");
         setMessage({ kind: "ready" });
@@ -455,6 +461,24 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
   const state = states[idx];
   const finishedBase = totalMs(set.puzzles.map((_, i) => (i === idx ? undefined : states[i])));
 
+  if (gate !== "open") {
+    return (
+      <Splash
+        number={set.number}
+        day={set.day}
+        loading={gate === "checking" && pressed}
+        onPlay={() => {
+          if (gate === "waiting") startRun(0);
+          else {
+            unlockAudio();
+            playPressed.current = true;
+            setPressed(true);
+          }
+        }}
+      />
+    );
+  }
+
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-10 lg:gap-y-6">
       {heading && <div className="min-w-0 lg:col-start-2 lg:row-start-1">{heading}</div>}
@@ -465,19 +489,13 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
           current={view === "results" ? -1 : idx}
           onSelect={(i) => {
             if (!reachable(set.puzzles.length, states, i)) return;
-            if (gate !== "open") {
-              if (gate === "waiting") startRun(i);
-              return;
-            }
             setView("puzzle");
             if (i !== idx || phase === "error") void openPuzzle(i, { quiet: true });
           }}
         />
       </div>
       <div className="relative mx-auto w-full min-w-0 max-w-[min(100%,calc(100svh-7.5rem))] lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mx-0 lg:justify-self-end">
-        {(gate !== "open" || !known) && (
-          <StartCover waiting={gate === "waiting"} number={set.number} onStart={() => startRun(0)} />
-        )}
+        {!known && <LoadingCover />}
         <Board
           fen={shownFen}
           orientation={solverColor}
@@ -528,24 +546,38 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
   );
 }
 
-/** Covers today's board until the player starts, so nobody studies a position off the clock. */
-function StartCover({ waiting, number, onStart }: { waiting: boolean; number: number; onStart: () => void }) {
+/** Covers the board while a hidden position is on its way from the server. */
+function LoadingCover() {
   return (
-    <div className="absolute inset-0 z-20 grid place-items-center rounded-lg border border-line bg-paper-2 p-6 text-center">
-      {waiting ? (
-        <div className="max-w-xs animate-rise">
-          <div className="label">No. {number}</div>
-          <p className="mt-2 font-display text-3xl font-bold leading-tight tracking-tight text-ink">Six puzzles. One clock.</p>
-          <p className="mt-3 text-sm leading-relaxed text-ink-2">
-            Your time starts when you press Start and counts each puzzle from the moment it opens.
-          </p>
-          <button type="button" onClick={onStart} className="btn btn-primary mt-6 h-14 w-full text-base" autoFocus>
-            Start solving
-          </button>
-        </div>
-      ) : (
-        <div className="size-10 animate-pulse rounded-full border border-line bg-card" aria-label="Loading" />
-      )}
+    <div className="absolute inset-0 z-20 grid place-items-center rounded-lg bg-paper-2" aria-label="Loading">
+      <span className="size-6 animate-spin rounded-full border-2 border-line border-t-ink" />
     </div>
+  );
+}
+
+/**
+ * Start screen for today's set, laid out like the splash screens of daily word
+ * games. Nothing is timed and no position is sent until Play is pressed.
+ */
+function Splash({ number, day, loading, onPlay }: { number: number; day: string; loading: boolean; onPlay: () => void }) {
+  return (
+    <section className="mx-auto flex min-h-[calc(100svh-12rem)] max-w-md flex-col items-center justify-center py-10 text-center">
+      <LogoMark className="size-16" />
+      <h1 className="mt-5 font-display text-[2.6rem] font-bold leading-none text-ink">Daily Chess Puzzles</h1>
+      <p className="mt-4 text-[1.35rem] leading-snug text-ink-2">
+        Solve 6 chess puzzles, from beginner to master, as fast as you can.
+      </p>
+      <div className="mt-8 flex w-full max-w-sm gap-3">
+        <Link href="/how-to-play" className="btn btn-secondary flex-1">
+          How to play
+        </Link>
+        <button type="button" onClick={onPlay} disabled={loading} className="btn btn-primary flex-1" autoFocus>
+          {loading ? "Loading" : "Play"}
+        </button>
+      </div>
+      <p className="mt-8 text-sm font-semibold text-ink">{formatLongDate(day)}</p>
+      <p className="text-sm text-ink-2">No. {number}</p>
+      <p className="mt-1 text-sm text-muted">The clock starts when you press Play.</p>
+    </section>
   );
 }
