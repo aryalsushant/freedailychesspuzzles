@@ -4,6 +4,7 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import { formatClock, msUntilNextSet } from "@/lib/date";
 import { outcomeOf, shareText, totalMs } from "@/lib/share";
+import { encodeResult } from "@/lib/share-code";
 import { SITE, SLOTS } from "@/lib/site";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import type { DailySet, LeaderboardRow, Profile, PuzzleState } from "@/lib/types";
@@ -58,7 +59,8 @@ export function ResultsPanel({
     streak: profile?.streak,
     rank: standing,
     practice: mode === "practice",
-    url: mode === "practice" ? `${SITE.domain}/puzzles/${set.day}` : SITE.domain,
+    // links to a card with this result's grid and time
+    url: `${SITE.domain}/s/${encodeResult({ number: set.number, states: list, streak: mode === "live" ? profile?.streak : null })}`,
   });
 
   const share = async () => {
