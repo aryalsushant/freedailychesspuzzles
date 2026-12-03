@@ -126,7 +126,7 @@ export default function HowToPlayPage() {
       <h2 id="leaderboard">Leaderboards</h2>
       <p>
         Finish all six to get on the <Link href="/leaderboard">leaderboard</Link>. More puzzles solved ranks higher;
-        ties go to the faster time. Guests don&rsquo;t appear, so you need an account with a username.
+        ties go to the faster time. Guests show up on the daily board as Anonymous. The weekly, all-time and streak boards need an account with a username.
       </p>
       <p>
         There are four boards. Today covers today&rsquo;s set (past days have their own, linked from the archive). This

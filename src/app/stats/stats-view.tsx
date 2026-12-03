@@ -149,11 +149,11 @@ function Rankings({ ranked }: { ranked: boolean }) {
       </h2>
       {!ranked ? (
         <p className="text-center text-sm text-ink-2">
-          Guests aren&apos;t ranked.{" "}
+          Guests show as Anonymous on the daily board only.{" "}
           <Link href="/account" className="link">
             Sign up
           </Link>{" "}
-          to get on the leaderboards.
+          to get on every board.
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-2.5">
