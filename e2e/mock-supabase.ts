@@ -1,0 +1,79 @@
+import type { Page, Route } from "@playwright/test";
+
+// Mocks every browser request to Supabase (guest sign-in, RPCs), so e2e tests
+// never create users or runs on the live project. Today's set itself is real,
+// because the server renders it into the page.
+
+const USER_ID = "00000000-0000-4000-8000-000000000001";
+const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const exp = () => Math.floor(Date.now() / 1000) + 3600;
+const token = () =>
+  `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: USER_ID, role: "authenticated", aud: "authenticated", exp: exp(), is_anonymous: true })}.sig`;
+const user = { id: USER_ID, aud: "authenticated", role: "authenticated", is_anonymous: true, app_metadata: {}, user_metadata: {} };
+
+export const row = (rank: number, username: string, ms: number, extra: object = {}) => ({
+  rank, username, country: "NP", total_ms: ms, solved: 6, mistakes: 0, hints: 0, streak: 2, is_me: false, following: false, ...extra,
+});
+
+function finished(idx: number, now: string) {
+  return {
+    idx, ply: 2, played: [], mistakes: idx === 2 ? 1 : 0, hints: 0, revealed: false, finished: true,
+    openedAt: now, elapsedMs: 20_000 + idx * 5_000, penaltyMs: idx === 2 ? 10_000 : 0, solution: [], themes: [], serverNow: now,
+  };
+}
+
+export type MockOptions = { run?: "finished" | "none" };
+
+export async function mockSupabase(page: Page, unmocked: string[], opts: MockOptions = {}) {
+  // Registered first, so it only sees requests none of the routes below handle.
+  await page.route(/supabase\.co\//, (route) => {
+    unmocked.push(route.request().url());
+    return route.abort();
+  });
+  const json = (route: Route, body: unknown) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+
+  await page.route("**/auth/v1/signup**", (route) =>
+    json(route, { access_token: token(), token_type: "bearer", expires_in: 3600, expires_at: exp(), refresh_token: "mock-refresh", user }),
+  );
+  await page.route("**/auth/v1/user**", (route) => json(route, user));
+  await page.route("**/auth/v1/token**", (route) =>
+    json(route, { access_token: token(), token_type: "bearer", expires_in: 3600, expires_at: exp(), refresh_token: "mock-refresh", user }),
+  );
+
+  await page.route("**/rest/v1/rpc/**", (route) => {
+    const fn = new URL(route.request().url()).pathname.split("/").pop();
+    const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+    const now = new Date().toISOString();
+    const day = now.slice(0, 10);
+    switch (fn) {
+      case "my_run":
+        if (opts.run === "none") return json(route, null);
+        return json(route, {
+          day, startedAt: now, finishedAt: now, totalMs: 245_000, solved: 6, mistakes: 1, hints: 0,
+          puzzles: [0, 1, 2, 3, 4, 5].map((i) => finished(i, now)),
+        });
+      case "open_puzzle":
+        if (opts.run === "none") {
+          return json(route, { ...finished(Number(body.p_idx ?? 0), now), ply: 1, finished: false, elapsedMs: null, solution: null });
+        }
+        return json(route, finished(Number(body.p_idx ?? 0), now));
+      case "my_profile":
+        return json(route, {
+          id: USER_ID, username: null, country: null, streak: 4, bestStreak: 4, freezes: 0, lastPlayedDay: day,
+          daysPlayed: 4, puzzlesSolved: 20, isAnonymous: true, email: null,
+        });
+      case "my_standing":
+        return json(route, { rank: 2, of: 3 });
+      case "get_leaderboard":
+        return json(
+          route,
+          body.p_scope === "following"
+            ? [row(1, "pal_one", 200_000, { following: true }), row(2, "me_test", 245_000, { is_me: true })]
+            : [row(1, "speedy", 150_000), row(2, "pal_one", 200_000, { following: true }), row(3, "slowpoke", 400_000)],
+        );
+      default:
+        return json(route, null);
+    }
+  });
+}
