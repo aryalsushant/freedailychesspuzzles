@@ -7,9 +7,12 @@ import type { Page, Route } from "@playwright/test";
 const USER_ID = "00000000-0000-4000-8000-000000000001";
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const exp = () => Math.floor(Date.now() / 1000) + 3600;
-const token = () =>
-  `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: USER_ID, role: "authenticated", aud: "authenticated", exp: exp(), is_anonymous: true })}.sig`;
-const user = { id: USER_ID, aud: "authenticated", role: "authenticated", is_anonymous: true, app_metadata: {}, user_metadata: {} };
+const token = (anon: boolean) =>
+  `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: USER_ID, role: "authenticated", aud: "authenticated", exp: exp(), is_anonymous: anon })}.sig`;
+const userOf = (anon: boolean) => ({
+  id: USER_ID, aud: "authenticated", role: "authenticated", is_anonymous: anon, email: anon ? undefined : "me@example.com",
+  app_metadata: {}, user_metadata: {},
+});
 
 export const row = (rank: number, username: string, ms: number, extra: object = {}) => ({
   rank, username, country: "NP", total_ms: ms, solved: 6, mistakes: 0, hints: 0, streak: 2, is_me: false, following: false, ...extra,
@@ -24,7 +27,8 @@ function finished(idx: number, now: string) {
   };
 }
 
-export type MockOptions = { run?: "finished" | "none" };
+/** run: today's progress. account: a signed-in player with a username instead of a guest. */
+export type MockOptions = { run?: "finished" | "none"; account?: boolean };
 
 export async function mockSupabase(page: Page, unmocked: string[], opts: MockOptions = {}) {
   // Registered first, so it only sees requests none of the routes below handle.
@@ -32,16 +36,23 @@ export async function mockSupabase(page: Page, unmocked: string[], opts: MockOpt
     unmocked.push(route.request().url());
     return route.abort();
   });
+  const anon = !opts.account;
+  const user = userOf(anon);
+  const session = () => ({ access_token: token(anon), token_type: "bearer", expires_in: 3600, expires_at: exp(), refresh_token: "mock-refresh", user });
   const json = (route: Route, body: unknown) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
-  await page.route("**/auth/v1/signup**", (route) =>
-    json(route, { access_token: token(), token_type: "bearer", expires_in: 3600, expires_at: exp(), refresh_token: "mock-refresh", user }),
-  );
+  await page.route("**/auth/v1/signup**", (route) => json(route, session()));
   await page.route("**/auth/v1/user**", (route) => json(route, user));
-  await page.route("**/auth/v1/token**", (route) =>
-    json(route, { access_token: token(), token_type: "bearer", expires_in: 3600, expires_at: exp(), refresh_token: "mock-refresh", user }),
-  );
+  await page.route("**/auth/v1/token**", (route) => json(route, session()));
+  if (opts.account) {
+    // a stored session, as after signing in; the key is supabase-js's default for this project
+    const ref = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://mock.supabase.co").hostname.split(".")[0];
+    await page.addInitScript(
+      ([key, value]) => localStorage.setItem(key, value),
+      [`sb-${ref}-auth-token`, JSON.stringify(session())] as const,
+    );
+  }
 
   await page.route("**/rest/v1/rpc/**", (route) => {
     const fn = new URL(route.request().url()).pathname.split("/").pop();
@@ -62,8 +73,8 @@ export async function mockSupabase(page: Page, unmocked: string[], opts: MockOpt
         return json(route, finished(Number(body.p_idx ?? 0), now));
       case "my_profile":
         return json(route, {
-          id: USER_ID, username: null, country: null, streak: 4, bestStreak: 4, freezes: 0, lastPlayedDay: day,
-          daysPlayed: 4, puzzlesSolved: 20, isAnonymous: true, email: null,
+          id: USER_ID, username: anon ? null : "me_test", country: null, streak: 4, bestStreak: 4, freezes: 0, lastPlayedDay: day,
+          daysPlayed: 4, puzzlesSolved: 20, isAnonymous: anon, email: anon ? null : "me@example.com",
         });
       case "my_standing":
         return json(route, { rank: 2, of: 3 });
@@ -74,6 +85,17 @@ export async function mockSupabase(page: Page, unmocked: string[], opts: MockOpt
             ? [row(1, "pal_one", 200_000, { following: true }), row(2, "me_test", 245_000, { is_me: true })]
             : [row(1, "speedy", 150_000), row(2, "pal_one", 200_000, { following: true }), row(3, "slowpoke", 400_000)],
         );
+      case "my_history":
+        return json(route, [{ day, number: 186, solved: 6, total_ms: 245_000, mistakes: 1, hints: 0 }]);
+      case "get_period_leaderboard": {
+        const me = body.p_period === "week"
+          ? { rank: 7, days: 3, solved: 17, total_ms: 760_000, avg_ms: 253_000, avg_solved: 5.67 }
+          : { rank: 42, days: 4, solved: 20, total_ms: 990_000, avg_ms: 247_500, avg_solved: 5 };
+        return json(route, [
+          { rank: 1, username: "speedy", country: "NP", days: 3, solved: 18, total_ms: 500_000, avg_ms: 166_000, avg_solved: 6, streak: 9, is_me: false, following: false },
+          { username: "me_test", country: null, streak: 4, is_me: true, following: false, ...me },
+        ]);
+      }
       default:
         return json(route, null);
     }
