@@ -21,11 +21,14 @@ export function PuzzleCard({
   /** Past days: show themes, opening, solution and source game. */
   revealDetails: boolean;
 }) {
-  const pos = puzzlePosition(puzzle.fen, puzzle.setup);
+  // Today's positions are only sent once the puzzle is opened in the player.
+  const pos = puzzle.fen && puzzle.setup ? puzzlePosition(puzzle.fen, puzzle.setup) : null;
   const slot = SLOTS[puzzle.slot - 1] ?? SLOTS[puzzle.idx];
   const side = pos?.toMove === "black" ? "Black" : "White";
   const line =
-    revealDetails && puzzle.solution ? solutionSan(puzzle.fen, puzzle.setup, puzzle.solution) : [];
+    revealDetails && puzzle.solution && puzzle.fen && puzzle.setup
+      ? solutionSan(puzzle.fen, puzzle.setup, puzzle.solution)
+      : [];
   const opening = revealDetails ? openingName(puzzle.openingTags) : null;
   const n = puzzle.idx + 1;
   const onColour = slot.slot === 6 ? "text-on-lvl-6" : "text-[#14152b]";
@@ -62,13 +65,13 @@ export function PuzzleCard({
             />
           ) : (
             <div className="grid aspect-square place-items-center rounded-2xl border-2 border-edge bg-paper-2 text-sm font-semibold text-muted">
-              Position unavailable
+              {puzzle.fen ? "Position unavailable" : "Revealed when you start"}
             </div>
           )}
         </div>
 
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-sm">
+          <p className={`flex items-center gap-2 text-sm ${pos ? "" : "hidden"}`}>
             <span
               aria-hidden="true"
               className={`size-4 shrink-0 rounded-full border-2 border-edge ${side === "White" ? "bg-white" : "bg-[#14152b]"}`}
