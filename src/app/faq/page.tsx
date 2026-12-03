@@ -12,86 +12,84 @@ export const metadata: Metadata = {
 
 const FAQ: { q: string; a: string[] }[] = [
   {
-    q: "Is it really free?",
-    a: [
-      "Yes. Every daily set, the full archive, the leaderboards and streak tracking are free, with no limit on how many puzzles you can play. There is no paid tier and nothing is locked behind one.",
-    ],
+    q: "Is it free?",
+    a: ["Yes. The daily set, the archive, leaderboards and streaks are all free, with no limit on how many puzzles you play. There is no paid version."],
   },
   {
-    q: "Why six puzzles a day?",
+    q: "Why six puzzles?",
     a: [
-      "Six is enough to cover the whole range, from a one-move warm-up to a genuinely hard master-level line, and short enough to finish over a coffee. One fixed set for everyone also makes the day feel like an event: you can compare times with friends and talk about the tough one.",
-      "If you want more, the archive has every previous day, and you can play as many as you like.",
+      "Six covers the range from a one-move warm-up to a hard master-level line, and takes about ten minutes. Everyone gets the same six, so times can be compared.",
+      "The archive has every previous set if you want more.",
     ],
   },
   {
     q: "Where do the puzzles come from?",
     a: [
-      "From the Lichess puzzle database, which Lichess publishes under the CC0 public-domain licence. Each puzzle was extracted from a real game played on Lichess and checked with a chess engine to make sure the solution is the only clear way to win.",
-      "We pick well-tested puzzles that thousands of players have already tried, and choose each day's six so that the themes vary from day to day.",
+      "The Lichess puzzle database, which Lichess publishes under the CC0 licence. Each puzzle comes from a real game on Lichess and was checked with a chess engine.",
+      "We pick puzzles that many players have already tried and vary the themes from day to day.",
     ],
   },
   {
-    q: "What do the difficulty ratings mean?",
+    q: "What do the ratings mean?",
     a: [
-      "Each puzzle has a rating on the Lichess puzzle scale, which works like a player rating: a puzzle rated 1500 is one that players around 1500 solve about half the time. The six daily slots move from Beginner (950 or lower) through Easy, Intermediate, Advanced and Expert to Master (2400 and up).",
-      "Puzzle ratings are not the same as your playing rating, so don't worry if the last two feel hard. They're meant to.",
+      "They are Lichess puzzle ratings. A puzzle rated 1500 is solved about half the time by players rated around 1500. The six slots go from Beginner (950 or lower) through Easy, Intermediate, Advanced and Expert to Master (2300 and up).",
+      "Puzzle ratings are not the same as playing ratings.",
     ],
   },
   {
     q: "When does the new set come out?",
+    a: ["Every day at 00:00 UTC, for everyone at once. Streaks and leaderboards use UTC days too."],
+  },
+  {
+    q: "When does the clock start?",
     a: [
-      "Every day at 00:00 UTC, for everyone at the same moment. Depending on where you live that is in the evening (the Americas), around midnight (UK and western Europe) or in the morning (Asia and Australia). Streaks and leaderboards use the same UTC day.",
+      "When you press Play. The positions are hidden until then. Each puzzle is timed from when it opens until you solve it, so time between puzzles doesn't count.",
     ],
   },
   {
-    q: "How do streaks and streak freezes work?",
+    q: "Can I skip a puzzle?",
+    a: ["No. Puzzles are played in order, and each one unlocks when you finish the one before. If you're stuck, use a hint or show the solution."],
+  },
+  {
+    q: "How are the leaderboards ranked?",
     a: [
-      "Your streak counts the consecutive days on which you finished the daily set. You earn a streak freeze each time your streak reaches a multiple of five days, and you can hold two at once. If you miss a day, a freeze is used automatically when you next finish a set, so your streak survives. Without a freeze, a missed day resets it.",
-      "Playing past sets from the archive is practice only and doesn't count toward your streak.",
+      "By puzzles solved, then total time. Time is the sum of the six puzzle times plus penalties: 10 seconds per wrong move, 15 seconds per hint and 60 seconds for showing a solution, which also marks the puzzle as not solved.",
+      "This week (Saturday to Friday, UTC) adds up the week's sets. All time uses your average per day.",
     ],
   },
   {
-    q: "How is the leaderboard ranked?",
+    q: "How do streaks and freezes work?",
     a: [
-      "By the number of puzzles solved first, then by total time. Your time is the sum of the six puzzle clocks plus penalties: 10 seconds per wrong move, 15 seconds per hint and 60 seconds for revealing a solution, which also marks that puzzle unsolved.",
-      "The This week board (Saturday to Friday, UTC) adds up the week's sets the same way. The All time board uses your average per day.",
+      "Your streak counts the days in a row you finished the set. You earn a freeze every 5 days of streak and can hold 2. A missed day uses a freeze the next time you finish a set. Without one, the streak resets.",
+      "Past sets from the archive don't count toward your streak.",
     ],
   },
   {
-    q: "When does my clock start?",
+    q: "My move also wins. Why was it marked wrong?",
     a: [
-      "When you press Start solving. Until then the clock is stopped and today's positions stay hidden. Each puzzle is then timed from the moment it opens until you solve it, so time between puzzles doesn't count.",
-    ],
-  },
-  {
-    q: "I found a different winning move. Why wasn't it accepted?",
-    a: [
-      "Puzzles follow the line the engine found to be clearly best, and other moves count as mistakes even if they also look good, because they often allow a defence. The one exception is checkmate: if a puzzle ends in mate and your final move also mates, it counts.",
+      "Each puzzle has one line that the engine found clearly best. Other moves count as mistakes, even good ones. The exception is checkmate: if the puzzle ends in mate, any mating last move is accepted.",
     ],
   },
   {
     q: "Do I need an account?",
     a: [
-      "No. You can play straight away as a guest, and your progress for the day is saved in your browser. A free account keeps your streak and history across devices and lets you pick a username for the leaderboard. If you create one after playing, the day's progress comes with you.",
+      "No. Guests can play every day, and progress is saved in the browser. An account keeps your streak and history across devices and gives you a username for the leaderboard. Today's result carries over when you sign up.",
     ],
   },
   {
-    q: "What data do you keep about me?",
+    q: "What data do you keep?",
     a: [
-      "Only what the game needs: your email address if you create an account, your username and optional country, and your puzzle results (moves checked, times, hints and streaks). We don't run ads or third-party trackers. The privacy page has the details.",
+      "Your email if you create an account, your username and optional country, and your puzzle results. No ads and no third-party trackers. Details are on the privacy page.",
     ],
   },
   {
-    q: "Does it work on my phone?",
-    a: [
-      "Yes. The site is built for touch screens as well as mice: tap a piece and then its destination, or drag it. It works in any modern mobile browser, with no app to install. You can add it to your home screen from your browser's share or menu options.",
-    ],
+    q: "Does it work on phones?",
+    a: ["Yes, in any modern mobile browser. Tap a piece and then a square, or drag it. There's no app to install."],
   },
   {
-    q: "Can I see the solutions?",
+    q: "Where are the solutions?",
     a: [
-      "For past days, yes. Each day's archive page shows the six puzzles with their solutions hidden behind a spoiler, plus a link to the original game on Lichess. Today's solutions are only shown once you finish or reveal a puzzle, and appear on the archive page after the next set goes live.",
+      "For past sets, on each day's archive page, along with a link to the original game. Today's solutions appear once you finish or show a puzzle, and on the archive page the next day.",
     ],
   },
 ];
@@ -101,13 +99,12 @@ export default function FaqPage() {
     <ContentPage
       path="/faq"
       crumb="FAQ"
-      eyebrow="Help"
       title="Frequently asked questions"
       dek={
         <p>
-          Quick answers about the daily puzzles, streaks and accounts. For the full rules, read{" "}
+          The full rules are on{" "}
           <Link href="/how-to-play" className="link">
-            how to play
+            How to play
           </Link>
           .
         </p>
@@ -124,20 +121,13 @@ export default function FaqPage() {
           })),
         }}
       />
-      <div className="divide-y-2 divide-line">
+      <div className="divide-y divide-line">
         {FAQ.map((f, i) => (
-          <section key={i} aria-labelledby={`q${i}`} className="py-6">
-            <h2 id={`q${i}`} className="!mt-0 !mb-2 flex items-start gap-3 !text-[1.3rem]">
-              <span
-                aria-hidden="true"
-                className="tabular mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-line text-xs font-bold text-[#14152b]"
-                style={{ background: `var(--lvl-${(i % 5) + 1})` }}
-              >
-                {i + 1}
-              </span>
-              <span>{f.q}</span>
+          <section key={i} aria-labelledby={`q${i}`} className="py-5">
+            <h2 id={`q${i}`} className="!mt-0 !mb-2 !text-[1.2rem]">
+              {f.q}
             </h2>
-            <div className="sm:pl-10">
+            <div>
               {f.a.map((p, j) => (
                 <p key={j}>{p}</p>
               ))}
