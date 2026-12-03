@@ -43,7 +43,7 @@ export function ResultsPanel({
           api.myProfile(),
           api.myStanding(),
           api.leaderboard(undefined, 5),
-          // you plus the players you follow; guests can't follow, so this is empty for them
+          // you plus the players you follow; guests can't follow, so this is just their own row
           api.leaderboard(undefined, 5, null, "following").catch(() => []),
           // includes your own row when you're ranked (accounts with a username)
           api.periodLeaderboard("week", 1).catch(() => [] as PeriodRow[]),
@@ -174,8 +174,8 @@ export function ResultsPanel({
         {mode === "practice" && <p className="mt-3 text-center text-xs text-muted">Practice runs don&apos;t count toward streaks.</p>}
       </div>
 
-      {mode === "live" && <SignupPopup day={set.day} solved={solved} totalMs={total} />}
-      {mode === "live" && <GuestCta />}
+      {mode === "live" && <SignupPopup day={set.day} solved={solved} totalMs={total} rank={standing?.rank ?? null} />}
+      {mode === "live" && <GuestCta rank={standing?.rank ?? null} />}
 
       {mode === "live" && friends && friends.some((r) => !r.is_me) && (
         <div className="panel px-4 pb-4 pt-9">
@@ -246,7 +246,7 @@ function NextSet() {
 }
 
 /** After the popup is closed, a small reminder stays under the results for guests. */
-function GuestCta() {
+function GuestCta({ rank }: { rank: number | null }) {
   const [anon, setAnon] = useState(false);
   useEffect(() => {
     supabaseBrowser()
@@ -256,7 +256,15 @@ function GuestCta() {
   if (!anon) return null;
   return (
     <div className="card flex items-center gap-3 px-4 py-3.5">
-      <p className="min-w-0 flex-1 text-sm text-ink-2">Guests aren&apos;t ranked and the streak stays on this device.</p>
+      <p className="min-w-0 flex-1 text-sm text-ink-2">
+        {rank ? (
+          <>
+            You&apos;re <strong className="text-ink">#{rank}</strong> today as Anonymous. Sign up to claim it.
+          </>
+        ) : (
+          "Your streak stays on this device. Sign up to keep it everywhere."
+        )}
+      </p>
       <Link href="/account?mode=signup" className="btn btn-sm btn-go shrink-0">
         Sign up
       </Link>
