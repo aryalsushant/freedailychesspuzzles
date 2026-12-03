@@ -6,7 +6,7 @@ import { ContentPage } from "@/components/content-page";
 export const metadata: Metadata = {
   title: "How to Play Daily Chess Puzzles",
   description:
-    "How the six daily chess puzzles work: moving pieces, the clock and time penalties, hints, the daily leaderboard, streaks and streak freezes, and practising past sets.",
+    "How the six daily chess puzzles work: moving pieces, the Start button, the clock and time penalties, hints, the daily, weekly and all-time leaderboards, streaks and streak freezes, and practising past sets.",
   alternates: { canonical: "/how-to-play" },
 };
 
@@ -126,9 +126,10 @@ export default function HowToPlayPage() {
 
       <h2 id="clock">The clock and penalties</h2>
       <p>
-        Each puzzle has its own clock. It starts when you open the puzzle and stops when you solve it, so the time you
-        spend between puzzles doesn&rsquo;t count. Your result for the day is the total of all six clocks plus any
-        penalties.
+        Nothing runs until you press <strong>Start solving</strong>, and the positions stay hidden until then, so
+        nobody gets a head start. After that each puzzle has its own clock. It starts when you open the puzzle and
+        stops when you solve it, so the time you spend between puzzles doesn&rsquo;t count. Your result for the day is
+        the total of all six clocks plus any penalties.
       </p>
       <div className="my-6 overflow-hidden rounded-2xl border-2 border-edge shadow-[3px_3px_0_var(--edge)]">
         <table className="w-full text-left text-sm">
@@ -188,6 +189,11 @@ export default function HowToPlayPage() {
       <p>
         Guests can play every day, but to appear on the leaderboard you need a free account with a username. Each
         past day keeps its own leaderboard, linked from that day&rsquo;s page in the archive.
+      </p>
+      <p>
+        Two more boards add up the days. <strong>This week</strong> covers Saturday to Friday (UTC) and ranks by
+        puzzles solved, then total time across the week. <strong>All time</strong> uses your average per day: puzzles
+        solved first, then average time. Every board can be narrowed to your country or to the players you follow.
       </p>
 
       <h2 id="streaks">Streaks and freezes</h2>
