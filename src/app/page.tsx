@@ -19,15 +19,16 @@ export default async function Home() {
         initial={set}
         heading={
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-              No. {set.number} · {formatLongDate(set.day)}
-            </p>
-            <h1 className="mt-1 font-display text-[2rem] leading-[1.05] tracking-tight text-ink">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="chip bg-sun text-[#14152b]">No. {set.number}</span>
+              <span className="text-sm font-semibold text-muted">{formatLongDate(set.day)}</span>
+            </div>
+            <h1 className="mt-3 font-display text-[2.3rem] font-black leading-[0.95] tracking-tight text-ink">
               Today&apos;s chess puzzles
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-ink-2">
-              Six puzzles, beginner to master, the same for everyone.{" "}
-              <Link href={`/puzzles/${addDays(set.day, -1)}`} className="text-accent underline underline-offset-2">
+            <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-2">
+              Six puzzles from beginner to master. Same set for everyone, new at midnight UTC.{" "}
+              <Link href={`/puzzles/${addDays(set.day, -1)}`} className="link">
                 Yesterday&apos;s set
               </Link>
             </p>
