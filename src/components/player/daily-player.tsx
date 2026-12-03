@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { Board } from "@/components/board/board";
-import { applyUci, kingInCheck, legalDests, soundFor, type PieceRole } from "@/lib/chess-utils";
+import { applyUci, kingInCheck, legalDests, soundFor, uciLineToSan, type PieceRole } from "@/lib/chess-utils";
 import { play, unlockAudio } from "@/lib/sound";
 import { SLOTS } from "@/lib/site";
 import { totalMs } from "@/lib/share";
@@ -54,6 +54,9 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
     return c.turn() === "w" ? "black" : "white"; // the setup move is the opponent's
   }, [puzzle.fen]);
 
+  // Stepping through a finished puzzle's line: null shows the final position.
+  const [review, setReview] = useState<number | null>(null);
+
   const putState = useCallback((s: PuzzleState) => setStates((prev) => ({ ...prev, [s.idx]: s })), []);
 
   const showFinal = useCallback(
@@ -80,6 +83,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
       const c = new Chess(p.fen);
       chessRef.current = c;
       setIdx(i);
+      setReview(null);
       setFen(p.fen);
       setLastMove(null);
       setBadge(null);
@@ -352,25 +356,61 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
     if (anyFinished) void import("./results-panel");
   }, [anyFinished]);
 
+  const finished = phase === "solved" || phase === "failed";
+  const reviewLine = useMemo(
+    () => (finished ? [puzzle.setup, ...(states[idx]?.solution ?? [])] : []),
+    [finished, puzzle.setup, states, idx],
+  );
+  const reviewSan = useMemo(() => uciLineToSan(puzzle.fen, reviewLine), [puzzle.fen, reviewLine]);
+  const reviewPly = review ?? reviewLine.length;
+  const reviewView = useMemo(() => {
+    if (review == null) return null;
+    const c = new Chess(puzzle.fen);
+    let last: [Square, Square] | null = null;
+    for (const u of reviewLine.slice(0, review)) {
+      const m = applyUci(c, u);
+      if (m) last = [m.from, m.to];
+    }
+    return { fen: c.fen(), last };
+  }, [review, puzzle.fen, reviewLine]);
+
+  const stepTo = useCallback(
+    (k: number) => {
+      const n = reviewLine.length;
+      const next = Math.max(0, Math.min(n, k));
+      if (next === reviewPly) return;
+      if (next > reviewPly) play("move");
+      setReview(next === n ? null : next);
+    },
+    [reviewLine.length, reviewPly],
+  );
+
   // keyboard shortcuts
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "h" && phase === "play") void onHint();
-      if ((e.key === "ArrowRight" || e.key === "n" || e.key === "Enter") && (phase === "solved" || phase === "failed"))
-        goNext();
+      if (!finished) return;
+      if (e.key === "n" || e.key === "Enter") goNext();
+      else if (e.key === "ArrowLeft") stepTo(reviewPly - 1);
+      else if (e.key === "ArrowRight") stepTo(reviewPly + 1);
+      else if (e.key === "Home") stepTo(0);
+      else if (e.key === "End") stepTo(reviewLine.length);
+      else return;
+      e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goNext, onHint, phase]);
+  }, [finished, goNext, onHint, phase, reviewLine.length, reviewPly, stepTo]);
 
   const interactive = phase === "play";
   const dests = useMemo(
     () => (interactive ? legalDests(new Chess(fen)) : new Map<Square, Square[]>()),
     [fen, interactive],
   );
-  const check = useMemo(() => kingInCheck(new Chess(fen)), [fen]);
+  const shownFen = reviewView?.fen ?? fen;
+  const check = useMemo(() => kingInCheck(new Chess(shownFen)), [shownFen]);
   const state = states[idx];
   const finishedBase = totalMs(set.puzzles.map((_, i) => (i === idx ? undefined : states[i])));
 
@@ -390,13 +430,13 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
       </div>
       <div className="mx-auto w-full min-w-0 max-w-[min(100%,calc(100svh-7.5rem))] lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mx-0 lg:justify-self-end">
         <Board
-          fen={fen}
+          fen={shownFen}
           orientation={solverColor}
           movable={interactive ? (solverColor === "white" ? "w" : "b") : null}
           dests={dests}
-          lastMove={lastMove}
+          lastMove={reviewView ? reviewView.last : lastMove}
           check={check}
-          badge={badge}
+          badge={reviewView ? null : badge}
           hintSquare={hint && !hint.to ? hint.from : null}
           hintArrow={hint?.to ? [hint.from, hint.to] : null}
           onMove={onMove}
@@ -425,6 +465,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
             onHint={onHint}
             onTypedMove={onTypedMove}
             onReveal={onReveal}
+            review={finished ? { ply: reviewPly, san: reviewSan, onStep: stepTo } : null}
             onNext={goNext}
             onRetry={() => void openPuzzle(idx)}
             onResults={() => setView("results")}
