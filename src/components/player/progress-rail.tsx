@@ -29,7 +29,7 @@ export function ProgressRail({
         const slot = SLOTS[p.slot - 1];
         const done = o !== "open";
         return (
-          <li key={p.id} className="min-w-0">
+          <li key={i} className="min-w-0">
             <button
               type="button"
               onClick={() => onSelect(i)}

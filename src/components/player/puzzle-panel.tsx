@@ -127,7 +127,7 @@ export function PuzzlePanel(p: Props) {
         <div className="animate-rise">
           <div className="label mb-2">Themes in this puzzle</div>
           <div className="flex flex-wrap gap-1.5">
-            {puzzle.themes
+            {(state?.themes ?? puzzle.themes)
               .filter((t) => !META_THEMES.has(t))
               .slice(0, 6)
               .map((t) => (

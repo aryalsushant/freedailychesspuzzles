@@ -40,6 +40,8 @@ export interface PuzzleState {
   elapsedMs: number | null;
   penaltyMs: number;
   solution: Uci[] | null;
+  /** Today's themes are only sent once the puzzle is finished. */
+  themes?: string[] | null;
   serverNow: string;
 }
 
