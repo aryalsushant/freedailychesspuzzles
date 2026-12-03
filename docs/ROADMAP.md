@@ -45,9 +45,15 @@ Working list for the build. Tick items as PRs merge.
 - [x] Today's positions are only sent when a puzzle is opened, so none can be studied before Start (PRs #81, #82; e2e guard #83)
 - [x] How to play, FAQ and leaderboard description cover the Start button and the new boards (PR #84)
 
+- [x] Puzzles must be solved in order, enforced in the player and by `open_puzzle` (PR #88)
+- [x] Vercel connected to GitHub (auto-deploys and PR previews); Search Console verified and sitemap submitted (PR #89)
+- [x] Redesign in the style of established daily puzzle sites: splash screen, plain panels, statistics results, rewritten copy (PR #90)
+
 ## Next
+- [ ] Share images (`src/lib/og.tsx`) still use the old thick-outline style; redraw them to match the new look
+- [ ] Owner: set up Resend for signup emails by following issue #87, then test the signup email round trip
+- [ ] Owner: decide where hello@freedailychesspuzzles.com forwards (issue #86)
 - [ ] Stats page: your rank on This week and All time, next to the daily history, from `get_period_leaderboard` (the `is_me` row)
-- [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
 - [ ] Google Search Console: verify domain and submit sitemap, needs owner's Google account
