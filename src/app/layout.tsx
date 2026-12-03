@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Gabarito, Martian_Mono, Schibsted_Grotesk } from "next/font/google";
+import { Gabarito, Libre_Franklin, Martian_Mono, Zilla_Slab } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteJsonLd } from "@/components/json-ld";
@@ -7,14 +7,12 @@ import { SITE } from "@/lib/site";
 import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
 
-const display = Gabarito({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["600", "700", "800", "900"],
-  display: "swap",
-});
-const body = Schibsted_Grotesk({ variable: "--font-body", subsets: ["latin"], display: "swap" });
-const mono = Martian_Mono({ variable: "--font-mono", subsets: ["latin"], axes: ["wdth"], display: "swap" });
+// Body text and headings: Franklin, as on the big daily puzzle sites; titles in a slab serif.
+const body = Libre_Franklin({ variable: "--font-body", subsets: ["latin"], display: "swap" });
+const display = Zilla_Slab({ variable: "--font-display", subsets: ["latin"], weight: ["600", "700"], display: "swap" });
+// The wordmark and footer keep the original brand face; the board's coordinates use the mono.
+const brand = Gabarito({ variable: "--font-brand", subsets: ["latin"], weight: ["800"], display: "swap" });
+const mono = Martian_Mono({ variable: "--", subsets: ["latin"], axes: ["wdth"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -32,8 +30,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef1f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1022" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#121213" },
   ],
 };
 
@@ -45,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${display.variable} ${body.variable} ${mono.variable} h-full antialiased`}
+      className={`${display.variable} ${body.variable} ${brand.variable} ${mono.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
