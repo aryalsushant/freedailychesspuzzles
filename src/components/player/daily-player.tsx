@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Square } from "chess.js";
 import { Board } from "@/components/board/board";
 import { applyUci, kingInCheck, legalDests, soundFor, uciLineToSan, type PieceRole } from "@/lib/chess-utils";
+import { PLACEHOLDER_FEN } from "@/lib/chess";
 import { play, unlockAudio } from "@/lib/sound";
 import { SLOTS } from "@/lib/site";
 import { totalMs } from "@/lib/share";
@@ -26,8 +27,6 @@ export interface DailyPlayerProps {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-// Placeholder while today's position hasn't arrived; the board is covered then.
-const EMPTY_FEN = "8/8/8/8/8/8/8/8 w - - 0 1";
 
 /**
  * Interactive player for a daily set. Today's set is validated by the server
@@ -54,8 +53,8 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
   const puzzle = puzzles[idx];
   const known = Boolean(puzzle.fen);
 
-  const chessRef = useRef<Chess>(new Chess(set.puzzles[initialIdx ?? 0].fen ?? EMPTY_FEN));
-  const [fen, setFen] = useState(set.puzzles[initialIdx ?? 0].fen ?? EMPTY_FEN);
+  const chessRef = useRef<Chess>(new Chess(set.puzzles[initialIdx ?? 0].fen ?? PLACEHOLDER_FEN));
+  const [fen, setFen] = useState(set.puzzles[initialIdx ?? 0].fen ?? PLACEHOLDER_FEN);
   const [lastMove, setLastMove] = useState<[Square, Square] | null>(null);
   const [phase, setPhase] = useState<Phase>("loading");
   const [message, setMessage] = useState<Message>({ kind: "loading" });
@@ -66,7 +65,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
   const gen = useRef(0);
 
   const solverColor = useMemo(() => {
-    const c = new Chess(puzzle.fen ?? EMPTY_FEN);
+    const c = new Chess(puzzle.fen ?? PLACEHOLDER_FEN);
     return c.turn() === "w" ? "black" : "white"; // the setup move is the opponent's
   }, [puzzle.fen]);
 
@@ -252,7 +251,7 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
 
       if (r.finished && !r.correct) {
         // finished elsewhere (another tab)
-        showFinal(new Chess(puzzle.fen ?? EMPTY_FEN), idx, r.state);
+        showFinal(new Chess(puzzle.fen ?? PLACEHOLDER_FEN), idx, r.state);
         return;
       }
 
@@ -401,11 +400,11 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
     () => (finished && puzzle.setup ? [puzzle.setup, ...(states[idx]?.solution ?? [])] : []),
     [finished, puzzle.setup, states, idx],
   );
-  const reviewSan = useMemo(() => uciLineToSan(puzzle.fen ?? EMPTY_FEN, reviewLine), [puzzle.fen, reviewLine]);
+  const reviewSan = useMemo(() => uciLineToSan(puzzle.fen ?? PLACEHOLDER_FEN, reviewLine), [puzzle.fen, reviewLine]);
   const reviewPly = review ?? reviewLine.length;
   const reviewView = useMemo(() => {
     if (review == null) return null;
-    const c = new Chess(puzzle.fen ?? EMPTY_FEN);
+    const c = new Chess(puzzle.fen ?? PLACEHOLDER_FEN);
     let last: [Square, Square] | null = null;
     for (const u of reviewLine.slice(0, review)) {
       const m = applyUci(c, u);
