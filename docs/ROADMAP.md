@@ -40,6 +40,7 @@ Working list for the build. Tick items as PRs merge.
 - [x] Following list on the account page: unfollow, follow by username (PR #73)
 
 ## Next
+- [ ] Results screen: when you follow anyone, show "Among people you follow" (your rank plus their top 5, from `get_leaderboard(p_scope => 'following')`) next to "Fastest today", so following pays off straight after a game
 - [ ] Test the full signup email round trip once custom SMTP is set up
 - [ ] Auto-deploy: connect Vercel GitHub app (needs owner OK); deploys go through the CLI until then
 - [ ] Custom SMTP for auth emails (Supabase default mail is rate-limited), needs owner's mail provider
