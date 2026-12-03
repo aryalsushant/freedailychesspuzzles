@@ -2,7 +2,7 @@ import { countryFlag, countryName } from "@/lib/countries";
 import { formatClock } from "@/lib/date";
 import { describePenalties, explainPenalties, penaltyMs, penaltyParts } from "@/lib/scoring";
 import { PUZZLES_PER_DAY } from "@/lib/site";
-import type { LeaderboardRow, StreakRow } from "@/lib/types";
+import type { LeaderboardRow, Period, PeriodRow, StreakRow } from "@/lib/types";
 import { StreakFlame } from "./streak-flame";
 
 interface LeaderboardTableProps {
@@ -153,7 +153,9 @@ function DailyRow({
   );
 }
 
-function FollowButton({ row, onFollow }: { row: LeaderboardRow; onFollow: (row: LeaderboardRow) => void }) {
+type Followable = { username: string; following?: boolean };
+
+function FollowButton<T extends Followable>({ row, onFollow }: { row: T; onFollow: (row: T) => void }) {
   const on = Boolean(row.following);
   return (
     <button
@@ -167,6 +169,88 @@ function FollowButton({ row, onFollow }: { row: LeaderboardRow; onFollow: (row: 
     >
       {on ? "Following" : "Follow"}
     </button>
+  );
+}
+
+/**
+ * "This week" (total time over the week's sets) or "All time" (average per
+ * day). Ranked by the server: puzzles solved first, then time.
+ */
+export function PeriodTable({
+  rows,
+  period,
+  caption,
+  empty,
+  onFollow,
+}: {
+  rows: PeriodRow[];
+  period: Period;
+  caption: string;
+  empty?: React.ReactNode;
+  onFollow?: (row: PeriodRow) => void;
+}) {
+  if (!rows.length) return <EmptyBoard>{empty ?? "No finishers yet."}</EmptyBoard>;
+  const { top, pinned } = split(rows, 100);
+  const all = period === "all";
+  const line = (r: PeriodRow, sticky = false) => {
+    const me = r.is_me;
+    const cell = `py-1.5 ${sticky ? "sticky bottom-0 bg-card" : ""} ${me && sticky ? PINNED_ME_BG : ""}`;
+    return (
+      <tr key={`${r.rank}-${r.username}`} aria-current={me ? "true" : undefined} className={`h-14 ${me ? (sticky ? "" : ROW_ME) : ROW}`}>
+        <td className={`${cell} pl-3 pr-1 align-middle sm:pl-4 ${me && sticky ? PINNED_BAR : ""}`}>
+          <Rank n={r.rank} />
+        </td>
+        <td className={`${cell} min-w-0 px-2`}>
+          <span className="flex min-w-0 items-center gap-2">
+            <Player username={r.username} country={r.country} streak={r.streak} me={me} />
+            {onFollow && !me && <FollowButton row={r} onFollow={onFollow} />}
+          </span>
+        </td>
+        <td className={`${cell} tabular hidden px-2 text-right font-mono font-bold text-muted sm:table-cell`}>{r.days}</td>
+        <td className={`${cell} tabular px-2 text-right font-mono font-bold text-ink`}>
+          {all ? `${Number(r.avg_solved).toFixed(1)}/${PUZZLES_PER_DAY}` : `${r.solved}/${r.days * PUZZLES_PER_DAY}`}
+        </td>
+        <td className={`${cell} tabular pl-2 pr-4 text-right font-mono text-[0.95rem] font-bold text-ink sm:pr-5`}>
+          {formatClock(all ? r.avg_ms : r.total_ms)}
+        </td>
+      </tr>
+    );
+  };
+
+  return (
+    <div className={TABLE}>
+      <table className="w-full border-collapse text-sm">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className={HEAD_ROW}>
+            <th scope="col" className="w-14 py-2.5 pl-3 pr-1 font-semibold sm:w-16 sm:pl-4">
+              Rank
+            </th>
+            <th scope="col" className="px-2 py-2.5 font-semibold">
+              Player
+            </th>
+            <th scope="col" className="hidden px-2 py-2.5 text-right font-semibold sm:table-cell">
+              Days
+            </th>
+            <th scope="col" className="px-2 py-2.5 text-right font-semibold">
+              {all ? "Avg solved" : "Solved"}
+            </th>
+            <th scope="col" className="py-2.5 pl-2 pr-4 text-right font-semibold sm:pr-5">
+              {all ? "Avg time" : "Total time"}
+            </th>
+          </tr>
+        </thead>
+        <tbody>{top.map((r) => line(r))}</tbody>
+        {pinned && (
+          <tfoot>
+            <tr aria-hidden="true">
+              <td colSpan={5} className="h-0 border-t-2 border-edge p-0" />
+            </tr>
+            {line(pinned, true)}
+          </tfoot>
+        )}
+      </table>
+    </div>
   );
 }
 

@@ -21,6 +21,12 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86_400_000);
 }
 
+/** The Saturday that starts the leaderboard week containing `iso` (weeks run Saturday to Friday, UTC). */
+export function weekStart(iso: string): string {
+  const dow = new Date(iso + "T00:00:00Z").getUTCDay(); // Sunday 0 ... Saturday 6
+  return addDays(iso, -((dow + 1) % 7));
+}
+
 /** Set number for a day: #1 is SITE.firstDay. */
 export function setNumber(iso: string): number {
   return daysBetween(SITE.firstDay, iso) + 1;

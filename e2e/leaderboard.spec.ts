@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("switches between today, yesterday and streaks", async ({ page }) => {
+test("switches between today, this week, all time and streaks", async ({ page }) => {
   await page.goto("/leaderboard");
   await expect(page.getByRole("heading", { level: 1, name: "Fastest solvers, every day" })).toBeVisible();
 
-  const tabs = ["Today", "Yesterday", "Streaks"] as const;
+  const tabs = ["Today", "This week", "All time", "Streaks"] as const;
   for (const name of tabs) {
     const tab = page.getByRole("tab", { name });
     await tab.click();
