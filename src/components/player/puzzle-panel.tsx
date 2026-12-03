@@ -7,6 +7,7 @@ import { META_THEMES, themeLabel, themeSlug } from "@/lib/themes";
 import type { Color } from "@/lib/chess-utils";
 import type { DailySet, PuzzleInfo, PuzzleState } from "@/lib/types";
 import { Clock } from "./clock";
+import { MoveInput } from "./move-input";
 import { SoundToggle } from "./sound-toggle";
 
 export type Phase = "loading" | "intro" | "play" | "busy" | "solved" | "failed" | "error";
@@ -38,6 +39,7 @@ interface Props {
   moveCount: number;
   lastUci: string | null;
   onHint: () => void;
+  onTypedMove: (text: string) => string | null;
   onReveal: () => void;
   onNext: () => void;
   onRetry: () => void;
@@ -122,6 +124,8 @@ export function PuzzlePanel(p: Props) {
       <Feedback message={message} onRetry={p.onRetry} />
 
       <Actions {...p} finished={finished} />
+
+      {!finished && <MoveInput disabled={phase !== "play"} onSubmit={p.onTypedMove} />}
 
       {finished && (
         <div className="animate-rise">
