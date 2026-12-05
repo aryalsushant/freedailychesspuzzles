@@ -49,6 +49,8 @@ export function SiteFooter() {
           <FooterCol
             title="Learn"
             links={[
+              ["/learn", "Noob Mode"],
+              ["/learn/cheat-sheet", "Cheat sheet"],
               ["/how-to-play", "How to play"],
               ["/themes", "Puzzle themes"],
               ["/faq", "FAQ"],
