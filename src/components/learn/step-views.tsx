@@ -4,6 +4,7 @@ import type { Square } from "chess.js";
 import { Board, type BadgeKind } from "@/components/board/board";
 import { MoveInput } from "@/components/player/move-input";
 import { parseSquare, parseTypedMove } from "@/lib/typed-move";
+import { spokenSan } from "@/lib/spoken-move";
 import { play as sfx, type Sfx } from "@/lib/sound";
 import type { PieceRole } from "@/lib/chess-utils";
 import { botMove } from "@/lib/learn/bot";
@@ -516,6 +517,8 @@ export function usePlay(step: PlayStep, api: StepApi) {
   const [last, setLast] = useState<[Square, Square] | null>(null);
   const [thinking, setThinking] = useState(false);
   const [result, setResult] = useState<Outcome>(null);
+  // the computer's last move, for screen readers
+  const [reply, setReply] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
 
@@ -559,6 +562,7 @@ export function usePlay(step: PlayStep, api: StepApi) {
       }
       const q = playUci(p.fen, uci)!;
       sfx(soundFor(q));
+      setReply(q.move.san);
       setFen(q.fen);
       setLast([uci.slice(0, 2) as Square, uci.slice(2, 4) as Square]);
       setThinking(false);
@@ -594,6 +598,7 @@ export function usePlay(step: PlayStep, api: StepApi) {
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
           <span className="chip h-8 text-sm">{status}</span>
           <span className="chip h-8 text-sm" aria-live="polite">
+            {!thinking && reply && <span className="sr-only">Computer played {spokenSan(reply)}. </span>}
             {thinking ? "Computer is thinking…" : result ? "Game over" : "Your move"}
           </span>
         </div>
