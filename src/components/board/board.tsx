@@ -199,7 +199,7 @@ export function Board({
 
   // hint selects the piece, like Lichess
   const [lastHint, setLastHint] = useState<Square | null>(null);
-  if (hintSquare !== lastHint) {
+  if ((hintSquare ?? null) !== lastHint) {
     setLastHint(hintSquare ?? null);
     if (hintSquare && movable) setSelected(hintSquare);
   }
