@@ -202,6 +202,20 @@ test("level 1 can be played with the keyboard alone", async ({ page }) => {
   await expect(page.getByLabel("3 of 3 stars")).toBeVisible(); // a typo isn't a mistake
 });
 
+test("a practice game survives a reload", async ({ page }) => {
+  await setup(page);
+  await page.goto("/learn/play");
+  await page.getByRole("button", { name: "White", exact: true }).click();
+  await page.getByRole("button", { name: "Start" }).click();
+  await tapSquare(page, "d2");
+  await tapSquare(page, "d4");
+  await expect(page.getByRole("status")).toContainText("Your move");
+  await page.reload();
+  await page.getByRole("button", { name: /Carry on your game/ }).click();
+  await expect(page.getByText("d4", { exact: true })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Your move");
+});
+
 test("a stuck star step starts over, then shows the way", async ({ page }) => {
   await setup(page, { account: true, learn: ["board", "turns"] });
   await page.goto("/learn/pawn");
