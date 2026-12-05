@@ -320,3 +320,20 @@ test("the path opens at the next level", async ({ page }) => {
   await expect(node).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
 });
+
+test("leaving mid-level asks first", async ({ page }) => {
+  await setup(page);
+  await page.goto("/learn/board");
+  await next(page);
+  await next(page);
+  await page.getByRole("link", { name: "Leave the level" }).click();
+  const dialog = page.getByRole("dialog", { name: "Leave the level?" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Keep going" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/learn\/board$/);
+  await page.getByRole("link", { name: "Leave the level" }).click();
+  await dialog.getByRole("link", { name: "Leave" }).click();
+  await expect(page).toHaveURL(/\/learn$/);
+});
