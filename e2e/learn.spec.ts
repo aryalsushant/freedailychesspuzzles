@@ -150,3 +150,43 @@ test("plays the computer, takes a move back and starts over", async ({ page }) =
   await page.getByRole("button", { name: "New game" }).click();
   await expect(page.getByRole("heading", { name: "Play the computer" })).toBeVisible();
 });
+
+test("level 1 can be played with the keyboard alone", async ({ page }) => {
+  await setup(page);
+  await page.goto("/learn/board");
+  await next(page);
+  await next(page);
+
+  const typeSquare = async (s: string) => {
+    const box = page.getByLabel("Type a square");
+    if (!(await box.isVisible())) await page.getByText("Use the keyboard").click();
+    await box.fill(s);
+    await box.press("Enter");
+  };
+  await typeSquare("z9");
+  await expect(page.getByRole("alert").filter({ hasText: "Type a square like e4" })).toBeVisible();
+  await typeSquare("h1");
+  await expect(page.getByText("Light on the right.")).toBeVisible();
+  await next(page);
+  await next(page);
+  for (const s of ["a2", "b2", "c2", "d2", "e2", "f2", "g2", "h2"]) await typeSquare(s);
+  await next(page);
+  for (const group of [["a1", "h1"], ["b1", "g1"], ["c1", "f1"], ["d1"], ["e1"]]) {
+    for (const s of group) await typeSquare(s);
+    await next(page);
+  }
+  await page.getByRole("button", { name: /A knight/ }).click();
+  await next(page);
+  await page.getByRole("button", { name: /The queen/ }).click();
+  await next(page);
+  await next(page);
+
+  await page.getByText("Use the keyboard").click();
+  const move = page.getByLabel("Type a move");
+  await move.fill("e4");
+  await move.press("Enter");
+  await expect(page.getByText("That's your first move.")).toBeVisible();
+  await next(page);
+  await expect(page.getByRole("heading", { name: "Level done" })).toBeVisible();
+  await expect(page.getByLabel("3 of 3 stars")).toBeVisible(); // a typo isn't a mistake
+});
