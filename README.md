@@ -265,6 +265,7 @@ scripts/               pool builder, seeder, alternative mates, piece sprite
 tests/                 Vitest
 e2e/                   Playwright specs and the Supabase mock
 docs/DECISIONS.md      design decisions and their trade-offs
+docs/LESSONS.md        how to write a Noob Mode level, and what CI checks
 docs/ROADMAP.md        status and review notes
 ```
 

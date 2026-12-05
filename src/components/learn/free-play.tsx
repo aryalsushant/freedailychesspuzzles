@@ -89,6 +89,8 @@ export function FreePlay() {
   const [thinking, setThinking] = useState(false);
   const [hint, setHint] = useState<[Square, Square] | null>(null);
   const [resigned, setResigned] = useState(false);
+  // after the game: how many plies the board is showing (null = the final position)
+  const [view, setView] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
   const savedRaw = useSyncExternalStore(noop, readRaw, () => null);
@@ -134,6 +136,7 @@ export function FreePlay() {
     setHistory([]);
     setHint(null);
     setResigned(false);
+    setView(null);
     if (side === "b") reply(START_FEN, [], lvl);
   };
 
@@ -145,6 +148,7 @@ export function FreePlay() {
     setHistory(saved.history);
     setHint(null);
     setResigned(false);
+    setView(null);
     const last = saved.history.length ? saved.history[saved.history.length - 1].fen : START_FEN;
     if (load(last).turn() !== saved.me) reply(last, saved.history, saved.level);
   };
@@ -175,6 +179,7 @@ export function FreePlay() {
     setHistory(history.slice(0, n));
     setHint(null);
     setResigned(false);
+    setView(null);
   };
 
   const showHint = () => {
@@ -190,12 +195,35 @@ export function FreePlay() {
   // the computer's latest move, read out to screen readers with the status
   const lastPly = history.at(-1);
   const botLast = lastPly && load(lastPly.fen).turn() === me ? lastPly : null;
-  const last = history.length ? history[history.length - 1] : null;
-  const diff = useMemo(() => materialDiff(fen), [fen]);
+  const shown = end && view !== null ? Math.min(view, history.length) : history.length;
+  const shownFen = shown ? history[shown - 1].fen : START_FEN;
+  const last = shown ? history[shown - 1] : null;
+  const diff = useMemo(() => materialDiff(shownFen), [shownFen]);
   const check = useMemo(() => {
-    const c = load(fen);
-    return c.inCheck() ? (squaresOf(fen, c.turn(), "k")[0] ?? null) : null;
-  }, [fen]);
+    const c = load(shownFen);
+    return c.inCheck() ? (squaresOf(shownFen, c.turn(), "k")[0] ?? null) : null;
+  }, [shownFen]);
+  const goTo = (n: number) => setView(Math.max(0, Math.min(history.length, n)));
+
+  // after the game, the arrow keys step through it
+  const reviewing = !!end && history.length > 0;
+  const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    keyRef.current = (e) => {
+      if (!reviewing || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return;
+      const to = ({ ArrowLeft: shown - 1, ArrowRight: shown + 1, Home: 0, End: history.length } as Record<string, number>)[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      goTo(to);
+    };
+  });
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => keyRef.current(e);
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
 
   if (!game) {
     return (
@@ -290,7 +318,7 @@ export function FreePlay() {
         <div className="mx-auto w-full max-w-[min(100%,34rem,calc(100dvh-14rem))] min-w-[17rem]">
           <MaterialStrip who="Computer" side={me === "w" ? "b" : "w"} diff={diff} />
           <Board
-            fen={fen}
+            fen={shownFen}
             orientation={me === "w" ? "white" : "black"}
             movable={myTurn ? me : null}
             dests={myTurn ? dests(fen) : new Map()}
@@ -315,6 +343,34 @@ export function FreePlay() {
             <p className="mt-1 text-sm text-ink-2">
               {myMoves} {myMoves === 1 ? "move" : "moves"} on {LEVELS[at]?.label}.
             </p>
+          )}
+          {reviewing && (
+            <div className="mt-4 flex items-center gap-1.5" role="group" aria-label="Replay the game">
+              {(
+                [
+                  ["First position", 0, "M7 6v12M18 6l-7 6 7 6"],
+                  ["Previous move", shown - 1, "M15 6l-6 6 6 6"],
+                  ["Next move", shown + 1, "M9 6l6 6-6 6"],
+                  ["Last move", history.length, "M17 6v12M6 6l7 6-7 6"],
+                ] as const
+              ).map(([label, to, d]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-label={label}
+                  onClick={() => goTo(to)}
+                  disabled={to < 0 || to > history.length || to === shown}
+                  className="ibtn"
+                >
+                  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={d} />
+                  </svg>
+                </button>
+              ))}
+              <span className="tabular ml-2 text-sm text-muted" aria-live="polite">
+                {shown}/{history.length}
+              </span>
+            </div>
           )}
           <div className="mt-4 flex flex-wrap gap-2.5">
             <button type="button" onClick={takeBack} disabled={thinking || history.length < (me === "b" ? 2 : 1)} className="btn btn-sm">
@@ -366,8 +422,27 @@ export function FreePlay() {
                 {pairs.map(([w, b], i) => (
                   <li key={i} className="contents">
                     <span className="text-muted">{i + 1}.</span>
-                    <span className="text-ink">{w?.san}</span>
-                    <span className="text-ink">{b?.san ?? ""}</span>
+                    {[w, b].map((ply, j) => {
+                      const n = i * 2 + j + 1; // plies played up to and including this one
+                      if (!ply) return <span key={j} />;
+                      if (!reviewing)
+                        return (
+                          <span key={j} className="text-ink">
+                            {ply.san}
+                          </span>
+                        );
+                      return (
+                        <button
+                          key={j}
+                          type="button"
+                          onClick={() => goTo(n)}
+                          aria-current={n === shown ? "step" : undefined}
+                          className={`-mx-1 justify-self-start rounded px-1 text-left ${n === shown ? "bg-ui text-white" : "text-ink hover:bg-well"}`}
+                        >
+                          {ply.san}
+                        </button>
+                      );
+                    })}
                   </li>
                 ))}
               </ol>
