@@ -66,7 +66,8 @@ Working list for the build. Tick items as PRs merge.
 - [x] Auth email links on our own domain: /auth/confirm verifies the token hash; the five link templates in Supabase point at it (tested with a real email)
 
 - [x] Noob Mode (#109): 28 levels in 8 units from the starting position to a full game; lesson engine with 7 step kinds and a small built-in opponent (PR #119); progress saved per device and account, new levels count for the streak through the shared `_credit_streak` (PR #120); path page, lesson player, sign-up after level 2 (PR #121)
-- [x] README rewritten as a technical write-up (PR #122)
+- [x] README rewritten as a technical write-up (PR #122) with screenshots (PR #136, #146)
+- [x] Noob Mode extras: winnable-games test (PR #127), entry points (PR #125, #135), owner funnel on /admin (PR #126), practice game against the engine with resume, material count and level nudges (PR #130, #139, #145, #148), cheat sheet with print layout (PR #131, #150), keyboard play (PR #134), share images (PR #137), Course structured data (PR #140), star steps that can't dead-end (PR #142)
 
 ## Review notes
 - 2026-12-04 Lighthouse (mobile, live site): home 95/100/100/100, day page 99, leaderboard, how-to-play and theme pages 100 on every category; CLS 0 everywhere. Home LCP (2.9s simulated) is the Lilita One plaque waiting on the web font; not worth dropping the font.
