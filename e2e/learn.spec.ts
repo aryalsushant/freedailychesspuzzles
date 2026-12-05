@@ -293,3 +293,18 @@ test("after a practice win it offers the next level, after a loss the one below"
   await expect(page.getByRole("status")).toContainText("You lost.");
   await expect(page.getByRole("button", { name: "Try Beginner" })).toBeVisible();
 });
+
+test("resigning while the computer thinks stops its move", async ({ page }) => {
+  await setup(page);
+  await page.goto("/learn/play");
+  await page.getByRole("button", { name: "White", exact: true }).click();
+  await page.getByRole("button", { name: "Start" }).click();
+  await tapSquare(page, "e2");
+  await tapSquare(page, "e4");
+  await page.getByRole("button", { name: "Resign" }).click();
+  await expect(page.getByRole("status")).toContainText("You resigned.");
+  await page.waitForTimeout(800); // longer than the computer's thinking delay
+  const moves = page.locator("ol.font-mono li");
+  await expect(moves).toHaveCount(1);
+  await expect(moves.first()).toHaveText(/1\.\s*e4\s*$/);
+});

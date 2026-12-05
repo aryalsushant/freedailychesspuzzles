@@ -198,7 +198,7 @@ export function FreePlay() {
       <div className="mx-auto max-w-md px-4 py-10">
         <section className="panel px-5 pb-6 pt-11 sm:px-7">
           <h1 className="plaque plaque-go">Play the computer</h1>
-          <p className="text-center text-ink-2">A practice game. Nothing is saved, take back as often as you like.</p>
+          <p className="text-center text-ink-2">A practice game: it doesn&apos;t count for anything, and you can take back as often as you like.</p>
           <p className="label mt-5">Level</p>
           <div className="mt-2 grid gap-2">
             {LEVELS.map((l) => (
@@ -319,7 +319,15 @@ export function FreePlay() {
               Hint
             </button>
             {!end && (
-              <button type="button" onClick={() => setResigned(true)} disabled={!history.length} className="btn btn-sm btn-danger">
+              <button
+                type="button"
+                onClick={() => {
+                  stopTimer();
+                  setResigned(true);
+                }}
+                disabled={!history.length}
+                className="btn btn-sm btn-danger"
+              >
                 Resign
               </button>
             )}
