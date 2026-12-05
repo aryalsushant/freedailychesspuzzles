@@ -244,6 +244,11 @@ function Complete({
   const after = LESSONS[index + 1] ?? null;
   const gated = !!after && (progress.needsAccount(after.id) || result.needAccount);
   const streak = result.streak ?? profile?.streak ?? null;
+  // Enter goes straight on to the next level, as Continue did during the level
+  const primary = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    primary.current?.focus();
+  }, []);
 
   return (
     <div className="mx-auto max-w-lg px-4 pb-16 pt-8 sm:pt-12">
@@ -283,11 +288,11 @@ function Complete({
         ) : (
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
             {after ? (
-              <Link href={`/learn/${after.id}`} className="btn btn-go">
+              <Link ref={primary} href={`/learn/${after.id}`} className="btn btn-go">
                 Next: {after.title}
               </Link>
             ) : (
-              <Link href="/" className="btn btn-go">
+              <Link ref={primary} href="/" className="btn btn-go">
                 Today&apos;s puzzles
               </Link>
             )}

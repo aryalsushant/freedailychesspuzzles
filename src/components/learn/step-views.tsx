@@ -204,6 +204,39 @@ export function useTap(step: TapStep, api: StepApi) {
 export function useChoice(step: ChoiceStep, api: StepApi) {
   const [picked, setPicked] = useState<number[]>([]);
   const right = picked.includes(step.answer);
+
+  const pick = (i: number) => {
+    if (right || picked.includes(i)) return;
+    setPicked((p) => [...p, i]);
+    if (i === step.answer) {
+      sfx("correct");
+      api.done(step.explain);
+    } else {
+      sfx("wrong");
+      api.wrong("Not that one. Try again.");
+    }
+  };
+  const pickRef = useRef(pick);
+  useEffect(() => {
+    pickRef.current = pick;
+  });
+
+  // number keys pick an answer, as the numbers on the buttons suggest
+  const count = step.options.length;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)) return;
+      const n = Number(e.key);
+      if (Number.isInteger(n) && n >= 1 && n <= count) {
+        e.preventDefault();
+        pickRef.current(n - 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [count]);
   return {
     board: step.fen ? (
       <BoardFrame>
@@ -221,16 +254,8 @@ export function useChoice(step: ChoiceStep, api: StepApi) {
                 key={o}
                 type="button"
                 disabled={right || isPicked}
-                onClick={() => {
-                  setPicked((p) => [...p, i]);
-                  if (i === step.answer) {
-                    sfx("correct");
-                    api.done(step.explain);
-                  } else {
-                    sfx("wrong");
-                    api.wrong("Not that one. Try again.");
-                  }
-                }}
+                onClick={() => pick(i)}
+                aria-keyshortcuts={String(i + 1)}
                 className={`btn w-full justify-start !normal-case !tracking-normal ${tone} disabled:!opacity-100 disabled:!filter-none`}
               >
                 <span className="font-display grid size-7 shrink-0 place-items-center rounded-md border-2 border-current text-sm">
