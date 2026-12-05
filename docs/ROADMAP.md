@@ -68,6 +68,10 @@ Working list for the build. Tick items as PRs merge.
 - [x] Noob Mode (#109): 28 levels in 8 units from the starting position to a full game; lesson engine with 7 step kinds and a small built-in opponent (PR #119); progress saved per device and account, new levels count for the streak through the shared `_credit_streak` (PR #120); path page, lesson player, sign-up after level 2 (PR #121)
 - [x] README rewritten as a technical write-up (PR #122) with screenshots (PR #136, #146)
 - [x] Noob Mode extras: winnable-games test (PR #127), entry points (PR #125, #135), owner funnel on /admin (PR #126), practice game against the engine with resume, material count and level nudges (PR #130, #139, #145, #148), cheat sheet with print layout (PR #131, #150), keyboard play (PR #134), share images (PR #137), Course structured data (PR #140), star steps that can't dead-end (PR #142)
+- [x] Noob Mode polish (Duolingo-style): number keys answer questions and Enter goes to the next level (PR #158), the path opens at the next level (PR #161), "Leave the level?" check (PR #163), Share on the level-done screen (PR #169), replay suggestion for levels short of 3 stars (PR #171), Noob Mode card on /stats (PR #165)
+- [x] Practice game: resign stops the pending reply (PR #155), replay a finished game with buttons, arrow keys and the move list (PR #167)
+- [x] Accessibility: the computer's moves are announced in words ("knight takes f6, check") in play steps and the practice game (PR #174)
+- [x] Docs for reviewers: badges (PR #157), design decisions (PR #159), how to write a level (PR #172); faster CI (PR #156) and split e2e specs (PR #175)
 
 ## Review notes
 - 2026-12-04 Lighthouse (mobile, live site): home 95/100/100/100, day page 99, leaderboard, how-to-play and theme pages 100 on every category; CLS 0 everywhere. Home LCP (2.9s simulated) is the Lilita One plaque waiting on the web font; not worth dropping the font.
