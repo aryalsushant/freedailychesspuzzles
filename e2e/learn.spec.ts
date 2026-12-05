@@ -308,3 +308,12 @@ test("resigning while the computer thinks stops its move", async ({ page }) => {
   await expect(moves).toHaveCount(1);
   await expect(moves.first()).toHaveText(/1\.\s*e4\s*$/);
 });
+
+test("the path opens at the next level", async ({ page }) => {
+  const done = LESSONS.slice(0, 12).map((l) => l.id);
+  await setup(page, { account: true, learn: done });
+  await page.goto("/learn");
+  const node = page.getByRole("button", { name: `${LESSONS[12].title}: start` });
+  await expect(node).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+});
