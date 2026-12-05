@@ -92,7 +92,7 @@ flowchart LR
 | Chess rules | **chess.js** | Move generation and validation on the client; the server checks against stored solutions. |
 | Email | **Resend** via Supabase SMTP, own domain | Confirmation, magic-link and reset emails from `hello@freedailychesspuzzles.com`, links verified at `/auth/confirm`. |
 | Hosting | **Vercel** | Git-connected: every PR gets a preview, `main` deploys to production. Web Analytics. |
-| Tests | **Vitest** (294 unit tests), **Playwright** (desktop + mobile e2e), GitHub Actions | Every PR runs lint, typecheck, unit tests, a production build and the e2e suite. |
+| Tests | **Vitest** (300+ unit tests), **Playwright** (desktop + mobile e2e), GitHub Actions | Every PR runs lint, typecheck, unit tests, a production build and the e2e suite. |
 
 ## Where the puzzles come from
 
@@ -178,7 +178,9 @@ Noob Mode (`/learn`) is a course for people who have never played. The teaching 
 - **Every level is verified.** `tests/learn-curriculum.test.ts` walks all ~200 steps: positions load, no impossible checks, every move goal has a right answer, scripted lines are legal, every star path is solvable within its move limit (breadth-first search), every "stop the threat" step also has a wrong answer, and the server's whitelist of level ids matches the curriculum.
 - **Progress** is kept on the device and in `learn_progress`. Guests can play two levels; then they're asked for an account, and guest progress becomes the account's. A new level counts for the daily streak; replays only improve stars.
 - **Every game is winnable.** `tests/learn-games.test.ts` plays each of the 10 "play it out" steps with a two-ply engine on the learner's side against that level's opponent and checks it wins within the move limit.
-- **After the course**: `/learn/play` is a practice game against the same engine (three levels, either colour, take back, hints), and `/learn/cheat-sheet` is a static reference page whose diagrams are server-rendered SVG with the move dots computed from the rules.
+- **No dead ends.** Star steps run the same breadth-first search after every move: if the stars can no longer be collected within the limit (say a pawn has walked into a square with no moves left), the step says so and starts over, and after two tries an arrow shows the next move of a shortest way. Move steps show the answer after two misses, tap steps after three.
+- **Keyboard and screen readers.** Every board step can be answered by typing a square (`e4`) or a move (`Nf3`, `e2e4`, `O-O`), using the same parser as the daily puzzles.
+- **After the course**: `/learn/play` is a practice game against the same engine (three levels, either colour, take back, hints, kept on the device across reloads), and `/learn/cheat-sheet` is a static reference page whose diagrams are server-rendered SVG with the move dots computed from the rules.
 - **Owner funnel**: `admin_learn()` shows players per level, the guests waiting at the account step and how many went past it.
 
 ## Frontend
@@ -193,7 +195,7 @@ Noob Mode (`/learn`) is a course for people who have never played. The teaching 
 - Partial Prerendering: static shells for every page, with the leaderboard and today's state streamed in.
 - `"use cache"` with explicit lifetimes: past sets are effectively immutable (cached for days), today's boards for minutes.
 - Lighthouse (mobile, production, December 2026): **100 / 100 / 100 / 100** (performance, accessibility, best practices, SEO) on the home page, `/learn` and the lesson pages, LCP 1.4–1.6 s; archive, leaderboard, how-to-play and theme pages 99–100; CLS 0 site-wide.
-- Structured data (`WebSite`, `Organization`, `ItemList`, `BreadcrumbList`, `FAQPage`), canonical URLs, a generated sitemap with every archive month, theme hub and level, per-page Open Graph images rendered with `next/og`.
+- Structured data (`WebSite`, `Organization`, `ItemList`, `BreadcrumbList`, `FAQPage`, `Course`), canonical URLs, a generated sitemap with every archive month, theme hub and level, per-page Open Graph images rendered with `next/og` (daily sets, shared results and every Noob Mode level).
 
 ## Testing and CI
 
