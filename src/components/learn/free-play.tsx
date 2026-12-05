@@ -11,6 +11,7 @@ import type { BotStyle, Side } from "@/lib/learn/types";
 import { play as sfx, unlockAudio } from "@/lib/sound";
 import { MoveInput } from "@/components/player/move-input";
 import { parseTypedMove } from "@/lib/typed-move";
+import { spokenSan } from "@/lib/spoken-move";
 import { soundFor } from "./step-views";
 
 /** A free game against the Noob Mode engine. Nothing is saved; it's for practice. */
@@ -191,6 +192,9 @@ export function FreePlay() {
   const at = LEVELS.findIndex((l) => l.id === game?.level);
   const step = end?.result === "win" ? LEVELS[at + 1] : end?.result === "loss" && at > 0 ? LEVELS[at - 1] : undefined;
   const myMoves = history.filter((h) => load(h.fen).turn() !== me).length;
+  // the computer's latest move, read out to screen readers with the status
+  const lastPly = history.at(-1);
+  const botLast = lastPly && load(lastPly.fen).turn() === me ? lastPly : null;
   const shown = end && view !== null ? Math.min(view, history.length) : history.length;
   const shownFen = shown ? history[shown - 1].fen : START_FEN;
   const last = shown ? history[shown - 1] : null;
@@ -331,6 +335,7 @@ export function FreePlay() {
             role="status"
             style={{ color: end ? (end.result === "win" ? "var(--good)" : end.result === "loss" ? "var(--bad)" : undefined) : undefined }}
           >
+            {botLast && !thinking && <span className="sr-only">Computer played {spokenSan(botLast.san)}. </span>}
             {end ? (end.result === "win" ? "You won! " : end.result === "loss" ? "You lost. " : "Draw. ") : ""}
             {status}
           </p>

@@ -374,3 +374,12 @@ test("the path suggests a level to replay for stars", async ({ page }) => {
   await page.getByRole("link", { name: "Replay Pawns" }).click();
   await expect(page).toHaveURL(/\/learn\/pawn$/);
 });
+test("the computer's move is read out in words", async ({ page }) => {
+  await setup(page);
+  await page.goto("/learn/play");
+  await page.getByRole("button", { name: "White", exact: true }).click();
+  await page.getByRole("button", { name: "Start" }).click();
+  await tapSquare(page, "e2");
+  await tapSquare(page, "e4");
+  await expect(page.getByRole("status")).toContainText(/Computer played (\w+ )?(pawn|knight) (takes|to) [a-h][1-8]\. ?Your move/);
+});
