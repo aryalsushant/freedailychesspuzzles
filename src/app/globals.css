@@ -556,3 +556,32 @@ body {
     height: 2.4rem;
   }
 }
+
+/* Printing (the cheat sheet): just the content, on white. */
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    --paper: #fff;
+    --card: #fff;
+    --ink: #000;
+    --ink-2: #222;
+    --sq-light: #f0f0f0;
+    --sq-dark: #b9b9b9;
+  }
+  body > header,
+  body header.sticky,
+  footer,
+  nav[aria-label="Contents"],
+  nav[aria-label="Breadcrumb"] {
+    display: none !important;
+  }
+  .panel,
+  .well,
+  .card {
+    box-shadow: none !important;
+  }
+  section,
+  .well {
+    break-inside: avoid;
+  }
+}

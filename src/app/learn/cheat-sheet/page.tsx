@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Square } from "chess.js";
 import { ContentPage } from "@/components/content-page";
 import { Diagram } from "@/components/learn/diagram";
+import { PrintButton } from "@/components/learn/print-button";
 import { pos } from "@/lib/learn/curriculum/helpers";
 import { START_FEN, movesFrom } from "@/lib/learn/rules";
 
@@ -130,13 +131,18 @@ export default function CheatSheetPage() {
       crumb="Cheat sheet"
       title="Chess cheat sheet"
       dek={
-        <p>
-          Every piece and rule on one page. To learn them by playing, start{" "}
-          <Link href="/learn" className="link">
-            Noob Mode
-          </Link>
-          .
-        </p>
+        <>
+          <p>
+            Every piece and rule on one page. To learn them by playing, start{" "}
+            <Link href="/learn" className="link">
+              Noob Mode
+            </Link>
+            .
+          </p>
+          <div className="mt-3 flex justify-center">
+            <PrintButton label="Print the cheat sheet" />
+          </div>
+        </>
       }
       toc={[
         { id: "pieces", label: "The pieces" },
@@ -145,7 +151,7 @@ export default function CheatSheetPage() {
       ]}
     >
       <h2 id="pieces">The pieces</h2>
-      <div className="not-prose mt-4 grid grid-cols-2 gap-3 sm:gap-4">
+      <div className="not-prose mt-4 grid grid-cols-2 gap-3 sm:gap-4 print:grid-cols-3">
         {PIECES.map((p) => {
           const moves = movesFrom(p.fen, p.from);
           const caps = p.id === "pawn" ? (["d3"] as Square[]).filter((s) => moves.includes(s)) : [];
@@ -161,23 +167,26 @@ export default function CheatSheetPage() {
         })}
       </div>
 
-      {RULES.map((r) => (
-        <section key={r.id}>
-          <h2 id={r.id}>{r.name}</h2>
-          <div className="grid items-start gap-4 sm:grid-cols-[12rem_1fr]">
-            <Diagram fen={r.fen} dots={r.dots} rings={r.rings} label={r.name} className="max-w-[12rem]" />
-            <p className="!mt-0">{r.text}</p>
-          </div>
-        </section>
-      ))}
-
-      <h2 id="draws">Draws</h2>
-      <ul>
-        {DRAWS.map((d) => (
-          <li key={d}>{d}</li>
+      <div className="print:grid print:grid-cols-2 print:gap-x-8">
+        {RULES.map((r) => (
+          <section key={r.id}>
+            <h2 id={r.id}>{r.name}</h2>
+            <div className="grid items-start gap-4 sm:grid-cols-[12rem_1fr] print:grid-cols-[6.5rem_1fr] print:gap-3">
+              <Diagram fen={r.fen} dots={r.dots} rings={r.rings} label={r.name} className="max-w-[12rem]" />
+              <p className="!mt-0 print:text-sm">{r.text}</p>
+            </div>
+          </section>
         ))}
-      </ul>
-      <p>
+        <section>
+          <h2 id="draws">Draws</h2>
+          <ul className="print:text-sm">
+            {DRAWS.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
+      <p className="print:hidden">
         Ready to try it? <Link href="/learn/play">Play the computer</Link> or{" "}
         <Link href="/">solve today&apos;s puzzles</Link>.
       </p>
