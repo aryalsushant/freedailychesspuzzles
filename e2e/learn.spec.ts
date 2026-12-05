@@ -1,0 +1,132 @@
+import { expect, test, type Page } from "@playwright/test";
+import { mockSupabase, type MockOptions } from "./mock-supabase";
+
+// Noob Mode: the path, a full level played by clicking the board, saving the
+// level (and the streak credit) through complete_lesson, and the sign-up step
+// after the free levels. Supabase is mocked throughout.
+
+let unmocked: string[] = [];
+let calls: NonNullable<MockOptions["calls"]> = [];
+
+async function setup(page: Page, opts: MockOptions & { local?: string[] } = {}) {
+  unmocked = [];
+  calls = [];
+  const local = opts.local ?? [];
+  await page.addInitScript((done) => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.clear();
+    localStorage.setItem("fdcp:muted", "1");
+    if (done.length) {
+      const at = new Date().toISOString();
+      localStorage.setItem(
+        "fdcp:learn:v1",
+        JSON.stringify({ owner: null, account: false, done: Object.fromEntries(done.map((id) => [id, { stars: 3, at }])) }),
+      );
+    }
+  }, local);
+  await mockSupabase(page, unmocked, { run: "none", ...opts, calls });
+}
+
+test.afterEach(() => {
+  expect(unmocked, "requests that reached the live database").toEqual([]);
+});
+
+/** Clicks the centre of a square on the (white-side-down) lesson board. */
+async function tapSquare(page: Page, sq: string) {
+  const board = page.getByRole("application", { name: "Chess board" });
+  const box = (await board.boundingBox())!;
+  const file = sq.charCodeAt(0) - 97;
+  const rank = Number(sq[1]);
+  await page.mouse.click(box.x + ((file + 0.5) * box.width) / 8, box.y + ((8 - rank + 0.5) * box.height) / 8);
+}
+
+async function next(page: Page) {
+  await page.getByRole("button", { name: /^(Continue|Finish)$/ }).click();
+}
+
+test("the Noob Mode tab opens the path", async ({ page }) => {
+  await setup(page);
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  if (await page.getByRole("button", { name: "Open menu" }).isVisible()) {
+    await page.getByRole("button", { name: "Open menu" }).click();
+  }
+  await nav.getByRole("link", { name: "Noob Mode" }).click();
+  await expect(page).toHaveURL(/\/learn$/);
+  await expect(page.getByRole("heading", { name: "Noob Mode" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "The board: start" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Taking turns: locked" })).toBeDisabled();
+});
+
+test("plays level 1 from the starting position and saves it", async ({ page }) => {
+  await setup(page);
+  await page.goto("/learn/board");
+  await expect(page.getByText("This is chess")).toBeVisible();
+  await next(page); // this is chess
+  await next(page); // 64 squares
+
+  // a wrong tap first, then the light corner
+  await tapSquare(page, "a1");
+  await tapSquare(page, "h1");
+  await expect(page.getByText("Light on the right.")).toBeVisible();
+  await next(page);
+  await next(page); // 16 pieces
+
+  for (const s of ["a2", "b2", "c2", "d2", "e2", "f2", "g2", "h2"]) await tapSquare(page, s);
+  await next(page);
+  for (const group of [["a1", "h1"], ["b1", "g1"], ["c1", "f1"], ["d1"], ["e1"]]) {
+    for (const s of group) await tapSquare(page, s);
+    await next(page);
+  }
+
+  await page.getByRole("button", { name: /A knight/ }).click();
+  await next(page);
+  await page.getByRole("button", { name: /The queen/ }).click();
+  await next(page);
+  await next(page); // how you win
+
+  await tapSquare(page, "e2");
+  await tapSquare(page, "e4");
+  await expect(page.getByText("That's your first move.")).toBeVisible();
+  await next(page);
+
+  await expect(page.getByRole("heading", { name: "Level done" })).toBeVisible();
+  await expect(page.getByLabel("2 of 3 stars")).toBeVisible(); // one wrong tap
+  await expect(page.getByText("5-day streak")).toBeVisible();
+  const saved = calls.find((c) => c.fn === "complete_lesson");
+  expect(saved?.body).toEqual({ p_lesson: "board", p_stars: 2 });
+
+  await page.getByRole("link", { name: "Next: Taking turns" }).click();
+  await expect(page).toHaveURL(/\/learn\/turns$/);
+});
+
+test("guests are asked for an account after two levels", async ({ page }) => {
+  await setup(page, { local: ["board", "turns"] });
+  await page.goto("/learn");
+  await expect(page.getByText("2/28")).toBeVisible();
+  await page.getByRole("button", { name: "Pawns: needs an account" }).click();
+  const dialog = page.getByRole("dialog", { name: "Save your progress" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("tab", { name: "Create account" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Not now" }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.goto("/learn/pawn");
+  await expect(page.getByRole("heading", { name: "Save your progress" })).toBeVisible();
+});
+
+test("an account picks up its saved levels and plays on", async ({ page }) => {
+  await setup(page, { account: true, learn: ["board", "turns"] });
+  await page.goto("/learn");
+  await expect(page.getByText("2/28")).toBeVisible();
+  await page.getByRole("button", { name: "Continue: Pawns" }).click();
+  await expect(page).toHaveURL(/\/learn\/pawn$/);
+  await expect(page.getByText("A pawn moves straight forward")).toBeVisible();
+});
+
+test("a locked level can't be opened by its address", async ({ page }) => {
+  await setup(page, { account: true });
+  await page.goto("/learn/castling");
+  await expect(page.getByRole("heading", { name: "Locked" })).toBeVisible();
+});
