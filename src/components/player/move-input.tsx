@@ -6,7 +6,21 @@ import { useState } from "react";
  * coordinates (g1f3). For keyboard and screen-reader players, and anyone who
  * would rather type.
  */
-export function MoveInput({ disabled, onSubmit }: { disabled: boolean; onSubmit: (text: string) => string | null }) {
+export function MoveInput({
+  disabled,
+  onSubmit,
+  id = "move-input",
+  label = "Or type your move",
+  placeholder = "e.g. Nf3 or g1f3",
+  button = "Move",
+}: {
+  disabled: boolean;
+  onSubmit: (text: string) => string | null;
+  id?: string;
+  label?: string;
+  placeholder?: string;
+  button?: string;
+}) {
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   return (
@@ -20,12 +34,12 @@ export function MoveInput({ disabled, onSubmit }: { disabled: boolean; onSubmit:
         if (!err) setValue("");
       }}
     >
-      <label htmlFor="move-input" className="label">
-        Or type your move
+      <label htmlFor={id} className="label">
+        {label}
       </label>
       <div className="flex gap-2">
         <input
-          id="move-input"
+          id={id}
           value={value}
           onChange={(e) => {
             setValue(e.target.value);
@@ -35,17 +49,17 @@ export function MoveInput({ disabled, onSubmit }: { disabled: boolean; onSubmit:
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          placeholder="e.g. Nf3 or g1f3"
+          placeholder={placeholder}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? "move-input-error" : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           className="well h-10 min-w-0 flex-1 border-0 px-3 text-sm font-semibold text-ink placeholder:font-sans placeholder:font-normal placeholder:text-muted focus:outline-none focus-visible:ring-0 focus-visible:[box-shadow:0_0_0_3px_var(--focus)] disabled:opacity-45"
         />
         <button type="submit" disabled={disabled || !value.trim()} className="btn btn-sm btn-dark">
-          Move
+          {button}
         </button>
       </div>
       {error && (
-        <p id="move-input-error" role="alert" className="text-sm font-semibold text-bad">
+        <p id={`${id}-error`} role="alert" className="text-sm font-semibold text-bad">
           {error}
         </p>
       )}
