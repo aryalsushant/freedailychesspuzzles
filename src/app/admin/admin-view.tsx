@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { api, type AdminDay, type AdminOverview } from "@/lib/api";
+import { api, type AdminDay, type AdminLearn, type AdminOverview } from "@/lib/api";
+import { LESSONS } from "@/lib/learn/curriculum";
 import { useAuth } from "@/lib/auth";
 import { formatClock } from "@/lib/date";
 import { SLOTS } from "@/lib/site";
@@ -40,7 +41,63 @@ export function AdminView() {
   if (load.state === "loading") return <p className="mt-6 text-muted">Loading</p>;
   if (load.state === "denied") return <p className="mt-6 text-ink-2">This account isn&apos;t on the owner list.</p>;
   if (load.state === "error") return <p className="mt-6 text-ink-2">Didn&apos;t load: {load.message}</p>;
-  return <Overview data={load.data} />;
+  return (
+    <>
+      <Overview data={load.data} />
+      <LearnFunnel />
+    </>
+  );
+}
+
+/** Noob Mode: players per level, and the account step after level 2. Hidden if the server is older. */
+function LearnFunnel() {
+  const [data, setData] = useState<AdminLearn | null>(null);
+  useEffect(() => {
+    let alive = true;
+    api
+      .adminLearn(90)
+      .then((d) => alive && setData(d))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!data) return null;
+  const first = Math.max(1, data.levels[0]?.players ?? 1);
+  const title = (id: string) => LESSONS.find((l) => l.id === id)?.title ?? id;
+  return (
+    <section className="panel mt-10 px-4 pb-5 pt-10 sm:px-5">
+      <h2 className="plaque">Noob Mode</h2>
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <Box label="Players" v={data.players} />
+        <Box label="Guests at sign-up" v={data.atGate} />
+        <Box label="Accounts past it" v={data.pastGate} />
+        <Box label="Finished all" v={data.finished} />
+      </div>
+      <ol className="mt-5 space-y-1.5">
+        {data.levels.map((r, i) => {
+          const pct = Math.round((r.players / first) * 100);
+          return (
+            <li key={r.lesson} className="flex items-center gap-2.5 text-sm">
+              <span className="font-display tabular w-6 text-right text-ink">{i + 1}</span>
+              <span className="hidden w-36 truncate text-ink-2 sm:block">{title(r.lesson)}</span>
+              <span className="meter h-6 flex-1">
+                <span className="meter-fill" style={{ width: `${Math.max(pct, 2)}%`, ["--fill" as string]: "var(--lvl-2)" }} />
+                <span className="font-display tabular absolute inset-y-0 right-2.5 flex items-center text-sm text-white [text-shadow:0_1.5px_0_rgb(0_0_0/0.4)]">
+                  {r.players} ({pct}%)
+                </span>
+              </span>
+              <span className="tabular w-12 text-right text-xs text-muted">{r.avgStars == null ? "–" : `${r.avgStars}★`}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-3 text-xs text-muted">
+        All time. Bars are players who finished each level, against level 1. {data.recentPlayers} started in the last 90
+        days; {data.guests} are guests.
+      </p>
+    </section>
+  );
 }
 
 function sum(days: AdminDay[], key: keyof AdminDay) {

@@ -1,0 +1,283 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Square } from "chess.js";
+import { Board } from "@/components/board/board";
+import { SoundToggle } from "@/components/player/sound-toggle";
+import type { PieceRole } from "@/lib/chess-utils";
+import { botMove } from "@/lib/learn/bot";
+import { START_FEN, dests, load, play, playUci, squaresOf, type Played } from "@/lib/learn/rules";
+import type { BotStyle, Side } from "@/lib/learn/types";
+import { play as sfx, unlockAudio } from "@/lib/sound";
+import { soundFor } from "./step-views";
+
+/** A free game against the Noob Mode engine. Nothing is saved; it's for practice. */
+
+const LEVELS: { id: BotStyle; label: string; note: string }[] = [
+  { id: "random", label: "Beginner", note: "Moves at random, but takes free pieces." },
+  { id: "easy", label: "Easy", note: "Looks one move ahead. Makes mistakes." },
+  { id: "fair", label: "Harder", note: "Looks ahead more carefully." },
+];
+
+interface Ply {
+  fen: string;
+  san: string;
+  from: Square;
+  to: Square;
+}
+
+type End = { result: "win" | "loss" | "draw"; why: string } | null;
+
+function positionKey(fen: string) {
+  return fen.split(" ").slice(0, 4).join(" ");
+}
+
+function ending(fen: string, history: Ply[], me: Side): End {
+  const c = load(fen);
+  if (c.isCheckmate()) return c.turn() === me ? { result: "loss", why: "Checkmate." } : { result: "win", why: "Checkmate!" };
+  if (c.isStalemate()) return { result: "draw", why: "Stalemate: no legal move, no check." };
+  if (c.isInsufficientMaterial()) return { result: "draw", why: "Not enough pieces left to mate." };
+  if (c.isDrawByFiftyMoves()) return { result: "draw", why: "50 moves without a capture or pawn move." };
+  const key = positionKey(fen);
+  const seen = [START_FEN, ...history.map((h) => h.fen)].filter((f) => positionKey(f) === key).length;
+  if (seen >= 3) return { result: "draw", why: "The same position three times." };
+  return null;
+}
+
+export function FreePlay() {
+  const [level, setLevel] = useState<BotStyle>("random");
+  const [color, setColor] = useState<Side | "random">("w");
+  const [game, setGame] = useState<{ me: Side; level: BotStyle } | null>(null);
+  const [history, setHistory] = useState<Ply[]>([]);
+  const [thinking, setThinking] = useState(false);
+  const [hint, setHint] = useState<[Square, Square] | null>(null);
+  const [resigned, setResigned] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+
+  const fen = history.length ? history[history.length - 1].fen : START_FEN;
+  const me = game?.me ?? "w";
+  const end: End = resigned ? { result: "loss", why: "You resigned." } : game ? ending(fen, history, me) : null;
+  const myTurn = !!game && !end && !thinking && load(fen).turn() === me;
+
+  const reply = (afterFen: string, hist: Ply[], lvl: BotStyle) => {
+    if (ending(afterFen, hist, me)) return;
+    setThinking(true);
+    timer.current = setTimeout(() => {
+      const uci = botMove(afterFen, lvl);
+      if (uci) {
+        const q = playUci(afterFen, uci)!;
+        sfx(soundFor(q));
+        setHistory([...hist, toPly(q)]);
+      }
+      setThinking(false);
+    }, 380);
+  };
+
+  const stopTimer = () => {
+    if (timer.current) clearTimeout(timer.current);
+    setThinking(false);
+  };
+
+  const start = () => {
+    stopTimer();
+    unlockAudio();
+    const side: Side = color === "random" ? (Math.random() < 0.5 ? "w" : "b") : color;
+    setGame({ me: side, level });
+    setHistory([]);
+    setHint(null);
+    setResigned(false);
+    if (side === "b") reply(START_FEN, [], level);
+  };
+
+  const onMove = (from: Square, to: Square, promotion?: PieceRole) => {
+    if (!myTurn || !game) return;
+    const p = play(fen, from, to, promotion);
+    if (!p) return;
+    sfx(soundFor(p));
+    setHint(null);
+    const next = [...history, toPly(p)];
+    setHistory(next);
+    const e = ending(p.fen, next, me);
+    if (e) {
+      sfx(e.result === "win" ? "solved" : "wrong");
+      return;
+    }
+    reply(p.fen, next, game.level);
+  };
+
+  const takeBack = () => {
+    if (thinking || !history.length) return;
+    // drop plies until it's my move again, removing at least one of mine
+    const turnAt = (n: number) => (n === 0 ? "w" : load(history[n - 1].fen).turn());
+    let n = history.length - 1;
+    while (n > 0 && turnAt(n) !== me) n--;
+    if (me === "b" && n < 1) n = 1; // keep the computer's first move
+    setHistory(history.slice(0, n));
+    setHint(null);
+    setResigned(false);
+  };
+
+  const showHint = () => {
+    if (!myTurn) return;
+    const uci = botMove(fen, "fair");
+    if (uci) setHint([uci.slice(0, 2) as Square, uci.slice(2, 4) as Square]);
+  };
+
+  const last = history.length ? history[history.length - 1] : null;
+  const check = useMemo(() => {
+    const c = load(fen);
+    return c.inCheck() ? (squaresOf(fen, c.turn(), "k")[0] ?? null) : null;
+  }, [fen]);
+
+  if (!game) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-10">
+        <section className="panel px-5 pb-6 pt-11 sm:px-7">
+          <h1 className="plaque plaque-go">Play the computer</h1>
+          <p className="text-center text-ink-2">A practice game. Nothing is saved, take back as often as you like.</p>
+          <p className="label mt-5">Level</p>
+          <div className="mt-2 grid gap-2">
+            {LEVELS.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                aria-pressed={level === l.id}
+                onClick={() => setLevel(l.id)}
+                className={`btn w-full justify-between !normal-case !tracking-normal ${level === l.id ? "btn-dark" : ""}`}
+              >
+                <span className="font-display uppercase tracking-wide">{l.label}</span>
+                <span className="truncate text-xs opacity-80">{l.note}</span>
+              </button>
+            ))}
+          </div>
+          <p className="label mt-5">You play</p>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {(
+              [
+                ["w", "White"],
+                ["b", "Black"],
+                ["random", "Random"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={color === id}
+                onClick={() => setColor(id)}
+                className={`btn btn-sm w-full ${color === id ? "btn-dark" : ""}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={start} className="btn btn-go mt-6 h-14 w-full text-xl">
+            Start
+          </button>
+          <Link href="/learn" className="btn btn-sm mt-3 w-full">
+            Back to the levels
+          </Link>
+        </section>
+      </div>
+    );
+  }
+
+  const status = end
+    ? end.why
+    : thinking
+      ? "Computer is thinking…"
+      : check && load(fen).turn() === me
+        ? "You're in check!"
+        : "Your move";
+
+  const pairs: [Ply | undefined, Ply | undefined][] = [];
+  // the list starts with White's move; if I'm Black, the computer's first move is ply 0
+  for (let i = 0; i < history.length; i += 2) pairs.push([history[i], history[i + 1]]);
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-6">
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            stopTimer();
+            setGame(null);
+          }}
+          className="btn btn-sm"
+        >
+          New game
+        </button>
+        <span className="chip h-8 text-sm">
+          {LEVELS.find((l) => l.id === game.level)?.label} · you are {me === "w" ? "White" : "Black"}
+        </span>
+        <span className="ml-auto">
+          <SoundToggle />
+        </span>
+      </div>
+      <div className="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:gap-8">
+        <div className="mx-auto w-full max-w-[min(100%,34rem,calc(100dvh-12rem))] min-w-[17rem]">
+          <Board
+            fen={fen}
+            orientation={me === "w" ? "white" : "black"}
+            movable={myTurn ? me : null}
+            dests={myTurn ? dests(fen) : new Map()}
+            onMove={onMove}
+            lastMove={last ? [last.from, last.to] : null}
+            check={check}
+            hintArrow={hint}
+          />
+        </div>
+        <div className="card px-5 py-5">
+          <p
+            className="font-display text-2xl text-ink"
+            role="status"
+            style={{ color: end ? (end.result === "win" ? "var(--good)" : end.result === "loss" ? "var(--bad)" : undefined) : undefined }}
+          >
+            {end ? (end.result === "win" ? "You won! " : end.result === "loss" ? "You lost. " : "Draw. ") : ""}
+            {status}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button type="button" onClick={takeBack} disabled={thinking || history.length < (me === "b" ? 2 : 1)} className="btn btn-sm">
+              Take back
+            </button>
+            <button type="button" onClick={showHint} disabled={!myTurn} className="btn btn-sm">
+              Hint
+            </button>
+            {!end && (
+              <button type="button" onClick={() => setResigned(true)} disabled={!history.length} className="btn btn-sm btn-danger">
+                Resign
+              </button>
+            )}
+            {end && (
+              <button type="button" onClick={start} className="btn btn-sm btn-go">
+                Play again
+              </button>
+            )}
+          </div>
+          <div className="well mt-5 max-h-72 overflow-y-auto px-3 py-2">
+            {pairs.length === 0 ? (
+              <p className="py-1 text-sm text-muted">Moves show up here.</p>
+            ) : (
+              <ol className="tabular grid grid-cols-[2.5rem_1fr_1fr] gap-x-2 gap-y-1 font-mono text-sm">
+                {pairs.map(([w, b], i) => (
+                  <li key={i} className="contents">
+                    <span className="text-muted">{i + 1}.</span>
+                    <span className="text-ink">{w?.san}</span>
+                    <span className="text-ink">{b?.san ?? ""}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+          <p className="mt-4 text-sm text-muted">
+            Forgot a rule? <Link href="/learn" className="link">The levels</Link> are always there to replay.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function toPly(p: Played): Ply {
+  return { fen: p.fen, san: p.move.san, from: p.move.from, to: p.move.to };
+}

@@ -64,9 +64,14 @@ export function LearnPath() {
           ) : null}
         </div>
         <p className="mt-3 text-xs text-muted">Each new level counts for your daily streak.</p>
-        <Link href="/learn/cheat-sheet" className="btn btn-sm mt-4">
-          Cheat sheet
-        </Link>
+        <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+          <Link href="/learn/play" className="btn btn-sm">
+            Play the computer
+          </Link>
+          <Link href="/learn/cheat-sheet" className="btn btn-sm">
+            Cheat sheet
+          </Link>
+        </div>
       </section>
 
       {UNITS.map((unit, ui) => (
@@ -113,9 +118,14 @@ export function LearnPath() {
         <section className="panel mt-14 px-5 pb-6 pt-11 text-center">
           <h2 className="plaque plaque-go">Course done</h2>
           <p className="text-ink-2">You can play a whole game now. Keep sharp with six new puzzles every day.</p>
-          <Link href="/" className="btn btn-go mt-5">
-            Today&apos;s puzzles
-          </Link>
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <Link href="/" className="btn btn-go">
+              Today&apos;s puzzles
+            </Link>
+            <Link href="/learn/play" className="btn">
+              Play the computer
+            </Link>
+          </div>
         </section>
       )}
 
