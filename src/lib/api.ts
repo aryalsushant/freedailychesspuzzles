@@ -96,7 +96,26 @@ export const api = {
   myFollowing: () => rpc<{ username: string; country: string | null }[]>("my_following"),
   streakLeaderboard: (limit = 100) => rpc<StreakRow[]>("get_streak_leaderboard", { p_limit: limit }),
   dayStats: (day?: string) => rpc<DayStats>("get_day_stats", day ? { p_day: day } : {}),
+  // Noob Mode
+  myLearnProgress: async () => {
+    const { data } = await supabaseBrowser().auth.getSession();
+    if (!data.session) return [];
+    return rpc<LearnRow[]>("my_learn_progress");
+  },
+  /** Saves a finished level. A new level credits today's streak. Guests: the first two only. */
+  completeLesson: async (lesson: string, stars: number) => {
+    await ensureSession();
+    return rpc<{ new: boolean; streak: number; lastPlayedDay: string | null }>("complete_lesson", {
+      p_lesson: lesson,
+      p_stars: stars,
+    });
+  },
+  /** Merges levels done on this device into a signed-in account. Never touches the streak. */
+  importLearnProgress: (items: { lesson: string; stars: number }[]) =>
+    rpc<number>("import_learn_progress", { p_items: items }),
 };
+
+export type LearnRow = { lesson: string; stars: number; firstDoneAt: string; lastDoneAt: string };
 
 export type AdminDay = {
   day: string;
