@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/puzzles", label: "Archive" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/how-to-play", label: "How to play" },
+  { href: "/learn", label: "Noob Mode" },
 ];
 
 function isActive(path: string, href: string) {
