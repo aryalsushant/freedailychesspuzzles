@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { START_FEN, dests, material, movesFrom, play, playUci, squaresOf, withTurn } from "@/lib/learn/rules";
 import { botMove } from "@/lib/learn/bot";
-import { checkMove, checkersOf, playOutcome, starsMove, starsStart } from "@/lib/learn/steps";
+import { checkMove, checkersOf, playOutcome, starsHint, starsMove, starsStart } from "@/lib/learn/steps";
 
 /** A fixed random source so the bot is repeatable. */
 function seeded(seed = 1) {
@@ -120,5 +120,36 @@ describe("lesson games", () => {
   it("random bot always has a legal move from the start", () => {
     const m = botMove(withTurn(START_FEN, "b"), "random", { rand: seeded(3) });
     expect(m && playUci(withTurn(START_FEN, "b"), m)).toBeTruthy();
+  });
+});
+
+describe("starsHint", () => {
+  const step = (fen: string, stars: string[]) =>
+    ({ kind: "stars", text: "", fen, stars }) as unknown as import("@/lib/learn/types").StarsStep;
+
+  it("points straight at a star one move away", () => {
+    const s = starsStart(step("8/8/8/8/8/8/8/R7 w - - 0 1", ["a8"]));
+    expect(starsHint(s, false, 3)).toEqual(["a1", "a8"]);
+  });
+
+  it("starts a shortest path when stars need several moves", () => {
+    const s = starsStart(step("8/8/8/8/8/8/8/R7 w - - 0 1", ["a8", "h8"]));
+    const first = starsHint(s, false, 2)!;
+    // a1-a8 then a8-h8 is the only two-move route
+    expect(first).toEqual(["a1", "a8"]);
+    const after = starsMove(s, first[0], first[1], false)!;
+    expect(starsHint(after, false, 1)).toEqual(["a8", "h8"]);
+  });
+
+  it("gives up when the budget is too small", () => {
+    const s = starsStart(step("8/8/8/8/8/8/8/N7 w - - 0 1", ["h8"]));
+    expect(starsHint(s, false, 1)).toBeNull();
+    expect(starsHint(s, false, 6)).not.toBeNull();
+  });
+
+  it("works for capture steps", () => {
+    const fen = "8/8/8/8/8/8/1p6/B7 w - - 0 1";
+    const s = starsStart({ kind: "stars", text: "", fen, capture: true } as unknown as import("@/lib/learn/types").StarsStep);
+    expect(starsHint(s, true, 2)).toEqual(["a1", "b2"]);
   });
 });
