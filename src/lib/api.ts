@@ -91,6 +91,8 @@ export const api = {
     }),
   /** Owner-only numbers; throws with code 42501 for everyone else. */
   adminOverview: (days = 60) => rpc<AdminOverview>("admin_overview", { p_days: days }),
+  /** Owner-only Noob Mode numbers. */
+  adminLearn: (days = 90) => rpc<AdminLearn>("admin_learn", { p_days: days }),
   follow: (username: string) => rpc<null>("follow", { p_username: username }),
   unfollow: (username: string) => rpc<null>("unfollow", { p_username: username }),
   myFollowing: () => rpc<{ username: string; country: string | null }[]>("my_following"),
@@ -147,4 +149,15 @@ export type AdminOverview = {
   weekly: { week: string; started: number; finished: number; players: number }[];
   /** Per puzzle (0-5) over the same window. Missing from older servers. */
   puzzles?: { idx: number; opened: number; solved: number; revealed: number; hinted: number; missed: number; median_ms: number | null }[];
+};
+
+export type AdminLearn = {
+  players: number;
+  guests: number;
+  accounts: number;
+  recentPlayers: number;
+  atGate: number;
+  pastGate: number;
+  finished: number;
+  levels: { lesson: string; players: number; guests: number; avgStars: number | null; recent: number }[];
 };
