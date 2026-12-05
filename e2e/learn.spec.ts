@@ -150,3 +150,13 @@ test("plays the computer, takes a move back and starts over", async ({ page }) =
   await page.getByRole("button", { name: "New game" }).click();
   await expect(page.getByRole("heading", { name: "Play the computer" })).toBeVisible();
 });
+
+test("cheat sheet lists every piece and rule", async ({ page }) => {
+  await setup(page);
+  await page.goto("/learn");
+  await page.getByRole("link", { name: "Cheat sheet" }).click();
+  await expect(page.getByRole("heading", { name: "Chess cheat sheet" })).toBeVisible();
+  for (const name of ["Pawn", "Knight", "Bishop", "Rook", "Queen", "King", "Castling", "En passant", "Stalemate"])
+    await expect(page.getByRole("heading", { name: new RegExp(`^${name}`) }).first()).toBeVisible();
+  await expect(page.getByRole("img", { name: "Knight moves" })).toBeVisible();
+});
