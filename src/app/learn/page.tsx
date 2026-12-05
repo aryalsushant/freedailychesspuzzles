@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { JsonLd, breadcrumbJsonLd, courseJsonLd } from "@/components/json-ld";
 import { LearnPath } from "@/components/learn/learn-path";
+import { LESSONS } from "@/lib/learn/curriculum";
 
 export const metadata: Metadata = {
   title: "Learn Chess From Zero: Noob Mode",
@@ -9,5 +11,23 @@ export const metadata: Metadata = {
 };
 
 export default function LearnPage() {
-  return <LearnPath />;
+  return (
+    <>
+      <JsonLd
+        data={[
+          courseJsonLd({
+            name: "Noob Mode: learn chess from zero",
+            description: metadata.description as string,
+            path: "/learn",
+            lessons: LESSONS.map((l) => ({ name: l.title, description: l.blurb })),
+          }),
+          breadcrumbJsonLd([
+            { name: "Home", href: "/" },
+            { name: "Noob Mode", href: "/learn" },
+          ]),
+        ]}
+      />
+      <LearnPath />
+    </>
+  );
 }
