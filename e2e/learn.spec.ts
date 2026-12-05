@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mockSupabase, type MockOptions } from "./mock-supabase";
+import { LESSONS } from "../src/lib/learn/curriculum";
 
 // Noob Mode: the path, a full level played by clicking the board, saving the
 // level (and the streak credit) through complete_lesson, and the sign-up step
@@ -199,4 +200,39 @@ test("level 1 can be played with the keyboard alone", async ({ page }) => {
   await next(page);
   await expect(page.getByRole("heading", { name: "Level done" })).toBeVisible();
   await expect(page.getByLabel("3 of 3 stars")).toBeVisible(); // a typo isn't a mistake
+});
+
+test("a stuck star step starts over, then shows the way", async ({ page }) => {
+  await setup(page, { account: true, learn: ["board", "turns"] });
+  await page.goto("/learn/pawn");
+  await next(page); // how pawns move
+  await tapSquare(page, "e2");
+  await tapSquare(page, "e4");
+  await next(page);
+  await next(page); // blocked pawns
+  await tapSquare(page, "d2");
+  await tapSquare(page, "d4");
+  await next(page);
+  await next(page); // taking
+  await tapSquare(page, "e4");
+  await tapSquare(page, "d5");
+  await next(page);
+  const tap = LESSONS.find((l) => l.id === "pawn")!.steps[6];
+  if (tap.kind !== "tap") throw new Error("expected the tap step");
+  for (const sq of tap.answer) await tapSquare(page, sq);
+  await next(page);
+
+  // d2-d3 leaves the pawn with no move at all: the step starts over
+  await expect(page.getByText("Take all three black pawns")).toBeVisible();
+  await tapSquare(page, "d2");
+  await tapSquare(page, "d3");
+  await expect(page.getByText("You can't get them all from here.")).toBeVisible();
+  await tapSquare(page, "d2");
+  await tapSquare(page, "d3");
+  await expect(page.getByText("The arrow shows a shortest way.")).toBeVisible();
+  for (const [f, t] of [["d2", "e3"], ["e3", "d4"], ["d4", "c5"]]) {
+    await tapSquare(page, f);
+    await tapSquare(page, t);
+  }
+  await expect(page.getByRole("button", { name: /^(Continue|Finish)$/ })).toBeVisible();
 });
