@@ -1,0 +1,182 @@
+import type { Unit } from "../types";
+import { START_FEN, rank, sq } from "./helpers";
+
+const EMPTY = "8/8/8/8/8/8/8/8 w - - 0 1";
+const AFTER_E4 = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+
+export const unit1: Unit = {
+  id: "start",
+  title: "The game begins",
+  blurb: "The board, the pieces, who moves first",
+  color: "var(--lvl-1)",
+  lessons: [
+    {
+      id: "board",
+      title: "The board",
+      blurb: "Two armies, ready to play",
+      icon: "board",
+      steps: [
+        {
+          kind: "info",
+          title: "This is chess",
+          text: "Here's a game, set up and ready to start. There are two armies, White and Black. You play White, at the bottom.",
+          fen: START_FEN,
+        },
+        {
+          kind: "info",
+          text: "The board is 8 squares by 8, so 64 in all. The squares go light, dark, light, dark.",
+          fen: EMPTY,
+        },
+        {
+          kind: "tap",
+          text: "The bottom-right corner is always a light square. Tap it.",
+          fen: EMPTY,
+          answer: sq("h1"),
+          done: "Light on the right. If that corner is dark, the board is turned the wrong way.",
+        },
+        {
+          kind: "info",
+          text: "Each side has 16 pieces: a row of 8 pawns in front, and 8 bigger pieces behind them.",
+          fen: START_FEN,
+          highlights: [...rank(1), ...rank(2)],
+        },
+        {
+          kind: "tap",
+          text: "Pawns are the small round ones. Tap all 8 white pawns.",
+          fen: START_FEN,
+          answer: rank(2),
+        },
+        {
+          kind: "tap",
+          text: "Rooks look like towers. They start in the corners. Tap both white rooks.",
+          fen: START_FEN,
+          answer: sq("a1", "h1"),
+        },
+        {
+          kind: "tap",
+          text: "Knights look like horses. They start next to the rooks. Tap both white knights.",
+          fen: START_FEN,
+          answer: sq("b1", "g1"),
+        },
+        {
+          kind: "tap",
+          text: "Bishops have a pointed hat. They start next to the knights. Tap both white bishops.",
+          fen: START_FEN,
+          answer: sq("c1", "f1"),
+        },
+        {
+          kind: "tap",
+          text: "The queen wears a crown with points. The white queen starts on the light square in the middle. Tap her.",
+          fen: START_FEN,
+          answer: sq("d1"),
+          done: "Queen on her own colour: white queen on light, black queen on dark.",
+        },
+        {
+          kind: "tap",
+          text: "The king is the tallest piece, with a cross on top. He stands next to the queen. Tap the white king.",
+          fen: START_FEN,
+          answer: sq("e1"),
+        },
+        {
+          kind: "choice",
+          text: "Black's army is the mirror of White's. What is the marked black piece?",
+          fen: START_FEN,
+          highlights: sq("g8"),
+          options: ["A knight", "A bishop", "A rook"],
+          answer: 0,
+          explain: "Knights stand next to the rooks, on both sides.",
+        },
+        {
+          kind: "choice",
+          text: "And this one?",
+          fen: START_FEN,
+          highlights: sq("d8"),
+          options: ["The king", "The queen", "A bishop"],
+          answer: 1,
+          explain: "The black queen starts on a dark square: her own colour.",
+        },
+        {
+          kind: "info",
+          title: "How you win",
+          text: "You win by trapping the other king so he can't get away. That's called checkmate. Everything you learn here leads to it.",
+          fen: START_FEN,
+          highlights: sq("e8"),
+        },
+        {
+          kind: "move",
+          text: "White always moves first. Pawns step forward. Move the marked pawn up one or two squares: tap it, then tap a dot.",
+          fen: START_FEN,
+          highlights: sq("e2"),
+          goal: { type: "to", squares: sq("e3", "e4"), piece: "p" },
+          wrong: "Move the marked pawn, the one in front of your king.",
+          done: "That's your first move. Now it's Black's turn.",
+        },
+      ],
+    },
+    {
+      id: "turns",
+      title: "Taking turns",
+      blurb: "One move each, White first",
+      icon: "flag",
+      steps: [
+        {
+          kind: "info",
+          text: "After White moves, Black moves. Then White again. One move each, the whole game.",
+          fen: AFTER_E4,
+          arrows: [["e2", "e4"]],
+        },
+        {
+          kind: "choice",
+          text: "Can you skip a turn if you don't like any move?",
+          fen: AFTER_E4,
+          options: ["Yes", "No, you have to move"],
+          answer: 1,
+          explain: "On your turn you always make a move.",
+        },
+        {
+          kind: "info",
+          text: "At the start most pieces are boxed in. Only the pawns and the knights can move. Knights can jump over the pawns.",
+          fen: START_FEN,
+          highlights: [...rank(2), "b1", "g1"],
+        },
+        {
+          kind: "tap",
+          text: "Tap every white piece that could move right now.",
+          fen: START_FEN,
+          answer: [...rank(2), "b1", "g1"],
+          done: "Ten pieces can move on the first turn: 8 pawns and 2 knights.",
+        },
+        {
+          kind: "move",
+          text: "Jump a knight out. Tap it to see where it can go.",
+          fen: START_FEN,
+          highlights: sq("b1", "g1"),
+          goal: { type: "to", squares: sq("a3", "c3", "f3", "h3"), piece: "n" },
+          wrong: "Move one of the knights, the horses next to the corners.",
+        },
+        {
+          kind: "play",
+          text: "Your turn to play. Make 4 moves with pawns or knights. Black answers each one.",
+          fen: START_FEN,
+          goal: "develop",
+          moves: 4,
+          bot: "random",
+          done: "You played 4 moves and took turns the whole way. That's a game in motion.",
+        },
+        {
+          kind: "choice",
+          text: "Who makes the first move in every game?",
+          fen: START_FEN,
+          options: ["White", "Black", "Whoever wants to"],
+          answer: 0,
+        },
+        {
+          kind: "info",
+          title: "Level done",
+          text: "You know the board, the pieces, and how a game starts. Next: what each piece can do.",
+          fen: AFTER_E4,
+        },
+      ],
+    },
+  ],
+};
