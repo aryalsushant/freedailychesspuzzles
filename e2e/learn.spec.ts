@@ -130,3 +130,23 @@ test("a locked level can't be opened by its address", async ({ page }) => {
   await page.goto("/learn/castling");
   await expect(page.getByRole("heading", { name: "Locked" })).toBeVisible();
 });
+
+test("plays the computer, takes a move back and starts over", async ({ page }) => {
+  await setup(page);
+  await page.goto("/learn");
+  await page.getByRole("link", { name: "Play the computer" }).first().click();
+  await expect(page).toHaveURL(/\/learn\/play$/);
+  await page.getByRole("button", { name: /^Beginner/ }).click();
+  await page.getByRole("button", { name: "White", exact: true }).click();
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByRole("status")).toContainText("Your move");
+  await tapSquare(page, "e2");
+  await tapSquare(page, "e4");
+  await expect(page.getByText("e4", { exact: true })).toBeVisible();
+  // the computer answers, then it's our move again
+  await expect(page.getByRole("status")).toContainText("Your move");
+  await page.getByRole("button", { name: "Take back" }).click();
+  await expect(page.getByText("Moves show up here.")).toBeVisible();
+  await page.getByRole("button", { name: "New game" }).click();
+  await expect(page.getByRole("heading", { name: "Play the computer" })).toBeVisible();
+});
