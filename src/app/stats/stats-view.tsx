@@ -7,6 +7,7 @@ import { addDays, formatClock, formatShortDate, todayUTC } from "@/lib/date";
 import { penaltyMs, penaltyParts, describePenalties, explainPenalties } from "@/lib/scoring";
 import { PUZZLES_PER_DAY, SITE, SLOTS } from "@/lib/site";
 import { FlameIcon } from "@/components/social/streak-flame";
+import { LESSONS, nextLesson } from "@/lib/learn/curriculum";
 import type { PeriodRow, Profile } from "@/lib/types";
 
 type HistoryRow = Awaited<ReturnType<typeof api.myHistory>>[number];
@@ -56,6 +57,7 @@ export function StatsView() {
       <Overview profile={profile} history={history ?? []} />
       <Rankings ranked={!isAnonymous && Boolean(profile.username)} />
       <Freezes held={profile.freezes} streak={profile.streak} />
+      <NoobModeCard userId={user.id} />
       {error ? (
         <p role="alert" className="text-sm text-bad">
           Couldn&apos;t load your history. Refresh to try again.
@@ -418,6 +420,58 @@ function Pips({ solved }: { solved: number }) {
 }
 
 /* -------------------------------------------------------------------------- */
+
+/** Noob Mode progress, for players who have started it. Hidden otherwise. */
+function NoobModeCard({ userId }: { userId: string }) {
+  const [rows, setRows] = useState<Awaited<ReturnType<typeof api.myLearnProgress>> | null>(null);
+  useEffect(() => {
+    let alive = true;
+    api
+      .myLearnProgress()
+      .then((r) => alive && setRows(r))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
+  if (!rows?.length) return null;
+  const done = new Set(rows.map((r) => r.lesson));
+  const stars = rows.reduce((n, r) => n + r.stars, 0);
+  const next = nextLesson(done);
+  return (
+    <section className="panel px-4 pb-5 pt-10 sm:px-5">
+      <h2 className="plaque">Noob Mode</h2>
+      <div className="grid grid-cols-2 gap-2.5 text-center">
+        <div className="well py-2.5">
+          <div className="label">Levels</div>
+          <div className="font-display tabular text-2xl text-ink">
+            {done.size}/{LESSONS.length}
+          </div>
+        </div>
+        <div className="well py-2.5">
+          <div className="label">Stars</div>
+          <div className="font-display tabular text-2xl text-ink">
+            {stars}/{LESSONS.length * 3}
+          </div>
+        </div>
+      </div>
+      <div className="meter mt-4" role="progressbar" aria-label="Noob Mode levels done" aria-valuemin={0} aria-valuemax={LESSONS.length} aria-valuenow={done.size}>
+        <div className="meter-fill" style={{ width: `${(done.size / LESSONS.length) * 100}%` }} />
+      </div>
+      <div className="mt-4 flex justify-center">
+        {next ? (
+          <Link href={`/learn/${next.id}`} className="btn btn-sm btn-go">
+            Next level: {next.title}
+          </Link>
+        ) : (
+          <Link href="/learn/play" className="btn btn-sm btn-go">
+            Play the computer
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}
 
 function NoGamesYet() {
   return (
