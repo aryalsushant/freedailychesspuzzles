@@ -19,6 +19,14 @@ test("owner sees players by period", async ({ page }) => {
   await expect(page.getByText("49 (50%)")).toBeVisible();
 });
 
+test("owner sees how far players get in Noob Mode", async ({ page }) => {
+  await mockSupabase(page, unmocked, { account: true, admin: true });
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { name: "Noob Mode" })).toBeVisible();
+  await expect(page.getByText("Guests at sign-up")).toBeVisible();
+  await expect(page.getByText("16 (40%)")).toBeVisible(); // level 3, after the account step
+});
+
 test("other accounts are turned away", async ({ page }) => {
   await mockSupabase(page, unmocked, { account: true });
   await page.goto("/admin");

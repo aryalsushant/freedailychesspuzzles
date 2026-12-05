@@ -113,6 +113,13 @@ export async function mockSupabase(page: Page, unmocked: string[], opts: MockOpt
           { username: "me_test", country: null, streak: 4, is_me: true, following: false, ...me },
         ]);
       }
+      case "admin_learn":
+        if (!opts.admin)
+          return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ code: "42501", message: "not allowed" }) });
+        return json(route, {
+          players: 40, guests: 25, accounts: 15, recentPlayers: 40, atGate: 9, pastGate: 12, finished: 2,
+          levels: ["board", "turns", "pawn"].map((lesson, i) => ({ lesson, players: 40 - i * 12, guests: 20 - i * 9, avgStars: 2.5, recent: 40 - i * 12 })),
+        });
       case "admin_overview": {
         if (!opts.admin)
           return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ code: "42501", message: "not allowed" }) });
