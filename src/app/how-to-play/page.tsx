@@ -19,6 +19,7 @@ const TOC = [
   { id: "leaderboard", label: "Leaderboards" },
   { id: "streaks", label: "Streaks" },
   { id: "archive", label: "Past sets" },
+  { id: "noob-mode", label: "New to chess" },
 ];
 
 const s = (ms: number) => `${ms / 1000} seconds`;
@@ -140,6 +141,9 @@ export default function HowToPlayPage() {
         finished.
       </p>
       <p>
+        Finishing a new level in <Link href="/learn">Noob Mode</Link> also counts for the day.
+      </p>
+      <p>
         Every 5 days of streak earns a <strong>freeze</strong>, and you can hold 2. Miss a day and the next set you
         finish uses one, so the streak carries on. With no freeze left it goes back to 1. Days are UTC days. Your streak
         and history are on the <Link href="/stats">stats page</Link>.
@@ -150,6 +154,13 @@ export default function HowToPlayPage() {
         Every old set is in the <Link href="/puzzles">archive</Link>. They play the same way but don&rsquo;t count for
         streaks or leaderboards. Each day&rsquo;s page has the six puzzles with ratings, themes, solutions and a link to
         the game they came from. Puzzles are also sorted <Link href="/themes">by theme</Link>.
+      </p>
+
+      <h2 id="noob-mode">New to chess</h2>
+      <p>
+        If you don&rsquo;t know how the pieces move yet, start with <Link href="/learn">Noob Mode</Link>: 28 short
+        levels, from the starting position to a full game against the computer. Each level is a few minutes of tapping
+        squares and playing moves. The first two need no account; a free account keeps the rest.
       </p>
     </ContentPage>
   );

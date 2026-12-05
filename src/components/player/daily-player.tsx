@@ -612,9 +612,14 @@ function Splash({ number, day, loading, onPlay }: { number: number; day: string;
           </svg>
           {loading ? "Loading" : "Play"}
         </button>
-        <Link href="/how-to-play" className="btn btn-sm mt-4 w-full">
-          How to play
-        </Link>
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <Link href="/how-to-play" className="btn btn-sm w-full px-2">
+            How to play
+          </Link>
+          <Link href="/learn" className="btn btn-sm w-full px-2">
+            New to chess?
+          </Link>
+        </div>
       </div>
     </section>
   );
