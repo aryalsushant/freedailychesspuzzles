@@ -6,6 +6,7 @@ import { starsFor, useLearnProgress, type CompleteResult } from "@/lib/learn/pro
 import type { Step } from "@/lib/learn/types";
 import { play as sfx, unlockAudio } from "@/lib/sound";
 import { useAuth } from "@/lib/auth";
+import { shareText } from "@/lib/learn/share";
 import { SoundToggle } from "@/components/player/sound-toggle";
 import { FlameIcon } from "@/components/social/streak-flame";
 import { AuthBox } from "@/app/account/account-view";
@@ -311,6 +312,7 @@ function Complete({
             <Link href="/learn" className="btn">
               All levels
             </Link>
+            <ShareLevel text={shareText(index, lesson.title, result.stars, lesson.id)} />
           </div>
         )}
       </section>
@@ -349,6 +351,32 @@ function NeedAccount({ done }: { done: number }) {
         </Link>
       </section>
     </div>
+  );
+}
+
+function ShareLevel({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    try {
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+        await navigator.share({ text });
+        return;
+      }
+    } catch {
+      // fall through to copy
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // clipboard blocked: nothing to do
+    }
+  };
+  return (
+    <button type="button" onClick={share} className="btn">
+      {copied ? "Copied" : "Share"}
+    </button>
   );
 }
 
