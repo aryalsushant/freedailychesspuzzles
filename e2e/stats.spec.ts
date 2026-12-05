@@ -32,3 +32,17 @@ test("a visitor with no games is pointed to Noob Mode", async ({ browser }) => {
   expect(none).toEqual([]);
   await page.close();
 });
+
+test("shows Noob Mode progress for players who started it", async ({ browser }) => {
+  const page = await browser.newPage();
+  const none: string[] = [];
+  await mockSupabase(page, none, { account: true, learn: ["board", "turns", "pawn"] });
+  await page.goto("/stats");
+  const card = page.locator("section", { has: page.getByRole("heading", { name: "Noob Mode" }) });
+  await expect(card.getByText("3/28")).toBeVisible();
+  await expect(card.getByText("9/84")).toBeVisible();
+  await card.getByRole("link", { name: "Next level: Knights" }).click();
+  await expect(page).toHaveURL(/\/learn\/knight$/);
+  expect(none).toEqual([]);
+  await page.close();
+});
