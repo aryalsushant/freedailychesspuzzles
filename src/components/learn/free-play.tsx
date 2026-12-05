@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Square } from "chess.js";
 import { Board } from "@/components/board/board";
 import { SoundToggle } from "@/components/player/sound-toggle";
@@ -30,6 +30,40 @@ interface Ply {
 
 type End = { result: "win" | "loss" | "draw"; why: string } | null;
 
+/** The game in progress, kept on this device so a reload doesn't lose it. */
+const SAVE_KEY = "fdcp:practice:v1";
+interface Saved {
+  me: Side;
+  level: BotStyle;
+  history: Ply[];
+}
+const noop = () => () => {};
+const readRaw = () => {
+  try {
+    return localStorage.getItem(SAVE_KEY);
+  } catch {
+    return null;
+  }
+};
+function parseSaved(raw: string | null): Saved | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as Saved;
+    if ((v.me !== "w" && v.me !== "b") || !LEVELS.some((l) => l.id === v.level) || !Array.isArray(v.history)) return null;
+    return v;
+  } catch {
+    return null;
+  }
+}
+function writeSaved(v: Saved | null) {
+  try {
+    if (v) localStorage.setItem(SAVE_KEY, JSON.stringify(v));
+    else localStorage.removeItem(SAVE_KEY);
+  } catch {
+    // private mode: the game just isn't kept
+  }
+}
+
 function positionKey(fen: string) {
   return fen.split(" ").slice(0, 4).join(" ");
 }
@@ -56,11 +90,20 @@ export function FreePlay() {
   const [resigned, setResigned] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+  const savedRaw = useSyncExternalStore(noop, readRaw, () => null);
+  const saved = useMemo(() => parseSaved(savedRaw), [savedRaw]);
 
   const fen = history.length ? history[history.length - 1].fen : START_FEN;
   const me = game?.me ?? "w";
   const end: End = resigned ? { result: "loss", why: "You resigned." } : game ? ending(fen, history, me) : null;
   const myTurn = !!game && !end && !thinking && load(fen).turn() === me;
+
+  // keep the game while it's on; forget it once it's over
+  const over = !!end;
+  useEffect(() => {
+    if (!game) return;
+    writeSaved(over ? null : { me: game.me, level: game.level, history });
+  }, [game, history, over]);
 
   const reply = (afterFen: string, hist: Ply[], lvl: BotStyle) => {
     if (ending(afterFen, hist, me)) return;
@@ -90,6 +133,18 @@ export function FreePlay() {
     setHint(null);
     setResigned(false);
     if (side === "b") reply(START_FEN, [], level);
+  };
+
+  const resume = () => {
+    if (!saved) return;
+    stopTimer();
+    unlockAudio();
+    setGame({ me: saved.me, level: saved.level });
+    setHistory(saved.history);
+    setHint(null);
+    setResigned(false);
+    const last = saved.history.length ? saved.history[saved.history.length - 1].fen : START_FEN;
+    if (load(last).turn() !== saved.me) reply(last, saved.history, saved.level);
   };
 
   const onMove = (from: Square, to: Square, promotion?: PieceRole) => {
@@ -173,8 +228,13 @@ export function FreePlay() {
               </button>
             ))}
           </div>
-          <button type="button" onClick={start} className="btn btn-go mt-6 h-14 w-full text-xl">
-            Start
+          {saved && saved.history.length > 0 && (
+            <button type="button" onClick={resume} className="btn btn-primary mt-6 w-full">
+              Carry on your game ({Math.ceil(saved.history.length / 2)} {saved.history.length > 2 ? "moves" : "move"} in)
+            </button>
+          )}
+          <button type="button" onClick={start} className={`btn btn-go h-14 w-full text-xl ${saved && saved.history.length > 0 ? "mt-3" : "mt-6"}`}>
+            {saved && saved.history.length > 0 ? "New game" : "Start"}
           </button>
           <Link href="/learn" className="btn btn-sm mt-3 w-full">
             Back to the levels
