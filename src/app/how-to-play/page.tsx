@@ -162,6 +162,10 @@ export default function HowToPlayPage() {
         levels, from the starting position to a full game against the computer. Each level is a few minutes of tapping
         squares and playing moves. The first two need no account; a free account keeps the rest.
       </p>
+      <p>
+        Already know the moves? Keep the <Link href="/learn/cheat-sheet">cheat sheet</Link> open (or print it), and try a
+        practice game against <Link href="/learn/play">the computer</Link>.
+      </p>
     </ContentPage>
   );
 }
