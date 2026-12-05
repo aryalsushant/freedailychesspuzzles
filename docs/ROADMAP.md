@@ -65,6 +65,9 @@ Working list for the build. Tick items as PRs merge.
 - [x] hello@freedailychesspuzzles.com forwards to the owner inbox (#86)
 - [x] Auth email links on our own domain: /auth/confirm verifies the token hash; the five link templates in Supabase point at it (tested with a real email)
 
+- [x] Noob Mode (#109): 28 levels in 8 units from the starting position to a full game; lesson engine with 7 step kinds and a small built-in opponent (PR #119); progress saved per device and account, new levels count for the streak through the shared `_credit_streak` (PR #120); path page, lesson player, sign-up after level 2 (PR #121)
+- [x] README rewritten as a technical write-up (PR #122)
+
 ## Review notes
 - 2026-12-04 Lighthouse (mobile, live site): home 95/100/100/100, day page 99, leaderboard, how-to-play and theme pages 100 on every category; CLS 0 everywhere. Home LCP (2.9s simulated) is the Lilita One plaque waiting on the web font; not worth dropping the font.
 - After a week of real traffic, read "Where players stop" on /admin. If most players stop at the same slot, retune that slot's rating band in the pool builder.
