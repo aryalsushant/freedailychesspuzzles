@@ -186,9 +186,9 @@ test("level 1 can be played with the keyboard alone", async ({ page }) => {
     for (const s of group) await typeSquare(s);
     await next(page);
   }
-  await page.getByRole("button", { name: /A knight/ }).click();
+  await page.keyboard.press("1"); // A knight
   await next(page);
-  await page.getByRole("button", { name: /The queen/ }).click();
+  await page.keyboard.press("2"); // The queen
   await next(page);
   await next(page);
 
@@ -200,6 +200,9 @@ test("level 1 can be played with the keyboard alone", async ({ page }) => {
   await next(page);
   await expect(page.getByRole("heading", { name: "Level done" })).toBeVisible();
   await expect(page.getByLabel("3 of 3 stars")).toBeVisible(); // a typo isn't a mistake
+  await expect(page.getByRole("link", { name: "Next: Taking turns" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/learn\/turns$/);
 });
 
 test("a practice game survives a reload", async ({ page }) => {
@@ -307,6 +310,15 @@ test("resigning while the computer thinks stops its move", async ({ page }) => {
   const moves = page.locator("ol.font-mono li");
   await expect(moves).toHaveCount(1);
   await expect(moves.first()).toHaveText(/1\.\s*e4\s*$/);
+});
+
+test("the path opens at the next level", async ({ page }) => {
+  const done = LESSONS.slice(0, 12).map((l) => l.id);
+  await setup(page, { account: true, learn: done });
+  await page.goto("/learn");
+  const node = page.getByRole("button", { name: `${LESSONS[12].title}: start` });
+  await expect(node).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
 });
 
 test("leaving mid-level asks first", async ({ page }) => {

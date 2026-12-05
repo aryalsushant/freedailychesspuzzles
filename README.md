@@ -88,6 +88,8 @@ flowchart LR
 - **No custom backend server.** All game logic that has to be trusted lives in Postgres functions (`security definer`, `search_path` pinned). The client only calls RPCs; tables are closed by row-level security.
 - **Server-rendered where it can be, client where it must be.** Archive, theme pages, leaderboards and lesson pages are prerendered and cached. Today's game, accounts and lessons hydrate on the client.
 
+The reasoning behind the main choices (Postgres functions as the API, positions on demand, no cron, guests upgraded in place, one streak function, lessons as tested data, a tiny engine, mocked e2e) is in [docs/DECISIONS.md](docs/DECISIONS.md).
+
 ## Tech stack
 
 | Layer | Choice | Why |
@@ -262,7 +264,8 @@ supabase/migrations/   ordered SQL: schema, RPCs, RLS
 scripts/               pool builder, seeder, alternative mates, piece sprite
 tests/                 Vitest
 e2e/                   Playwright specs and the Supabase mock
-docs/ROADMAP.md        status, decisions and review notes
+docs/DECISIONS.md      design decisions and their trade-offs
+docs/ROADMAP.md        status and review notes
 ```
 
 ## Credits and licences

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FREE_LESSONS, LESSONS, UNITS, isUnlocked, nextLesson } from "@/lib/learn/curriculum";
 import { useLearnProgress } from "@/lib/learn/progress";
 import type { Lesson } from "@/lib/learn/types";
@@ -23,6 +23,17 @@ export function LearnPath() {
   const closeGate = useCallback(() => setGate(false), []);
 
   const next = nextLesson(done);
+
+  // Open the path at the player's next level, as Duolingo does, once they've
+  // done a few: the first levels are already on screen.
+  const nextRef = useRef<HTMLLIElement>(null);
+  const scrolled = useRef(false);
+  useEffect(() => {
+    if (scrolled.current || count < 3 || !nextRef.current) return;
+    scrolled.current = true;
+    const box = nextRef.current.getBoundingClientRect();
+    if (box.top > window.innerHeight * 0.8) nextRef.current.scrollIntoView({ block: "center" });
+  }, [count]);
   const starsEarned = Object.values(entries).reduce((n, e) => n + e.stars, 0);
   const finished = count >= total;
 
@@ -97,7 +108,12 @@ export function LearnPath() {
               const i = LESSONS.indexOf(l);
               const st = stateOf(l);
               return (
-                <li key={l.id} style={{ transform: `translateX(${WIND[i % WIND.length] * 3.2}rem)` }}>
+                <li
+                  key={l.id}
+                  ref={next?.id === l.id ? nextRef : undefined}
+                  className="scroll-mt-28"
+                  style={{ transform: `translateX(${WIND[i % WIND.length] * 3.2}rem)` }}
+                >
                   <PathNode
                     lesson={l}
                     state={st}
