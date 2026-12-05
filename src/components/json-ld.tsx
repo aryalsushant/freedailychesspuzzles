@@ -109,3 +109,25 @@ export function itemListJsonLd(name: string, items: Crumb[]): Json {
     })),
   };
 }
+
+/**
+ * Noob Mode as a free online course, with its levels as the syllabus. Course
+ * rich results ask for a provider, a description and an offer.
+ */
+export function courseJsonLd(c: { name: string; description: string; path: string; lessons: { name: string; description: string }[] }): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: c.name,
+    description: c.description,
+    url: absoluteUrl(c.path),
+    provider: { "@id": ORG_ID },
+    inLanguage: "en",
+    isAccessibleForFree: true,
+    educationalLevel: "Beginner",
+    teaches: "How to play chess",
+    offers: { "@type": "Offer", category: "Free", price: 0, priceCurrency: "USD" },
+    hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: "PT2H" },
+    syllabusSections: c.lessons.map((l) => ({ "@type": "Syllabus", name: l.name, description: l.description })),
+  };
+}
