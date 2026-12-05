@@ -6,6 +6,14 @@ A daily chess puzzle game in the style of Wordle. Every day at 00:00 UTC everyon
 
 It is a production app with real users: server-validated moves, guest accounts that upgrade in place, transactional email on its own domain, analytics, and CI with unit and browser tests on every pull request.
 
+| Today's set | Results | Leaderboard |
+| --- | --- | --- |
+| ![A daily puzzle in play](docs/screenshots/desktop-puzzle.jpg) | ![Results after six puzzles](docs/screenshots/desktop-results.jpg) | ![Daily leaderboard](docs/screenshots/desktop-leaderboard.jpg) |
+| **Noob Mode path** | **A lesson** | **Cheat sheet** |
+| ![Noob Mode level path on a phone](docs/screenshots/mobile-learn.jpg) | ![The first lesson step](docs/screenshots/desktop-lesson.jpg) | ![Chess cheat sheet](docs/screenshots/desktop-cheat-sheet.jpg) |
+
+<sub>Screenshots are taken by `e2e/zz-readme-shots.spec.ts` against a mocked backend, so names and numbers are test data.</sub>
+
 ---
 
 ## Contents
