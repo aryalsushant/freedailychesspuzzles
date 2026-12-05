@@ -270,7 +270,11 @@ export function FreePlay() {
             )}
           </div>
           <p className="mt-4 text-sm text-muted">
-            Forgot a rule? <Link href="/learn" className="link">The levels</Link> are always there to replay.
+            Forgot a rule? The{" "}
+            <Link href="/learn/cheat-sheet" className="link">
+              cheat sheet
+            </Link>{" "}
+            has every piece and rule.
           </p>
         </div>
       </div>
