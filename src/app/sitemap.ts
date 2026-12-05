@@ -4,6 +4,7 @@ import { SITE } from "@/lib/site";
 import { addDays, todayUTC } from "@/lib/date";
 import { archiveMonths, daysInMonth, isoDay, monthHref } from "@/lib/calendar";
 import { THEME_HUBS } from "@/lib/theme-hubs";
+import { LESSONS } from "@/lib/learn/curriculum";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
@@ -18,6 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/leaderboard"), lastModified: at(today), changeFrequency: "hourly", priority: 0.6 },
     { url: url("/themes"), changeFrequency: "monthly", priority: 0.7 },
     { url: url("/how-to-play"), changeFrequency: "monthly", priority: 0.6 },
+    { url: url("/learn"), changeFrequency: "monthly", priority: 0.8 },
+    ...LESSONS.map((l) => ({ url: url(`/learn/${l.id}`), changeFrequency: "yearly" as const, priority: 0.5 })),
     { url: url("/faq"), changeFrequency: "monthly", priority: 0.5 },
     { url: url("/about"), changeFrequency: "yearly", priority: 0.4 },
     { url: url("/privacy"), changeFrequency: "yearly", priority: 0.2 },
