@@ -44,6 +44,7 @@ function Runner({ lessonId }: { lessonId: string }) {
   const [mount, setMount] = useState(0);
   const [result, setResult] = useState<(CompleteResult & { stars: number }) | null>(null);
   const continueRef = useRef<HTMLButtonElement>(null);
+  const [quitting, setQuitting] = useState(false);
 
   const step = lesson.steps[stepIdx];
   const total = lesson.steps.length;
@@ -100,11 +101,22 @@ function Runner({ lessonId }: { lessonId: string }) {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-44 pt-4 sm:px-6">
       <div className="flex items-center gap-3">
-        <Link href="/learn" className="ibtn" aria-label="Leave the level">
+        <Link
+          href="/learn"
+          className="ibtn"
+          aria-label="Leave the level"
+          onClick={(e) => {
+            // a few steps in, check first: leaving starts the level over
+            if (stepIdx < 2) return;
+            e.preventDefault();
+            setQuitting(true);
+          }}
+        >
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" aria-hidden="true">
             <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
           </svg>
         </Link>
+        <QuitDialog open={quitting} onStay={() => setQuitting(false)} done={stepIdx} total={total} />
         <div className="meter flex-1" role="progressbar" aria-label="Level progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={stepIdx}>
           <div className="meter-fill transition-[width] duration-500" style={{ width: `${Math.max(pct, 3)}%` }} />
         </div>
@@ -332,5 +344,50 @@ function NeedAccount({ done }: { done: number }) {
         </Link>
       </section>
     </div>
+  );
+}
+
+/** "Wait, don't go": leaving mid-level loses the steps done so far. */
+function QuitDialog({ open, onStay, done, total }: { open: boolean; onStay: () => void; done: number; total: number }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const stay = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) {
+      d.showModal();
+      stay.current?.focus();
+    }
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog
+      ref={ref}
+      onCancel={(e) => {
+        e.preventDefault();
+        onStay();
+      }}
+      aria-labelledby="quit-title"
+      className="m-auto w-[min(92vw,24rem)] overflow-visible bg-transparent p-0 outline-none backdrop:bg-[rgb(20_21_24/0.72)]"
+    >
+      {open && (
+        <div className="panel px-5 pb-6 pt-11 text-center">
+          <h2 id="quit-title" className="plaque">
+            Leave the level?
+          </h2>
+          <p className="text-ink-2">
+            You&apos;re {done} of {total} steps in. If you leave now, the level starts over next time.
+          </p>
+          <div className="mt-6 grid gap-2.5">
+            <button ref={stay} type="button" onClick={onStay} className="btn btn-go w-full">
+              Keep going
+            </button>
+            <Link href="/learn" className="btn btn-danger w-full">
+              Leave
+            </Link>
+          </div>
+        </div>
+      )}
+    </dialog>
   );
 }
