@@ -428,6 +428,13 @@ function NoGamesYet() {
       <Link href="/" className="btn btn-go mt-6 w-full">
         Play
       </Link>
+      <p className="mt-5 text-sm text-ink-2">
+        New to chess?{" "}
+        <Link href="/learn" className="link">
+          Start with Noob Mode
+        </Link>
+        .
+      </p>
     </div>
   );
 }
