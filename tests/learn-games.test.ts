@@ -35,8 +35,12 @@ const games = LESSONS.flatMap((l) =>
 describe("lesson games can be won", () => {
   for (const g of games) {
     it(g.id, { timeout: 120_000 }, () => {
-      const results = [1, 2, 3].map((seed) => simulate(g.step, seed));
-      // the learner's side wins at least one of three tries
+      // the learner's side wins at least one of three tries; stop at the first win
+      const results: string[] = [];
+      for (const seed of [1, 2, 3]) {
+        results.push(simulate(g.step, seed));
+        if (results.at(-1) === "win") break;
+      }
       expect(results).toContain("win");
     });
   }
