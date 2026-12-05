@@ -7,6 +7,8 @@ export type Arrow = [Square, Square];
 
 /** Things every step can draw on its board. */
 export interface BoardDecor {
+  /** Optional heading over the step text. */
+  title?: string;
   /** Position to show. Kings are optional (lesson boards can hold a single piece). */
   fen?: string;
   /** Squares to light up. */
@@ -20,7 +22,6 @@ export interface BoardDecor {
 /** A card with text and maybe a board. The player presses Continue. */
 export interface InfoStep extends BoardDecor {
   kind: "info";
-  title?: string;
   text: string;
 }
 
@@ -84,7 +85,9 @@ export type MoveGoal =
   /** Any move that castles. */
   | { type: "castle"; side?: "k" | "q" }
   /** Any legal move that leaves you not in check (used when you start in check). */
-  | { type: "escape"; how?: "move" | "block" | "capture" };
+  | { type: "escape"; how?: "move" | "block" | "capture" }
+  /** Any move after which the other side has no mate in one (stop a threat). */
+  | { type: "nomate" };
 
 /** Play one (or a few) moves from a position. */
 export interface MoveStep extends BoardDecor {

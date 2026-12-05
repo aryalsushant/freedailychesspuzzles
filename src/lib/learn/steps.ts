@@ -43,6 +43,8 @@ export function checkMove(goal: MoveGoal, before: string, p: Played, at = 0): Mo
       const ok = goal.side === "k" ? f.includes("k") : goal.side === "q" ? f.includes("q") : /[kq]/.test(f);
       return ok ? { ok: true, done: true, next: 1 } : { ok: false };
     }
+    case "nomate":
+      return hasMateInOne(p.fen) ? { ok: false } : { ok: true, done: true, next: 1 };
     case "escape": {
       // chess.js only allows legal moves, so any move gets out of check; `how` narrows it.
       if (!goal.how) return { ok: true, done: true, next: 1 };
@@ -56,6 +58,18 @@ function castleAlias(uci: string, want: string | undefined) {
   if (!want) return false;
   const map: Record<string, string> = { e1h1: "e1g1", e1a1: "e1c1", e8h8: "e8g8", e8a8: "e8c8" };
   return map[want] === uci || map[uci] === want;
+}
+
+/** Can the side to move give checkmate right now? */
+export function hasMateInOne(fen: string): boolean {
+  const c = load(fen);
+  for (const m of c.moves({ verbose: true })) {
+    c.move(m);
+    const mate = c.isCheckmate();
+    c.undo();
+    if (mate) return true;
+  }
+  return false;
 }
 
 /** How a move got out of check: by moving the king, taking the checker, or blocking. */
