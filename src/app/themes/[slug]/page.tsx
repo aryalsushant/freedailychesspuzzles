@@ -5,6 +5,7 @@ import { listThemePuzzles } from "@/lib/archive";
 import { formatShortDate } from "@/lib/date";
 import { THEME_HUBS, hubBySlug, themeForSlug, themeLabel } from "@/lib/theme-hubs";
 import { THEME_GUIDES, type ThemeGuide } from "@/lib/theme-guides";
+import { levelForTheme } from "@/lib/learn/theme-levels";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd, itemListJsonLd } from "@/components/json-ld";
 import { PageHeader } from "@/components/archive/page-header";
@@ -68,6 +69,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function ThemePage({ params }: { params: Promise<Params> }) {
   const t = resolve((await params).slug);
   if (!t) notFound();
+  const level = levelForTheme(t.slug);
   const puzzles = await listThemePuzzles(t.key, t.slot, 24);
   const others = THEME_HUBS.filter((h) => h.slug !== t.slug).slice(0, 40);
 
@@ -97,6 +99,17 @@ export default async function ThemePage({ params }: { params: Promise<Params> })
           {t.summary && <p>{t.summary}</p>}
         </PageHeader>
       </div>
+
+      {level && (
+        <div className="card mt-6 flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm leading-relaxed text-ink-2">
+            <strong className="text-ink">New to this?</strong> Noob Mode level {level.number}, {level.title}, teaches it step by step on the board.
+          </p>
+          <Link href={`/learn/${level.id}`} className="btn btn-sm btn-go shrink-0">
+            Learn it
+          </Link>
+        </div>
+      )}
 
       {t.guide && (
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,42rem)_1fr] lg:gap-16">
