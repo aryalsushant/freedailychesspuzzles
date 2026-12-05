@@ -92,7 +92,7 @@ export function AccountGate({ open, onClose, done }: { open: boolean; onClose: (
 function Perk({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
     <li className="well flex flex-col items-center gap-1 px-2 py-2.5">
-      <span className="grid size-10 place-items-center rounded-full border-[2.5px] border-ui bg-card text-ui shadow-[0_2px_0_var(--ui)]">
+      <span className="grid size-10 place-items-center rounded-full border-[2.5px] border-ui bg-white text-[#2c2e33] shadow-[0_2px_0_var(--ui)]">
         {icon}
       </span>
       <span className="font-display text-sm text-ink">{label}</span>

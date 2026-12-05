@@ -72,14 +72,14 @@ export function LearnPath() {
             className="card flex items-center gap-4 px-5 py-4"
             style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${unit.color} 88%, white) 0 50%, ${unit.color} 50% 100%)` }}
           >
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-sm tracking-wide text-ui/80 uppercase">Unit {ui + 1}</p>
-              <h2 id={`unit-${unit.id}`} className="font-display text-2xl leading-tight text-ui">
+            <div className="min-w-0 flex-1" style={{ color: unit.ink ?? "#1d1e21" }}>
+              <p className="font-display text-sm uppercase tracking-wide opacity-80">Unit {ui + 1}</p>
+              <h2 id={`unit-${unit.id}`} className="font-display text-2xl leading-tight">
                 {unit.title}
               </h2>
-              <p className="text-sm font-medium text-ui/85">{unit.blurb}</p>
+              <p className="text-sm font-medium opacity-90">{unit.blurb}</p>
             </div>
-            <span className="font-display tabular shrink-0 rounded-[10px] border-[2.5px] border-ui bg-card px-2.5 py-1 text-sm text-ui">
+            <span className="font-display tabular shrink-0 rounded-[10px] border-[2.5px] border-ui bg-white px-2.5 py-1 text-sm text-[#2c2e33]">
               {unit.lessons.filter((l) => done.has(l.id)).length}/{unit.lessons.length}
             </span>
           </div>
@@ -164,7 +164,7 @@ function PathNode({
   return (
     <div className="relative flex w-28 flex-col items-center">
       {bubble && (
-        <span className="font-display absolute -top-9 z-10 animate-rise whitespace-nowrap rounded-[10px] border-[2.5px] border-ui bg-card px-3 py-1 text-sm uppercase tracking-wide text-ui shadow-[0_3px_0_var(--ui)] after:absolute after:left-1/2 after:top-full after:-translate-x-1/2 after:border-x-[7px] after:border-t-[7px] after:border-x-transparent after:border-t-[var(--ui)] after:content-['']">
+        <span className="font-display absolute -top-9 z-10 animate-rise whitespace-nowrap rounded-[10px] border-[2.5px] border-ui bg-white px-3 py-1 text-sm uppercase tracking-wide text-[#2c2e33] shadow-[0_3px_0_var(--ui)] after:absolute after:left-1/2 after:top-full after:-translate-x-1/2 after:border-x-[7px] after:border-t-[7px] after:border-x-transparent after:border-t-[var(--ui)] after:content-['']">
           {bubble}
         </span>
       )}
@@ -173,7 +173,7 @@ function PathNode({
         onClick={onGo}
         disabled={state === "locked"}
         aria-label={label}
-        className={`relative grid size-[4.75rem] place-items-center rounded-full border-[3px] border-ui text-ui transition-transform active:translate-y-[3px] disabled:cursor-not-allowed ${
+        className={`relative grid size-[4.75rem] place-items-center rounded-full border-[3px] border-ui text-[#2c2e33] transition-transform active:translate-y-[3px] disabled:cursor-not-allowed ${
           isNext && state !== "gated" ? "ring-4 ring-[color-mix(in_srgb,var(--good)_45%,transparent)] ring-offset-4 ring-offset-[var(--paper)]" : ""
         }`}
         style={{ background: face, boxShadow: "inset 0 3px 0 rgb(255 255 255 / 0.45), 0 5px 0 var(--ui)" }}

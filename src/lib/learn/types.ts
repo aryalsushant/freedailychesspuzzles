@@ -159,5 +159,7 @@ export interface Unit {
   blurb: string;
   /** Background of the unit banner. */
   color: string;
+  /** Text on the banner; dark by default, white on dark colours. */
+  ink?: string;
   lessons: Lesson[];
 }

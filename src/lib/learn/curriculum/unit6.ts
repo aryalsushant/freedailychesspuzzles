@@ -14,6 +14,7 @@ export const unit6: Unit = {
   title: "Special moves",
   blurb: "Castling, promotion, en passant",
   color: "var(--lvl-6)",
+  ink: "#ffffff",
   lessons: [
     {
       id: "castling",
