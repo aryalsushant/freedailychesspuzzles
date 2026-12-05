@@ -1,5 +1,12 @@
 # Free Daily Chess Puzzles
 
+[![CI](https://github.com/aryalsushant/freedailychesspuzzles/actions/workflows/ci.yml/badge.svg)](https://github.com/aryalsushant/freedailychesspuzzles/actions/workflows/ci.yml)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)
+![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=white)
+![Lighthouse](https://img.shields.io/badge/Lighthouse-100%2F100%2F100%2F100-0cce6b?logo=lighthouse&logoColor=white)
+
 **Live:** [freedailychesspuzzles.com](https://freedailychesspuzzles.com)
 
 A daily chess puzzle game in the style of Wordle. Every day at 00:00 UTC everyone gets the same six puzzles, easiest first. The clock runs from the first move, wrong moves and hints cost seconds, and the fastest times go on the leaderboard. There are streaks with freezes, friends and country boards, an archive of every past set, and **Noob Mode**: a 28-level course that takes someone who has never played chess to a full game.
