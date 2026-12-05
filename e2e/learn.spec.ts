@@ -338,3 +338,31 @@ test("leaving mid-level asks first", async ({ page }) => {
   await dialog.getByRole("link", { name: "Leave" }).click();
   await expect(page).toHaveURL(/\/learn$/);
 });
+
+test("a finished practice game can be replayed", async ({ page }) => {
+  await setup(page);
+  await page.goto("/learn/play");
+  await page.getByRole("button", { name: "White", exact: true }).click();
+  await page.getByRole("button", { name: "Start" }).click();
+  await tapSquare(page, "e2");
+  await tapSquare(page, "e4");
+  await expect(page.locator("ol.font-mono li").first()).toHaveText(/1\.\s*e4\s*\S+/); // the computer replied
+  await page.getByRole("button", { name: "Resign" }).click();
+
+  const replay = page.getByRole("group", { name: "Replay the game" });
+  await expect(replay).toContainText("2/2");
+  await expect(replay.getByRole("button", { name: "Next move" })).toBeDisabled();
+  await page.keyboard.press("ArrowLeft");
+  await expect(replay).toContainText("1/2");
+  await replay.getByRole("button", { name: "First position" }).click();
+  await expect(replay).toContainText("0/2");
+  await page.keyboard.press("End");
+  await expect(replay).toContainText("2/2");
+  const e4 = page.locator("ol.font-mono").getByRole("button", { name: "e4" });
+  await e4.click();
+  await expect(e4).toHaveAttribute("aria-current", "step");
+  await expect(replay).toContainText("1/2");
+
+  await page.getByRole("button", { name: "Play again" }).click();
+  await expect(replay).toBeHidden();
+});
