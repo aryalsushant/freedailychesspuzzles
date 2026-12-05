@@ -366,6 +366,14 @@ test("a finished practice game can be replayed", async ({ page }) => {
   await page.getByRole("button", { name: "Play again" }).click();
   await expect(replay).toBeHidden();
 });
+
+test("the path suggests a level to replay for stars", async ({ page }) => {
+  await setup(page, { account: true, learn: ["board", "turns", "pawn"], learnStars: { turns: 2, pawn: 1 } });
+  await page.goto("/learn");
+  await expect(page.getByText("2 levels are short of 3 stars.")).toBeVisible();
+  await page.getByRole("link", { name: "Replay Pawns" }).click();
+  await expect(page).toHaveURL(/\/learn\/pawn$/);
+});
 test("the computer's move is read out in words", async ({ page }) => {
   await setup(page);
   await page.goto("/learn/play");

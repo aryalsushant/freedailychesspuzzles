@@ -36,6 +36,9 @@ export function LearnPath() {
   }, [count]);
   const starsEarned = Object.values(entries).reduce((n, e) => n + e.stars, 0);
   const finished = count >= total;
+  // the level most worth replaying: fewest stars, earliest first
+  const short = LESSONS.filter((l) => done.has(l.id) && (entries[l.id]?.stars ?? 3) < 3);
+  const replay = short.reduce<Lesson | null>((best, l) => (!best || entries[l.id].stars < entries[best.id].stars ? l : best), null);
 
   const stateOf = (l: Lesson): NodeState => {
     if (done.has(l.id)) return "done";
@@ -83,6 +86,14 @@ export function LearnPath() {
             Cheat sheet
           </Link>
         </div>
+        {replay && (
+          <p className="mt-4 text-sm text-ink-2">
+            {short.length === 1 ? "1 level is" : `${short.length} levels are`} short of 3 stars.{" "}
+            <Link href={`/learn/${replay.id}`} className="link">
+              Replay {replay.title}
+            </Link>
+          </p>
+        )}
       </section>
 
       {UNITS.map((unit, ui) => (
