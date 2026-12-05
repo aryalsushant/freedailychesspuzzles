@@ -251,6 +251,22 @@ test("a stuck star step starts over, then shows the way", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^(Continue|Finish)$/ })).toBeVisible();
 });
 
+test("the practice game shows who is up material", async ({ page }) => {
+  await setup(page);
+  await page.addInitScript(() => {
+    // White to move after winning Black's queen (and giving up a knight)
+    const fen = "rnb1kbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/R1BQKBNR w KQkq - 0 3";
+    localStorage.setItem(
+      "fdcp:practice:v1",
+      JSON.stringify({ me: "w", level: "random", history: [{ fen, san: "e5", from: "e7", to: "e5" }] }),
+    );
+  });
+  await page.goto("/learn/play");
+  await page.getByRole("button", { name: /Carry on your game/ }).click();
+  await expect(page.getByLabel("You: up 6 points")).toBeVisible();
+  await expect(page.getByLabel("Computer: not ahead")).toBeVisible();
+});
+
 test("after a practice win it offers the next level, after a loss the one below", async ({ page }) => {
   await setup(page);
   await page.addInitScript(() => {

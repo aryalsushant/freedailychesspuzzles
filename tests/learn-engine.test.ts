@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { START_FEN, dests, material, movesFrom, play, playUci, squaresOf, withTurn } from "@/lib/learn/rules";
+import { START_FEN, dests, materialDiff, material, movesFrom, play, playUci, squaresOf, withTurn } from "@/lib/learn/rules";
 import { botMove } from "@/lib/learn/bot";
 import { checkMove, checkersOf, playOutcome, starsHint, starsMove, starsStart } from "@/lib/learn/steps";
 
@@ -151,5 +151,22 @@ describe("starsHint", () => {
     const fen = "8/8/8/8/8/8/1p6/B7 w - - 0 1";
     const s = starsStart({ kind: "stars", text: "", fen, capture: true } as unknown as import("@/lib/learn/types").StarsStep);
     expect(starsHint(s, true, 2)).toEqual(["a1", "b2"]);
+  });
+});
+
+describe("materialDiff", () => {
+  it("is even at the start", () => {
+    expect(materialDiff(START_FEN)).toEqual({ w: [], b: [], score: 0 });
+  });
+  it("lists each side's extra pieces and White's lead", () => {
+    // Black is missing the queen and two pawns, White a knight and a pawn
+    const d = materialDiff("rnb1kbnr/ppp2ppp/8/8/8/8/PPPP1PPP/R1BQKBNR w KQkq - 0 1");
+    expect(d.w).toEqual(["q", "p"]);
+    expect(d.b).toEqual(["n"]);
+    expect(d.score).toBe(9 + 1 - 3);
+  });
+  it("counts a promoted queen", () => {
+    const d = materialDiff("4k3/8/8/8/8/8/8/Q3K2Q w - - 0 1");
+    expect(d).toEqual({ w: ["q", "q"], b: [], score: 18 });
   });
 });

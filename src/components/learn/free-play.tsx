@@ -6,7 +6,7 @@ import { Board } from "@/components/board/board";
 import { SoundToggle } from "@/components/player/sound-toggle";
 import type { PieceRole } from "@/lib/chess-utils";
 import { botMove } from "@/lib/learn/bot";
-import { START_FEN, dests, load, play, playUci, squaresOf, type Played } from "@/lib/learn/rules";
+import { START_FEN, dests, load, materialDiff, play, playUci, squaresOf, type Played } from "@/lib/learn/rules";
 import type { BotStyle, Side } from "@/lib/learn/types";
 import { play as sfx, unlockAudio } from "@/lib/sound";
 import { MoveInput } from "@/components/player/move-input";
@@ -187,6 +187,7 @@ export function FreePlay() {
   const step = end?.result === "win" ? LEVELS[at + 1] : end?.result === "loss" && at > 0 ? LEVELS[at - 1] : undefined;
   const myMoves = history.filter((h) => load(h.fen).turn() !== me).length;
   const last = history.length ? history[history.length - 1] : null;
+  const diff = useMemo(() => materialDiff(fen), [fen]);
   const check = useMemo(() => {
     const c = load(fen);
     return c.inCheck() ? (squaresOf(fen, c.turn(), "k")[0] ?? null) : null;
@@ -282,7 +283,8 @@ export function FreePlay() {
         </span>
       </div>
       <div className="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:gap-8">
-        <div className="mx-auto w-full max-w-[min(100%,34rem,calc(100dvh-12rem))] min-w-[17rem]">
+        <div className="mx-auto w-full max-w-[min(100%,34rem,calc(100dvh-14rem))] min-w-[17rem]">
+          <MaterialStrip who="Computer" side={me === "w" ? "b" : "w"} diff={diff} />
           <Board
             fen={fen}
             orientation={me === "w" ? "white" : "black"}
@@ -293,6 +295,7 @@ export function FreePlay() {
             check={check}
             hintArrow={hint}
           />
+          <MaterialStrip who="You" side={me} diff={diff} className="mt-2" />
         </div>
         <div className="card px-5 py-5">
           <p
@@ -372,4 +375,38 @@ export function FreePlay() {
 
 function toPly(p: Played): Ply {
   return { fen: p.fen, san: p.move.san, from: p.move.from, to: p.move.to };
+}
+
+/**
+ * One player's side of the material count: the pieces they're up (the ones
+ * they've taken that weren't traded back) and their lead in points.
+ */
+function MaterialStrip({
+  who,
+  side,
+  diff,
+  className = "",
+}: {
+  who: string;
+  side: Side;
+  diff: ReturnType<typeof materialDiff>;
+  className?: string;
+}) {
+  const up = diff[side];
+  // the pieces shown are the other side's: what this player has taken
+  const color = side === "w" ? "b" : "w";
+  const lead = side === "w" ? diff.score : -diff.score;
+  const label = lead > 0 ? `${who}: up ${lead} ${lead === 1 ? "point" : "points"}` : `${who}: not ahead`;
+  return (
+    <div className={`flex h-8 items-center gap-2 px-1 text-sm ${className}`} aria-label={label}>
+      <span className="font-semibold text-ink-2">{who}</span>
+      <span className="flex items-center" aria-hidden="true">
+        {up.map((t, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={i} src={`/pieces/${color}${t.toUpperCase()}.svg`} alt="" className="-ml-1.5 size-6 first:ml-0" />
+        ))}
+      </span>
+      {lead > 0 && <span className="font-display tabular text-ink">+{lead}</span>}
+    </div>
+  );
 }

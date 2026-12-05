@@ -116,6 +116,24 @@ export function material(fen: string, side: Side): number {
   return n;
 }
 
+/**
+ * Who is up material, piece type by piece type, as chess sites show it beside
+ * the board: `w` lists the pieces White has more of, `b` the ones Black has
+ * more of, biggest first; `score` is White's lead in points. Comparing the two
+ * sides (rather than counting losses) keeps promotions right.
+ */
+export function materialDiff(fen: string): { w: PieceRole[]; b: PieceRole[]; score: number } {
+  const n: Record<string, number> = {};
+  for (const row of load(fen).board()) for (const c of row) if (c) n[c.color + c.type] = (n[c.color + c.type] ?? 0) + 1;
+  const out = { w: [] as PieceRole[], b: [] as PieceRole[], score: 0 };
+  for (const t of ["q", "r", "b", "n", "p"] as const) {
+    const d = (n["w" + t] ?? 0) - (n["b" + t] ?? 0);
+    for (let i = 0; i < Math.abs(d); i++) out[d > 0 ? "w" : "b"].push(t);
+    out.score += d * VALUE[t];
+  }
+  return out;
+}
+
 const NAMES: Record<PieceRole, string> = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 export function pieceName(type: PieceRole): string {
   return NAMES[type];
