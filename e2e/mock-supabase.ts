@@ -20,8 +20,9 @@ export const row = (rank: number, username: string, ms: number, extra: object = 
 
 function finished(idx: number, now: string) {
   return {
-    // a fixed legal position, since today's real ones are only sent by open_puzzle
-    fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", setup: "e2e4",
+    // A fixed puzzle, since today's real ones are only sent by open_puzzle:
+    // 1.e4 e5 2.Qh5 Nc6 3.Bc4, Black blunders with Nf6 and White mates on f7.
+    fen: "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3", setup: "g8f6",
     idx, ply: 2, played: [], mistakes: idx === 2 ? 1 : 0, hints: 0, revealed: false, finished: true,
     openedAt: now, elapsedMs: 20_000 + idx * 5_000, penaltyMs: idx === 2 ? 10_000 : 0, solution: [], themes: [], serverNow: now,
   };
