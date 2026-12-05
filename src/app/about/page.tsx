@@ -29,6 +29,13 @@ export default function AboutPage() {
         already tried, sort them into six levels by rating, and mix up the themes from day to day.
       </p>
 
+      <h2>Learning chess</h2>
+      <p>
+        <Link href="/learn">Noob Mode</Link> is for people who have never played. It starts from the starting position
+        and goes piece by piece, then check, mate, the special moves and a few winning ideas, and ends with a full game
+        against the computer.
+      </p>
+
       <h2>Credits</h2>
       <p>
         Pieces: the cburnett set by Colin M. L. Burnett (BSD licence). Fonts: Lilita One, Rubik, Gabarito and Martian
