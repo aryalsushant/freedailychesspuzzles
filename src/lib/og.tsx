@@ -398,3 +398,35 @@ export async function renderResultCard(r: {
     { ...OG_SIZE, fonts: await loadFonts() },
   );
 }
+
+/** A unit colour from the curriculum ("var(--lvl-3)", "var(--brand)") as a hex for the card. */
+export function ogColor(cssVar: string): string {
+  const lvl = /--lvl-(\d)/.exec(cssVar);
+  if (lvl) return OG.levels[Number(lvl[1]) - 1] ?? OG.good;
+  if (cssVar.includes("--brand")) return OG.brand;
+  return OG.good;
+}
+
+/** The card for Noob Mode pages: plaque, title and blurb on the left, a lesson position on the right. */
+export async function renderLessonCard(opts: { plaque: string; headline: string; sub: string; fen: string; color: string; progress: number }) {
+  return new ImageResponse(
+    (
+      <div style={frame}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, height: "100%", justifyContent: "space-between" }}>
+          <Wordmark />
+          <Panel title={opts.plaque} go>
+            <div style={{ ...display, display: "flex", fontSize: 60, lineHeight: 1.05, color: OG.ink }}>{opts.headline}</div>
+            <div style={{ display: "flex", marginTop: 14, fontSize: 28, fontWeight: 500, lineHeight: 1.3, color: OG.ink2 }}>{opts.sub}</div>
+            <div style={{ display: "flex", marginTop: 24, height: 14, borderRadius: 7, background: OG.ui, padding: 3 }}>
+              <div style={{ display: "flex", width: `${Math.round(Math.min(1, Math.max(0.06, opts.progress)) * 100)}%`, borderRadius: 5, background: opts.color }} />
+            </div>
+          </Panel>
+          <div style={{ display: "flex", fontSize: 22, fontWeight: 500, color: OG.muted }}>{SITE.domain}/learn</div>
+        </div>
+        {/* lesson boards are always seen from White's side */}
+        <Board fen={opts.fen.split(" ")[0] + " w - - 0 1"} size={500} />
+      </div>
+    ),
+    { ...OG_SIZE, fonts: await loadFonts() },
+  );
+}
