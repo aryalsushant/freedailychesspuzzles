@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Square } from "chess.js";
 import { LESSONS, UNITS, FREE_LESSONS, isUnlocked, nextLesson } from "@/lib/learn/curriculum";
 import { dests, load, play, playUci, squaresOf, turn } from "@/lib/learn/rules";
-import { checkMove, starsMove, starsPar, starsStart, type StarsState } from "@/lib/learn/steps";
+import { checkMove, starsHint, starsPar, starsStart } from "@/lib/learn/steps";
 import type { MoveStep, StarsStep, Step } from "@/lib/learn/types";
 
 const SQUARE = /^[a-h][1-8]$/;
@@ -40,25 +40,7 @@ function solvable(step: MoveStep): boolean {
 
 /** Breadth-first search over star states, within the move limit. */
 function starsSolvable(step: StarsStep): boolean {
-  const par = starsPar(step);
-  let frontier: StarsState[] = [starsStart(step)];
-  const seen = new Set<string>();
-  for (let d = 0; d < par; d++) {
-    const next: StarsState[] = [];
-    for (const s of frontier) {
-      for (const [f, t] of allMoves(s.fen)) {
-        const n = starsMove(s, f, t, !!step.capture);
-        if (!n) continue;
-        if (!n.left.length) return true;
-        const key = n.fen.split(" ")[0] + n.left.join();
-        if (seen.has(key)) continue;
-        seen.add(key);
-        next.push(n);
-      }
-    }
-    frontier = next;
-  }
-  return false;
+  return starsHint(starsStart(step), !!step.capture, starsPar(step)) !== null;
 }
 
 function label(lessonId: string, i: number, step: Step) {

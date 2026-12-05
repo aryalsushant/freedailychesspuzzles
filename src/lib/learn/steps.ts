@@ -1,5 +1,5 @@
 import type { Square } from "chess.js";
-import { load, play, squaresOf, withTurn, type Played } from "./rules";
+import { dests, load, play, squaresOf, withTurn, type Played } from "./rules";
 import type { MoveGoal, PlayGoal, Side, StarsStep } from "./types";
 
 /** Pure step logic, kept out of React so it can be tested. */
@@ -129,6 +129,44 @@ export function starsMove(state: StarsState, from: Square, to: Square, capture: 
   const fen = withTurn(p.fen, "w");
   const left = capture ? squaresOf(fen, "b") : state.left.filter((s) => s !== to);
   return { fen, left, moves: state.moves + 1 };
+}
+
+/**
+ * The first move of a shortest way to finish a stars step from `state`, found
+ * by breadth-first search over (position, stars left), or null if the rest
+ * can't be done in `budget` moves. Used for the hint arrow and by the tests.
+ */
+export function starsHint(state: StarsState, capture: boolean, budget: number): [Square, Square] | null {
+  type Node = { s: StarsState; first: [Square, Square] };
+  let frontier: Node[] = [];
+  const seen = new Set<string>([state.fen.split(" ")[0] + state.left.join()]);
+  const expand = (s: StarsState, first: [Square, Square] | null, into: Node[]): [Square, Square] | null => {
+    for (const [from, tos] of dests(s.fen)) {
+      for (const to of tos) {
+        const n = starsMove(s, from, to, capture);
+        if (!n) continue;
+        const f = first ?? [from, to];
+        if (!n.left.length) return f;
+        const key = n.fen.split(" ")[0] + n.left.join();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        into.push({ s: n, first: f });
+      }
+    }
+    return null;
+  };
+  if (!state.left.length || budget < 1) return null;
+  const done = expand(state, null, frontier);
+  if (done) return done;
+  for (let d = 1; d < budget; d++) {
+    const next: Node[] = [];
+    for (const node of frontier) {
+      const hit = expand(node.s, node.first, next);
+      if (hit) return hit;
+    }
+    frontier = next;
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------

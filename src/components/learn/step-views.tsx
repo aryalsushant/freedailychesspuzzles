@@ -8,7 +8,7 @@ import { play as sfx, type Sfx } from "@/lib/sound";
 import type { PieceRole } from "@/lib/chess-utils";
 import { botMove } from "@/lib/learn/bot";
 import { dests, load, play, playUci, put, squaresOf, turn, type Played } from "@/lib/learn/rules";
-import { checkMove, playOutcome, starsMove, starsPar, starsStart, type Outcome } from "@/lib/learn/steps";
+import { checkMove, playOutcome, starsHint, starsMove, starsPar, starsStart, type Outcome } from "@/lib/learn/steps";
 import type {
   BoardDecor, ChoiceStep, InfoStep, MoveStep, PlaceStep, PlayStep, Side, StarsStep, TapStep,
 } from "@/lib/learn/types";
@@ -328,16 +328,30 @@ export function useStars(step: StarsStep, api: StepApi) {
       api.done(next.moves <= total ? "Perfect, no wasted moves." : undefined);
       return;
     }
-    if (next.moves >= par) {
+    // Out of moves, or stuck (a pawn with nothing left to do): start over
+    // instead of leaving the learner on a board with no way to finish.
+    const over = next.moves >= par;
+    if (over || !starsHint(next, !!step.capture, par - next.moves)) {
       sfx("wrong");
       setShake((k) => k + 1);
-      api.wrong(`That took more than ${par} moves. Start again and look for a shorter way.`);
+      api.wrong(
+        over
+          ? `That took more than ${par} moves. Start again and look for a shorter way.`
+          : "You can't get them all from here. Start again.",
+      );
       setState(starsStart(step));
       setLast(null);
       return;
     }
     setState(next);
   };
+
+  // after two failed tries, an arrow for the next move of a shortest way from here
+  const capture = !!step.capture;
+  const hint = useMemo(
+    () => (api.misses >= 2 && !finished ? starsHint(state, capture, par - state.moves) : null),
+    [api.misses, finished, state, capture, par],
+  );
 
   return {
     board: (
@@ -350,6 +364,7 @@ export function useStars(step: StarsStep, api: StepApi) {
           lastMove={last}
           stars={step.capture ? undefined : state.left}
           shakeKey={shake}
+          hintArrow={hint}
           {...decor(step)}
         />
       </BoardFrame>
@@ -364,6 +379,7 @@ export function useStars(step: StarsStep, api: StepApi) {
             Moves: {state.moves} / {par}
           </span>
         </div>
+        {hint && <p className="label mt-3 !text-link">The arrow shows a shortest way.</p>}
         <MoveKeys fen={state.fen} disabled={finished} onMove={onMove} />
       </StepText>
     ),
