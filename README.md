@@ -203,7 +203,7 @@ Requirements: Node 24, a Supabase project.
 
 ```bash
 npm install
-# create .env.local with:
+cp .env.example .env.local    # then fill in the keys
 ```
 
 ```
