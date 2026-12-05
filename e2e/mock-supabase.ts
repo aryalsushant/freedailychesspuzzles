@@ -28,7 +28,15 @@ function finished(idx: number, now: string) {
 }
 
 /** run: today's progress. account: a signed-in player with a username instead of a guest. */
-export type MockOptions = { run?: "finished" | "none"; account?: boolean; admin?: boolean };
+export type MockOptions = {
+  run?: "finished" | "none";
+  account?: boolean;
+  admin?: boolean;
+  /** Noob Mode levels already saved on the server. */
+  learn?: string[];
+  /** Every RPC call is pushed here, for tests that check what was saved. */
+  calls?: { fn: string; body: Record<string, unknown> }[];
+};
 
 export async function mockSupabase(page: Page, unmocked: string[], opts: MockOptions = {}) {
   // Registered first, so it only sees requests none of the routes below handle.
@@ -61,7 +69,14 @@ export async function mockSupabase(page: Page, unmocked: string[], opts: MockOpt
     const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
     const now = new Date().toISOString();
     const day = now.slice(0, 10);
+    opts.calls?.push({ fn: fn ?? "", body });
     switch (fn) {
+      case "my_learn_progress":
+        return json(route, (opts.learn ?? []).map((lesson) => ({ lesson, stars: 3, firstDoneAt: now, lastDoneAt: now })));
+      case "complete_lesson":
+        return json(route, { new: true, streak: 5, lastPlayedDay: day });
+      case "import_learn_progress":
+        return json(route, 0);
       case "my_run":
         if (opts.run === "none") return json(route, null);
         return json(route, {

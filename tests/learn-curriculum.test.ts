@@ -143,3 +143,19 @@ describe("curriculum", () => {
     });
   }
 });
+
+describe("server level list", () => {
+  it("matches the curriculum, in order", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const dir = "supabase/migrations";
+    // the newest migration that defines the list wins
+    const file = readdirSync(dir)
+      .filter((f) => readFileSync(`${dir}/${f}`, "utf8").includes("_learn_lessons()"))
+      .sort()
+      .pop()!;
+    const sql = readFileSync(`${dir}/${file}`, "utf8");
+    const list = sql.slice(sql.indexOf("select array["), sql.indexOf("]::text[]"));
+    const ids = [...list.matchAll(/'([a-z0-9-]+)'/g)].map((m) => m[1]);
+    expect(ids).toEqual(LESSONS.map((l) => l.id));
+  });
+});

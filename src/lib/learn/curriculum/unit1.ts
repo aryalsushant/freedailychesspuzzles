@@ -156,7 +156,7 @@ export const unit1: Unit = {
         },
         {
           kind: "play",
-          text: "Your turn to play. Make 4 moves with pawns or knights. Black answers each one.",
+          text: "Your turn to play. Make 4 moves, any you like. Black answers each one.",
           fen: START_FEN,
           goal: "develop",
           moves: 4,
