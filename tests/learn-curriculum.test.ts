@@ -150,7 +150,7 @@ describe("server level list", () => {
     const dir = "supabase/migrations";
     // the newest migration that defines the list wins
     const file = readdirSync(dir)
-      .filter((f) => readFileSync(`${dir}/${f}`, "utf8").includes("_learn_lessons()"))
+      .filter((f) => /function public\._learn_lessons\(\)/.test(readFileSync(`${dir}/${f}`, "utf8")))
       .sort()
       .pop()!;
     const sql = readFileSync(`${dir}/${file}`, "utf8");
