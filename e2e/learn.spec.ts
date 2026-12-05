@@ -186,9 +186,9 @@ test("level 1 can be played with the keyboard alone", async ({ page }) => {
     for (const s of group) await typeSquare(s);
     await next(page);
   }
-  await page.getByRole("button", { name: /A knight/ }).click();
+  await page.keyboard.press("1"); // A knight
   await next(page);
-  await page.getByRole("button", { name: /The queen/ }).click();
+  await page.keyboard.press("2"); // The queen
   await next(page);
   await next(page);
 
