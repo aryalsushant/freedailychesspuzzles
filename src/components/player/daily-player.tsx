@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { parseTypedMove } from "@/lib/typed-move";
 import { Chess, type Square } from "chess.js";
 import Link from "next/link";
 import { Board } from "@/components/board/board";
@@ -363,30 +364,9 @@ export function DailyPlayer({ set, initialIdx, heading }: DailyPlayerProps) {
   const onTypedMove = useCallback(
     (text: string): string | null => {
       if (phase !== "play") return "Wait for your turn.";
-      const probe = new Chess(fen);
-      const coords = /^([a-h][1-8])-?([a-h][1-8])([qrbn])?$/i.exec(text.replace(/\s/g, ""));
-      const san = text.replace(/\s/g, "").replace(/0/g, "O").replace(/^o-o/i, (c) => c.toUpperCase());
-      // People type piece letters in lowercase; "b" could be a pawn on the b-file or a bishop.
-      const attempts = /^[kqrn]/.test(san) ? [san[0].toUpperCase() + san.slice(1)] : [san];
-      if (san[0] === "b") attempts.push("B" + san.slice(1));
-      let m = null;
-      for (const a of coords ? [] : attempts) {
-        try {
-          m = new Chess(fen).move(a, { strict: false });
-          break;
-        } catch {
-          // try the next reading
-        }
-      }
-      if (coords) {
-        try {
-          m = probe.move({ from: coords[1].toLowerCase(), to: coords[2].toLowerCase(), promotion: coords[3]?.toLowerCase() });
-        } catch {
-          m = null;
-        }
-      }
+      const m = parseTypedMove(() => new Chess(fen), text);
       if (!m) return `"${text}" isn't a legal move here.`;
-      void onMove(m.from as Square, m.to as Square, m.promotion as PieceRole | undefined);
+      void onMove(m.from, m.to, m.promotion);
       return null;
     },
     [fen, onMove, phase],

@@ -9,6 +9,8 @@ import { botMove } from "@/lib/learn/bot";
 import { START_FEN, dests, load, play, playUci, squaresOf, type Played } from "@/lib/learn/rules";
 import type { BotStyle, Side } from "@/lib/learn/types";
 import { play as sfx, unlockAudio } from "@/lib/sound";
+import { MoveInput } from "@/components/player/move-input";
+import { parseTypedMove } from "@/lib/typed-move";
 import { soundFor } from "./step-views";
 
 /** A free game against the Noob Mode engine. Nothing is saved; it's for practice. */
@@ -253,6 +255,17 @@ export function FreePlay() {
                 Play again
               </button>
             )}
+          </div>
+          <div className="mt-5">
+            <MoveInput
+              disabled={!myTurn}
+              onSubmit={(text) => {
+                const m = parseTypedMove(() => load(fen), text);
+                if (!m) return `"${text}" isn't a legal move here.`;
+                onMove(m.from, m.to, m.promotion);
+                return null;
+              }}
+            />
           </div>
           <div className="well mt-5 max-h-72 overflow-y-auto px-3 py-2">
             {pairs.length === 0 ? (

@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Square } from "chess.js";
 import { Board, type BadgeKind } from "@/components/board/board";
+import { MoveInput } from "@/components/player/move-input";
+import { parseSquare, parseTypedMove } from "@/lib/typed-move";
 import { play as sfx, type Sfx } from "@/lib/sound";
 import type { PieceRole } from "@/lib/chess-utils";
 import { botMove } from "@/lib/learn/bot";
@@ -22,6 +24,66 @@ export interface StepApi {
 }
 
 const EMPTY_DESTS = new Map<Square, Square[]>();
+
+/**
+ * Keyboard answers for board steps, folded away so it doesn't distract people
+ * using the board, but always there for keyboard and screen-reader players.
+ */
+function Keys({ children }: { children: React.ReactNode }) {
+  return (
+    <details className="mt-5 text-sm">
+      <summary className="cursor-pointer font-semibold text-muted hover:text-ink">Use the keyboard</summary>
+      <div className="mt-2">{children}</div>
+    </details>
+  );
+}
+
+function SquareKeys({ disabled, onSquare }: { disabled: boolean; onSquare: (sq: Square) => void }) {
+  return (
+    <Keys>
+      <MoveInput
+        id="square-input"
+        label="Type a square"
+        placeholder="e.g. e4"
+        button="Pick"
+        disabled={disabled}
+        onSubmit={(text) => {
+          const sq = parseSquare(text);
+          if (!sq) return "Type a square like e4: a letter from a to h, then a number from 1 to 8.";
+          onSquare(sq);
+          return null;
+        }}
+      />
+    </Keys>
+  );
+}
+
+function MoveKeys({
+  fen,
+  disabled,
+  onMove,
+}: {
+  fen: string;
+  disabled: boolean;
+  onMove: (from: Square, to: Square, promotion?: PieceRole) => void;
+}) {
+  return (
+    <Keys>
+      <MoveInput
+        id="lesson-move-input"
+        label="Type a move"
+        placeholder="e.g. e2e4 or Nf3"
+        disabled={disabled}
+        onSubmit={(text) => {
+          const m = parseTypedMove(() => load(fen), text);
+          if (!m) return `"${text}" isn't a legal move here. Try the start and end squares, like e2e4.`;
+          onMove(m.from, m.to, m.promotion);
+          return null;
+        }}
+      />
+    </Keys>
+  );
+}
 
 export function soundFor(p: Played): Sfx {
   if (p.mate) return "complete";
@@ -131,6 +193,7 @@ export function useTap(step: TapStep, api: StepApi) {
             {left > 0 ? `${left} to go` : "All found"}
           </p>
         )}
+        <SquareKeys disabled={finished} onSquare={onSquareClick} />
       </StepText>
     ),
   };
@@ -237,6 +300,7 @@ export function usePlace(step: PlaceStep, api: StepApi) {
             {placed.length} / {step.squares.length} placed
           </span>
         </div>
+        <SquareKeys disabled={finished} onSquare={onSquareClick} />
       </StepText>
     ),
   };
@@ -300,6 +364,7 @@ export function useStars(step: StarsStep, api: StepApi) {
             Moves: {state.moves} / {par}
           </span>
         </div>
+        <MoveKeys fen={state.fen} disabled={finished} onMove={onMove} />
       </StepText>
     ),
   };
@@ -395,6 +460,7 @@ export function useMove(step: MoveStep, api: StepApi) {
     text: (
       <StepText title={step.title} text={step.text}>
         {hint && <p className="label mt-3 !text-link">The arrow shows a right move.</p>}
+        <MoveKeys fen={fen} disabled={finished || busy} onMove={onMove} />
       </StepText>
     ),
   };
@@ -490,6 +556,7 @@ export function usePlay(step: PlayStep, api: StepApi) {
             {thinking ? "Computer is thinking…" : result ? "Game over" : "Your move"}
           </span>
         </div>
+        <MoveKeys fen={fen} disabled={!live} onMove={onMove} />
       </StepText>
     ),
   };
