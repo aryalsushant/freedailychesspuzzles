@@ -34,6 +34,16 @@ export interface BoardProps {
   /** Colour of the stripe on the frame (the puzzle's difficulty colour). */
   accent?: string;
   ariaLabel?: string;
+  /** Lessons: a square was tapped (used when the board is locked for moves). */
+  onSquareClick?: (sq: Square) => void;
+  /** Lessons: squares to light up softly. */
+  highlights?: Square[];
+  /** Lessons: stars to collect. */
+  stars?: Square[];
+  /** Lessons: squares marked right or wrong after a tap. */
+  marks?: { square: Square; kind: BadgeKind }[];
+  /** Lessons: arrows drawn by the lesson, not the player. */
+  arrows?: [Square, Square][];
 }
 
 interface PieceEl {
@@ -129,6 +139,11 @@ export function Board({
   coordinates = true,
   accent,
   ariaLabel = "Chess board",
+  onSquareClick,
+  highlights,
+  stars,
+  marks,
+  arrows: lessonArrows,
 }: BoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
   const dragElRef = useRef<HTMLDivElement | null>(null);
@@ -253,7 +268,10 @@ export function Board({
     if (e.button !== 0) return;
     if (shapes.length) setShapes([]);
     if (promo) return;
-    if (!movable) return;
+    if (!movable) {
+      onSquareClick?.(sq);
+      return;
+    }
     if (selected && selected !== sq && dests.get(selected)?.includes(sq)) {
       tryMove(selected, sq, false);
       return;
@@ -364,6 +382,9 @@ export function Board({
   const arrows: { from: Square; to: Square; color: string; key: string }[] = shapes
     .filter((s) => s.from !== s.to)
     .map((s) => ({ ...s, color: BRUSH[s.brush], key: `${s.from}${s.to}` }));
+  for (const [from, to] of lessonArrows ?? []) {
+    arrows.push({ from, to, color: "rgba(230, 143, 0, 0.85)", key: `l${from}${to}` });
+  }
   if (hintArrow) arrows.push({ from: hintArrow[0], to: hintArrow[1], color: "rgba(40, 110, 200, 0.85)", key: "hint" });
   const circles = shapes.filter((s) => s.from === s.to);
 
@@ -387,7 +408,7 @@ export function Board({
         ref={boardRef}
         role="application"
         aria-label={ariaLabel}
-        className="absolute inset-0 overflow-hidden rounded-[8px]"
+        className={`absolute inset-0 overflow-hidden rounded-[8px] ${onSquareClick && !movable ? "cursor-pointer" : ""}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -395,6 +416,22 @@ export function Board({
         onContextMenu={(e) => e.preventDefault()}
       >
         {squaresSvg}
+
+        {/* lesson marks: soft highlights, right and wrong taps */}
+        {highlights?.map((sq) => (
+          <div
+            key={`hl${sq}`}
+            className="pointer-events-none absolute"
+            style={{ ...sqStyle(sq), background: "rgba(255, 200, 61, 0.5)", boxShadow: "inset 0 0 0 3px rgba(230, 143, 0, 0.9)" }}
+          />
+        ))}
+        {marks?.map((m) => (
+          <div
+            key={`mk${m.square}${m.kind}`}
+            className="pointer-events-none absolute animate-fade"
+            style={{ ...sqStyle(m.square), background: m.kind === "good" ? "rgba(79, 154, 72, 0.55)" : "rgba(201, 48, 62, 0.5)" }}
+          />
+        ))}
 
         {/* highlights */}
         {lastMove &&
@@ -485,6 +522,21 @@ export function Board({
             </div>
           );
         })}
+
+        {/* stars to collect */}
+        {stars?.map((sq) => (
+          <div key={`st${sq}`} className="pointer-events-none absolute z-[15] grid place-items-center" style={sqStyle(sq)}>
+            <svg viewBox="0 0 24 24" className="size-[62%] animate-pop drop-shadow-[0_2px_0_rgba(0,0,0,0.35)]" aria-hidden="true">
+              <path
+                d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.87l-5.5 2.9 1.05-6.13L3.1 9.3l6.15-.9L12 2.8z"
+                fill="var(--sun)"
+                stroke="var(--edge)"
+                strokeWidth={1.6}
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+        ))}
 
         {/* user drawings and hint arrow */}
         {(arrows.length > 0 || circles.length > 0) && (
