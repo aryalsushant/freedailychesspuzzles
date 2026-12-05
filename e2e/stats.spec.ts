@@ -20,3 +20,15 @@ test("shows your weekly and all-time rank", async ({ page }) => {
   await expect(rankings.getByText("17 solved over 3 days, 12:40 total")).toBeVisible();
   await expect(rankings.getByText(/5\.0 solved a day/)).toBeVisible();
 });
+
+test("a visitor with no games is pointed to Noob Mode", async ({ browser }) => {
+  const page = await browser.newPage();
+  const none: string[] = [];
+  await mockSupabase(page, none, { run: "none" });
+  await page.goto("/stats");
+  await expect(page.getByText("No games yet")).toBeVisible();
+  await page.getByRole("link", { name: "Start with Noob Mode" }).click();
+  await expect(page).toHaveURL(/\/learn$/);
+  expect(none).toEqual([]);
+  await page.close();
+});
