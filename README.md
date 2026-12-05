@@ -40,7 +40,7 @@ It is a production app with real users: server-validated moves, guest accounts t
 | Streaks | One day per UTC day. A freeze is earned every 5 days (hold 2) and fills a missed day. Finishing the daily set **or** a new Noob Mode level keeps the streak. |
 | Archive | Every past set, by month, with solutions, ratings, themes and a link to the original game. 20+ theme hubs (forks, pins, mate in 2…) with guides. |
 | Sharing | A Wordle-style result packed into the URL (`/s/186-ccafco-305-s12`), with its own Open Graph image rendered at the edge. |
-| Noob Mode | 8 units, 28 levels: the board, every piece, setup, captures, check, mate, draws, castling, promotion, en passant, forks, pins, basic mates, opening rules, traps, notation and a full game against a built-in engine. |
+| Noob Mode | 8 units, 28 levels: the board, every piece, setup, captures, check, mate, draws, castling, promotion, en passant, forks, pins, basic mates, opening rules, traps, notation and a full game against a built-in engine. Plus a practice game against the engine at three levels and a one-page cheat sheet. |
 | Accounts | Play as a guest straight away; add an email later and keep everything. Password or magic link. |
 | Owner dashboard | `/admin`: players, finishes and sign-ups by day and week, and where players stop within the set. |
 
@@ -84,7 +84,7 @@ flowchart LR
 | Chess rules | **chess.js** | Move generation and validation on the client; the server checks against stored solutions. |
 | Email | **Resend** via Supabase SMTP, own domain | Confirmation, magic-link and reset emails from `hello@freedailychesspuzzles.com`, links verified at `/auth/confirm`. |
 | Hosting | **Vercel** | Git-connected: every PR gets a preview, `main` deploys to production. Web Analytics. |
-| Tests | **Vitest** (284 unit tests), **Playwright** (desktop + mobile e2e), GitHub Actions | Every PR runs lint, typecheck, unit tests, a production build and the e2e suite. |
+| Tests | **Vitest** (294 unit tests), **Playwright** (desktop + mobile e2e), GitHub Actions | Every PR runs lint, typecheck, unit tests, a production build and the e2e suite. |
 
 ## Where the puzzles come from
 
@@ -169,6 +169,9 @@ Noob Mode (`/learn`) is a course for people who have never played. The teaching 
 - **A small engine.** `bot.ts` is a two-ply alpha-beta search with material, centralisation and pawn-advance terms and tunable noise. Styles: random (still takes free pieces), easy (beatable by beginners), fair, pawns, and defend (a lone king that runs for the centre and never walks into mate in one).
 - **Every level is verified.** `tests/learn-curriculum.test.ts` walks all ~200 steps: positions load, no impossible checks, every move goal has a right answer, scripted lines are legal, every star path is solvable within its move limit (breadth-first search), every "stop the threat" step also has a wrong answer, and the server's whitelist of level ids matches the curriculum.
 - **Progress** is kept on the device and in `learn_progress`. Guests can play two levels; then they're asked for an account, and guest progress becomes the account's. A new level counts for the daily streak; replays only improve stars.
+- **Every game is winnable.** `tests/learn-games.test.ts` plays each of the 10 "play it out" steps with a two-ply engine on the learner's side against that level's opponent and checks it wins within the move limit.
+- **After the course**: `/learn/play` is a practice game against the same engine (three levels, either colour, take back, hints), and `/learn/cheat-sheet` is a static reference page whose diagrams are server-rendered SVG with the move dots computed from the rules.
+- **Owner funnel**: `admin_learn()` shows players per level, the guests waiting at the account step and how many went past it.
 
 ## Frontend
 
@@ -181,7 +184,7 @@ Noob Mode (`/learn`) is a course for people who have never played. The teaching 
 
 - Partial Prerendering: static shells for every page, with the leaderboard and today's state streamed in.
 - `"use cache"` with explicit lifetimes: past sets are effectively immutable (cached for days), today's boards for minutes.
-- Lighthouse (mobile, production): home 95 performance and 100 accessibility, best practices and SEO; archive, leaderboard, how-to-play and theme pages 99–100 across the board; CLS 0 site-wide.
+- Lighthouse (mobile, production, December 2026): **100 / 100 / 100 / 100** (performance, accessibility, best practices, SEO) on the home page, `/learn` and the lesson pages, LCP 1.4–1.6 s; archive, leaderboard, how-to-play and theme pages 99–100; CLS 0 site-wide.
 - Structured data (`WebSite`, `Organization`, `ItemList`, `BreadcrumbList`, `FAQPage`), canonical URLs, a generated sitemap with every archive month, theme hub and level, per-page Open Graph images rendered with `next/og`.
 
 ## Testing and CI
@@ -189,7 +192,7 @@ Noob Mode (`/learn`) is a course for people who have never played. The teaching 
 ```
 npm run lint        # ESLint (next config)
 npm run typecheck   # tsc --noEmit
-npm test            # Vitest: engine, scoring, share codes, dates, week maths, curriculum (284 tests)
+npm test            # Vitest: engine, scoring, share codes, dates, week maths, curriculum, lesson games
 npm run test:e2e    # Playwright, desktop Chrome + Pixel 7
 ```
 
@@ -227,7 +230,7 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 src/
   app/                 routes: today, archive (/puzzles), leaderboard, stats, account,
-                       learn (Noob Mode), themes, share pages, admin, OG images, sitemap
+                       learn (Noob Mode, practice game, cheat sheet), themes, share pages, admin, OG images, sitemap
   components/
     board/             the chess board
     player/            daily and archive players, results, clock, sign-up popup

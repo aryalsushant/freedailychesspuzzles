@@ -64,9 +64,14 @@ export function LearnPath() {
           ) : null}
         </div>
         <p className="mt-3 text-xs text-muted">Each new level counts for your daily streak.</p>
-        <Link href="/learn/play" className="btn btn-sm mt-4">
-          Play the computer
-        </Link>
+        <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+          <Link href="/learn/play" className="btn btn-sm">
+            Play the computer
+          </Link>
+          <Link href="/learn/cheat-sheet" className="btn btn-sm">
+            Cheat sheet
+          </Link>
+        </div>
       </section>
 
       {UNITS.map((unit, ui) => (
