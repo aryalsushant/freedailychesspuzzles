@@ -35,6 +35,8 @@ export type MockOptions = {
   admin?: boolean;
   /** Noob Mode levels already saved on the server. */
   learn?: string[];
+  /** Stars for some of those levels (3 otherwise). */
+  learnStars?: Record<string, number>;
   /** Every RPC call is pushed here, for tests that check what was saved. */
   calls?: { fn: string; body: Record<string, unknown> }[];
 };
@@ -73,7 +75,7 @@ export async function mockSupabase(page: Page, unmocked: string[], opts: MockOpt
     opts.calls?.push({ fn: fn ?? "", body });
     switch (fn) {
       case "my_learn_progress":
-        return json(route, (opts.learn ?? []).map((lesson) => ({ lesson, stars: 3, firstDoneAt: now, lastDoneAt: now })));
+        return json(route, (opts.learn ?? []).map((lesson) => ({ lesson, stars: opts.learnStars?.[lesson] ?? 3, firstDoneAt: now, lastDoneAt: now })));
       case "complete_lesson":
         return json(route, { new: true, streak: 5, lastPlayedDay: day });
       case "import_learn_progress":

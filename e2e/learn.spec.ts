@@ -320,3 +320,11 @@ test("the path opens at the next level", async ({ page }) => {
   await expect(node).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
 });
+
+test("the path suggests a level to replay for stars", async ({ page }) => {
+  await setup(page, { account: true, learn: ["board", "turns", "pawn"], learnStars: { turns: 2, pawn: 1 } });
+  await page.goto("/learn");
+  await expect(page.getByText("2 levels are short of 3 stars.")).toBeVisible();
+  await page.getByRole("link", { name: "Replay Pawns" }).click();
+  await expect(page).toHaveURL(/\/learn\/pawn$/);
+});
