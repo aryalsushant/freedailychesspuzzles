@@ -124,15 +124,16 @@ export function FreePlay() {
     setThinking(false);
   };
 
-  const start = () => {
+  const start = (lvl: BotStyle = level) => {
     stopTimer();
     unlockAudio();
     const side: Side = color === "random" ? (Math.random() < 0.5 ? "w" : "b") : color;
-    setGame({ me: side, level });
+    setLevel(lvl);
+    setGame({ me: side, level: lvl });
     setHistory([]);
     setHint(null);
     setResigned(false);
-    if (side === "b") reply(START_FEN, [], level);
+    if (side === "b") reply(START_FEN, [], lvl);
   };
 
   const resume = () => {
@@ -181,6 +182,10 @@ export function FreePlay() {
     if (uci) setHint([uci.slice(0, 2) as Square, uci.slice(2, 4) as Square]);
   };
 
+  // after a win, the next level up; after a loss, the one below
+  const at = LEVELS.findIndex((l) => l.id === game?.level);
+  const step = end?.result === "win" ? LEVELS[at + 1] : end?.result === "loss" && at > 0 ? LEVELS[at - 1] : undefined;
+  const myMoves = history.filter((h) => load(h.fen).turn() !== me).length;
   const last = history.length ? history[history.length - 1] : null;
   const diff = useMemo(() => materialDiff(fen), [fen]);
   const check = useMemo(() => {
@@ -234,7 +239,7 @@ export function FreePlay() {
               Carry on your game ({Math.ceil(saved.history.length / 2)} {saved.history.length > 2 ? "moves" : "move"} in)
             </button>
           )}
-          <button type="button" onClick={start} className={`btn btn-go h-14 w-full text-xl ${saved && saved.history.length > 0 ? "mt-3" : "mt-6"}`}>
+          <button type="button" onClick={() => start()} className={`btn btn-go h-14 w-full text-xl ${saved && saved.history.length > 0 ? "mt-3" : "mt-6"}`}>
             {saved && saved.history.length > 0 ? "New game" : "Start"}
           </button>
           <Link href="/learn" className="btn btn-sm mt-3 w-full">
@@ -301,6 +306,11 @@ export function FreePlay() {
             {end ? (end.result === "win" ? "You won! " : end.result === "loss" ? "You lost. " : "Draw. ") : ""}
             {status}
           </p>
+          {end && (
+            <p className="mt-1 text-sm text-ink-2">
+              {myMoves} {myMoves === 1 ? "move" : "moves"} on {LEVELS[at]?.label}.
+            </p>
+          )}
           <div className="mt-4 flex flex-wrap gap-2.5">
             <button type="button" onClick={takeBack} disabled={thinking || history.length < (me === "b" ? 2 : 1)} className="btn btn-sm">
               Take back
@@ -313,8 +323,13 @@ export function FreePlay() {
                 Resign
               </button>
             )}
+            {end && step && (
+              <button type="button" onClick={() => start(step.id)} className="btn btn-sm btn-go">
+                {end.result === "win" ? `Next level: ${step.label}` : `Try ${step.label}`}
+              </button>
+            )}
             {end && (
-              <button type="button" onClick={start} className="btn btn-sm btn-go">
+              <button type="button" onClick={() => start()} className={`btn btn-sm ${step ? "" : "btn-go"}`}>
                 Play again
               </button>
             )}

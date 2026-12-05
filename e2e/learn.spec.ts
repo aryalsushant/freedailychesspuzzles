@@ -266,3 +266,30 @@ test("the practice game shows who is up material", async ({ page }) => {
   await expect(page.getByLabel("You: up 6 points")).toBeVisible();
   await expect(page.getByLabel("Computer: not ahead")).toBeVisible();
 });
+
+test("after a practice win it offers the next level, after a loss the one below", async ({ page }) => {
+  await setup(page);
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("practice-seeded")) return;
+    sessionStorage.setItem("practice-seeded", "1");
+    const fen = "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4";
+    localStorage.setItem(
+      "fdcp:practice:v1",
+      JSON.stringify({ me: "w", level: "random", history: [{ fen, san: "Nf6", from: "g8", to: "f6" }] }),
+    );
+  });
+  await page.goto("/learn/play");
+  await page.getByRole("button", { name: /Carry on your game/ }).click();
+  await tapSquare(page, "h5");
+  await tapSquare(page, "f7");
+  await expect(page.getByRole("status")).toContainText("You won!");
+  await page.getByRole("button", { name: "Next level: Easy" }).click();
+  await expect(page.getByText("Easy · you are White")).toBeVisible();
+
+  await tapSquare(page, "e2");
+  await tapSquare(page, "e4");
+  await expect(page.getByRole("status")).toContainText("Your move");
+  await page.getByRole("button", { name: "Resign" }).click();
+  await expect(page.getByRole("status")).toContainText("You lost.");
+  await expect(page.getByRole("button", { name: "Try Beginner" })).toBeVisible();
+});
