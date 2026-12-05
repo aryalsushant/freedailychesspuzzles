@@ -200,6 +200,7 @@ test("level 1 can be played with the keyboard alone", async ({ page }) => {
   await next(page);
   await expect(page.getByRole("heading", { name: "Level done" })).toBeVisible();
   await expect(page.getByLabel("3 of 3 stars")).toBeVisible(); // a typo isn't a mistake
+  await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Next: Taking turns" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/learn\/turns$/);
