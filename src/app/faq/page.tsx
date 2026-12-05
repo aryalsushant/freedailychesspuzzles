@@ -40,6 +40,12 @@ const FAQ: { q: string; a: string[] }[] = [
     ],
   },
   {
+    q: "I've never played chess. Where do I start?",
+    a: [
+      "Noob Mode. It's 28 short levels that start from the board and the pieces and end with a full game against the computer. The first two levels need no account. After that a free account keeps your progress, and every new level counts for your streak.",
+    ],
+  },
+  {
     q: "Do I need an account?",
     a: [
       "No. Guests can play every day and progress is kept in the browser. With an account your streak and history follow you to other devices, and you get a username on the leaderboard. Today's result moves over when you sign up.",
